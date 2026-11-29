@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.5.1
+
+0.5.0 shipped the server part of the four features below without their screens; 0.5.1 completes them.
+
+- **Sleep stages** on *Today*: hypnogram of each of the last 7 nights (core/deep/REM/awake, time in bed, wake-ups),
+  minutes and shares, 7/30-day averages against your own normal (middle half of the 90 nights before). Also in the
+  doctor report.
+- **Blood pressure and glucose** card on *Today*: last reading with its general reference category (ESC/ESH; never a
+  diagnosis), 7/30-day averages, personal normal range, manual entry (blood pressure with pulse, glucose with meal
+  relation, date and time) with a live reference label, last readings with delete. Trend charts (blood pressure as
+  range bars with your normal band and 140/90 lines, glucose with your normal band), a section in the doctor report,
+  glucose unit mg/dL or mmol/L in the settings, CSV download of all readings.
+- **Share links** under *Data*: create (1/7/30 days or a date, parts to show, 30/90 days, optional password), copy once,
+  list with status, views and access log, revoke and delete. The public page without login shows only the chosen parts
+  (password form, "link not available" for expired, revoked or switched-off links).
+- **Android**: import guide in the app and [docs/ANDROID.md](docs/ANDROID.md) (Health Connect export, CSV format,
+  Tasker / HTTP Shortcuts push); the upload button accepts zip, xml, db and csv and keeps the file type.
+- Apple export: the meal relation of glucose readings (`HKBloodGlucoseMealTime`) is read.
+- Fix: a full import (e.g. a Health Connect file covering a few days) deleted all workouts after its first workout;
+  now only the workouts of the days the file covers are replaced.
+- Fix: the daily blood pressure / glucose value is the mean of all readings of the day (export, CSV, push and manual),
+  not only of the first source that wrote the day.
+- Fix: Health Connect exercise types used wrong numbers (e.g. running was read as "guided breathing").
+- Fix: elements hidden by the app (e.g. AI buttons when AI is off) stayed visible.
+- Fix: the doctor report table no longer makes the page wider than a phone screen.
+- Server (0.5.0): blood pressure / glucose parsing and storage, Health Connect and CSV import, share links with hashed
+  tokens, rate limit and brute force protection, admin switch, hints, AI and automation aggregates.
+
 ## 0.4.6
 
 - Steps, distance, calories and floors: per hour the source with the most, summed over the day. A watch that has not synced the rest of the day no longer hides the phone's steps (today stuck at the early-morning value).

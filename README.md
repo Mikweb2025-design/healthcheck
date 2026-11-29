@@ -1,7 +1,8 @@
 # Health Check – your private health agent inside Nextcloud
 
-**Health Check** turns the Apple Health data of your iPhone and watch into a private health dashboard and agent inside
-your own Nextcloud. Nothing goes to a vendor cloud: data, calendar, reports and AI summaries stay on your server.
+**Health Check** turns the Apple Health data of your iPhone and watch – or the Health Connect data of an Android phone –
+into a private health dashboard and agent inside your own Nextcloud. Nothing goes to a vendor cloud: data, calendar,
+reports and AI summaries stay on your server.
 
 Any watch that writes into Apple Health works. It was built and tested with a **Huawei Watch GT 5 Pro**
 (Huawei Health → Apple Health), which has no usable open API for individuals.
@@ -28,12 +29,22 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 - **Import that scales**: drop the weekly `Export.zip` into `/Health/Import`. A streaming parser reads a ~1 GB export in
   about 15 seconds with ~40 MB of memory. Re-imports never create duplicates.
+- **Android too**: the Health Connect export (zip with a SQLite database) and a documented generic CSV are detected
+  automatically in `/Health/Import`; Tasker, HTTP Shortcuts & co. can push daily with a personal token
+  ([Android guide](docs/ANDROID.md); the Health Connect reader is *experimental* until verified with real exports).
 - **Daily push from the iPhone**: an Apple Shortcut sends the last 48 hours every morning when you stop the alarm.
+- **Blood pressure and blood glucose** from the Apple export, Health Connect, CSV, the push or manual entry: every
+  reading plus daily means, 7/30-day averages, your personal normal range, trend charts, general ESC/ESH and glucose
+  reference categories (labelled as orientation, never a diagnosis), mg/dL or mmol/L.
+- **Sleep stages**: core/deep/REM/awake per night with a hypnogram, totals and shares, 7/30-day averages against your
+  own normal, on *Today* and in the doctor report.
+- **Share links for the doctor or family**: read-only, time-limited (1/7/30 days or a date), only the parts you choose,
+  optional password, access log, revoke any time; the public page needs no login, is rate limited and shows no names.
 - **Three rings** (sleep, recovery, movement) with transparent formulas, **trend charts** with 7-day averages and your
   personal normal range, back to the first recorded day.
 - **Tips for the week** without AI: sleep rhythm, weekend shift, load versus recovery, steps versus goal; always compared only with yourself.
 - **Daily check-in**: one tap for energy (1–5) and a neutral link to your sleep after a few weeks.
-- **Your data stays yours**: download everything as JSON or the daily table as CSV.
+- **Your data stays yours**: download everything as JSON, the daily table or all blood pressure / glucose readings as CSV.
 - **Weight** as a first-class metric: BMI, body fat, 7/30/90-day change, target weight with an ETA, manual weigh-ins.
 - **Early hints** (elevated resting heart rate, SpO₂ drop, short or shallow sleep, weight change): neutral, never a
   diagnosis, with an AI "Why?" explanation.
@@ -119,6 +130,12 @@ weight change ≥ 3 % in ~30 days. Data older than 8 days → banner + Nextcloud
 Home-screen app: open `https://<cloud>/apps/healthcheck/` in Safari → **Share → Add to Home Screen**. The home-screen app
 has its own storage, so sign in to Nextcloud there once.
 
+## Android (Health Connect, CSV, Tasker)
+
+Put the Health Connect export (*Settings → Health Connect → Export data*) or a CSV into `Health/Import`, or let an
+automation app POST to `/api/ingest` every day. Step by step, the CSV format and a Tasker / HTTP Shortcuts recipe:
+[docs/ANDROID.md](docs/ANDROID.md).
+
 ## Daily push from the iPhone (Apple Shortcuts)
 
 A web app cannot read HealthKit. The shortcut **Health Check – Invio** (`shortcuts/Health-Check-Invio.shortcut`, also
@@ -177,6 +194,10 @@ The workflow runs every Monday at 07:00 (Europe/Berlin) and after every import. 
 | GET/POST | `/api/chat` | ask your data |
 | POST | `/api/ai/request` | trigger the automation now |
 | DELETE | `/api/data` | delete all own data (and the calendar) |
+| GET/POST | `/api/measures`, DELETE `/api/measures/{id}` | blood pressure / glucose readings, manual entry (`kind` bp: `sys`, `dia`, `pulse`; glucose: `value`, `unit`, `context`; `day`, `time`) |
+| GET/POST | `/api/shares`, POST `/api/shares/{id}/revoke`, DELETE `/api/shares/{id}` | share links (the token is returned once on create) |
+| GET | `/api/export?format=json\|csv\|measures` | own data as JSON, daily table or readings as CSV |
+| POST | `/api/ingest` (token) | daily push from a phone (`Authorization: Bearer <token>` or `X-HC-Token`) |
 | GET | `/api/automation/summary` | aggregates for the automation |
 | POST | `/api/automation/report` | result of the automation |
 
@@ -185,7 +206,8 @@ The workflow runs every Monday at 07:00 (Europe/Berlin) and after every import. 
 * Every query is filtered by the logged-in user; there is no admin view of other users' data.
 * The AI only receives aggregates; the chat is rate limited; answers must quote numbers from the context.
 * The calendar "Sport & Gesundheit" is a personal calendar of the user and not shared.
-* *Delete all my data* removes days, workouts, imports, AI reports, chats and the calendar. Files in `/Health` stay.
+* Share links are read-only, expire, can be revoked, store only a hash of the token and never show names or devices.
+* *Delete all my data* removes days, workouts, readings, share links, imports, AI reports, chats and the calendar. Files in `/Health` stay.
 * Retention is unlimited by default. Deleting a Nextcloud user deletes their data.
 
 ## Tests
@@ -195,7 +217,9 @@ php tests/run.php            # parser (synthetic fixture), aggregation, scores, 
 node tests/frontend/run.js   # i18n completeness, formatting, aggregation, service worker, no innerHTML
 ```
 
-The fixture `tests/fixtures/export_small.xml` is synthetic. Never commit a real export.
+The fixtures (`tests/fixtures/*.xml`, the Health Connect database built inside `HealthConnectTest`) are synthetic.
+`bin/demo-export.py` writes a synthetic Apple export (120 days with blood pressure, glucose and sleep stages) for demos.
+Never commit a real export.
 
 ## License
 
