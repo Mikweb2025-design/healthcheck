@@ -70,14 +70,18 @@ class Store {
 		return count($days);
 	}
 
-	public function replaceWorkouts(string $uid, array $workouts): int {
+	/**
+	 * Workouts of a full export replace the stored ones of the days that export covers ([$fromDay, $toDay], the same
+	 * range as replaceDays). Workouts outside of it stay: an older or shorter export (e.g. a Health Connect file next
+	 * to the Apple history) must not wipe the rest.
+	 */
+	public function replaceWorkouts(string $uid, array $workouts, string $fromDay, string $toDay): int {
 		$this->db->beginTransaction();
 		try {
 			$q = $this->db->getQueryBuilder();
-			$q->delete('hc_workout')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)));
-			if ($workouts !== []) {
-				$q->andWhere($q->expr()->gte('start_ts', $q->createNamedParameter((int)$workouts[0]['start_ts'], IQueryBuilder::PARAM_INT)));
-			}
+			$q->delete('hc_workout')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+				->andWhere($q->expr()->gte('day', $q->createNamedParameter($fromDay)))
+				->andWhere($q->expr()->lte('day', $q->createNamedParameter($toDay)));
 			$q->executeStatement();
 			foreach ($workouts as $w) {
 				$i = $this->db->getQueryBuilder();
@@ -120,24 +124,21 @@ class Store {
 			$out[] = self::dayRow($r);
 		}
 		$res->closeCursor();
-		return $this->withManualMeasures($uid, $this->withManualWeights($uid, $out, $from, $to), $from, $to);
+		return $this->withMeasures($uid, $this->withManualWeights($uid, $out, $from, $to), $from, $to);
 	}
 
-	/** days with a manual blood pressure or glucose entry: the daily values are recomputed from all readings of that day */
-	private function withManualMeasures(string $uid, array $rows, ?string $from, ?string $to): array {
-		$manualDays = [];
-		foreach ($this->measures($uid, null, $from, $to, true) as $m) {
-			$manualDays[$m['day']] = true;
-		}
-		if ($manualDays === []) {
-			return $rows;
-		}
+	/**
+	 * Daily blood pressure / glucose values come from the single readings (hc_measure) whenever a day has any: an
+	 * export, a CSV, the daily push and manual entries can each add readings to the same day, and the day shows the
+	 * mean of all of them (the same reading from two sources counts once, see measures()).
+	 */
+	private function withMeasures(string $uid, array $rows, ?string $from, ?string $to): array {
 		$byDay = [];
-		$keys = array_map('strval', array_keys($manualDays));
-		foreach ($this->measures($uid, null, min($keys), max($keys)) as $m) {
-			if (isset($manualDays[$m['day']])) {
-				$byDay[$m['day']][] = $m;
-			}
+		foreach ($this->measures($uid, null, $from, $to) as $m) {
+			$byDay[$m['day']][] = $m;
+		}
+		if ($byDay === []) {
+			return $rows;
 		}
 		$idx = [];
 		foreach ($rows as $i => $r) {

@@ -69,8 +69,10 @@ final class HealthParser {
 						}
 						$type = (string)$r->getAttribute('type');
 						if (Aggregator::wanted($type)) {
+							// glucose: the meal relation is a child <MetadataEntry key="HKBloodGlucoseMealTime"> (few records, cheap)
+							$ctx = $type === Aggregator::GLUCOSE ? self::mealTime($r->readOuterXml()) : null;
 							$agg->record($type, (string)$r->getAttribute('sourceName'), (string)$r->getAttribute('unit'),
-								(string)$r->getAttribute('startDate'), (string)$r->getAttribute('endDate'), (string)$r->getAttribute('value'));
+								(string)$r->getAttribute('startDate'), (string)$r->getAttribute('endDate'), (string)$r->getAttribute('value'), $ctx);
 						}
 						$ok = $r->next();
 						continue;
@@ -116,6 +118,14 @@ final class HealthParser {
 		if (!$seenRoot) {
 			throw new \RuntimeException('not_health_export');
 		}
+	}
+
+	/** HKBloodGlucoseMealTime of one glucose <Record>: 1 preprandial => before_meal, 2 postprandial => after_meal */
+	public static function mealTime(string $xml): ?string {
+		if (!str_contains($xml, 'HKBloodGlucoseMealTime') || !preg_match('/key="HKBloodGlucoseMealTime"\s+value="(\d)"/', $xml, $m)) {
+			return null;
+		}
+		return [1 => 'before_meal', 2 => 'after_meal'][(int)$m[1]] ?? null;
 	}
 
 	/** systolic/diastolic records inside one blood pressure <Correlation> as Aggregator::record() arguments */

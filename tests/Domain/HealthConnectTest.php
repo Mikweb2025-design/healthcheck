@@ -75,7 +75,7 @@ class HealthConnectTest extends TestCase {
 		}
 		// an older session without stages: counts as "asleep"
 		$ins('INSERT INTO sleep_session_record_table (app_info_id, device_info_id, start_time, start_zone_offset, end_time, end_zone_offset) VALUES (?,?,?,?,?,?)', [2, 2, self::ms('2026-03-07 23:00'), $o, self::ms('2026-03-08 06:00'), $o]);
-		$ins('INSERT INTO exercise_session_record_table (app_info_id, device_info_id, start_time, start_zone_offset, end_time, end_zone_offset, exercise_type, title) VALUES (?,?,?,?,?,?,?,?)', [1, 1, self::ms('2026-03-09 17:00'), $o, self::ms('2026-03-09 17:45'), $o, 33, null]);
+		$ins('INSERT INTO exercise_session_record_table (app_info_id, device_info_id, start_time, start_zone_offset, end_time, end_zone_offset, exercise_type, title) VALUES (?,?,?,?,?,?,?,?)', [1, 1, self::ms('2026-03-09 17:00'), $o, self::ms('2026-03-09 17:45'), $o, 56, null]);
 		unset($p);
 	}
 

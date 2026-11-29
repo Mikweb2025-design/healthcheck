@@ -96,7 +96,7 @@ class ImportService {
 				$this->store->saveMeasures($uid, $agg->measurements(), null, null, $now);
 			} else {
 				$this->store->replaceDays($uid, $days);
-				$this->store->replaceWorkouts($uid, $workouts);
+				$this->store->replaceWorkouts($uid, $workouts, $first, $last);
 				$this->store->saveMeasures($uid, $agg->measurements(), $first, $last, $now);
 			}
 			$keys = array_keys($days);

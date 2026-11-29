@@ -45,9 +45,10 @@ final class HealthConnect {
 	];
 	/** SleepSessionRecord.StageType => HealthKit sleep value (0 unknown is skipped) */
 	public const STAGES = [1 => 'Awake', 2 => 'AsleepUnspecified', 3 => 'Awake', 4 => 'AsleepCore', 5 => 'AsleepDeep', 6 => 'AsleepREM', 7 => 'Awake'];
-	/** ExerciseSessionType (platform values) => activity name used by the app */
-	public const EXERCISE = [4 => 'Cycling', 5 => 'Cycling', 21 => 'Hiking', 33 => 'Running', 34 => 'Running', 45 => 'TraditionalStrengthTraining',
-		48 => 'Swimming', 49 => 'Swimming', 53 => 'Walking', 55 => 'TraditionalStrengthTraining', 57 => 'Yoga', 58 => 'Other'];
+	/** ExerciseSessionRecord.EXERCISE_TYPE_* (androidx / platform ExerciseSessionType values) => activity name used by the app */
+	public const EXERCISE = [8 => 'Cycling', 9 => 'Cycling', 37 => 'Hiking', 56 => 'Running', 57 => 'Running', 70 => 'TraditionalStrengthTraining',
+		81 => 'TraditionalStrengthTraining', 73 => 'Swimming', 74 => 'Swimming', 79 => 'Walking', 83 => 'Yoga', 48 => 'Pilates', 53 => 'Rowing', 54 => 'Rowing',
+		25 => 'Elliptical', 36 => 'HighIntensityIntervalTraining', 0 => 'Other'];
 	/** BloodGlucoseRecord.RelationToMealType */
 	public const MEAL = [1 => 'random', 2 => 'fasting', 3 => 'before_meal', 4 => 'after_meal'];
 	/** Device types counted as wearables (watch, ring, fitness band, chest strap) */

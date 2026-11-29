@@ -29,7 +29,9 @@
  <Record type="HKQuantityTypeIdentifierBloodPressureDiastolic" sourceName="Test iPhone" unit="mmHg" startDate="2026-03-09 07:31:00 +0100" endDate="2026-03-09 07:31:00 +0100" value="95"/>
  <!-- glucose in mmol/L (Apple writes the molar mass into the unit) and in mg/dL -->
  <Record type="HKQuantityTypeIdentifierBloodGlucose" sourceName="Meter" unit="mmol&lt;180.15588000005408&gt;/L" startDate="2026-03-09 07:35:00 +0100" endDate="2026-03-09 07:35:00 +0100" value="5.5"/>
- <Record type="HKQuantityTypeIdentifierBloodGlucose" sourceName="Meter" unit="mg/dL" startDate="2026-03-09 13:30:00 +0100" endDate="2026-03-09 13:30:00 +0100" value="131"/>
+ <Record type="HKQuantityTypeIdentifierBloodGlucose" sourceName="Meter" unit="mg/dL" startDate="2026-03-09 13:30:00 +0100" endDate="2026-03-09 13:30:00 +0100" value="131">
+  <MetadataEntry key="HKBloodGlucoseMealTime" value="2"/>
+ </Record>
  <Record type="HKQuantityTypeIdentifierBloodGlucose" sourceName="Meter" unit="mg/dL" startDate="2026-03-09 14:00:00 +0100" endDate="2026-03-09 14:00:00 +0100" value="900"/>
  <!-- a staged night 22:40 - 06:30 with time in bed from 22:30 -->
  <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Test Watch" startDate="2026-03-09 22:30:00 +0100" endDate="2026-03-10 06:40:00 +0100" value="HKCategoryValueSleepAnalysisInBed"/>

@@ -44,6 +44,11 @@ class VitalsParserTest extends TestCase {
 		$this->assertSame(110.0, Aggregator::glucoseMgdl(110, ''));
 		$this->assertNull(Aggregator::glucoseMgdl(5.5, 'g/L'), 'unknown unit');
 		$this->assertSame(5.5, Aggregator::mgdlToMmol(99.1));
+		$gl = array_values(array_filter($a->measurements(), fn ($m) => $m['kind'] === 'glucose'));
+		$this->assertCount(2, $gl);
+		$this->assertSame([null, 'after_meal'], [$gl[0]['context'], $gl[1]['context']], 'HKBloodGlucoseMealTime 2 = after a meal');
+		$this->assertSame('before_meal', HealthParser::mealTime('<Record><MetadataEntry key="HKBloodGlucoseMealTime" value="1"/></Record>'));
+		$this->assertNull(HealthParser::mealTime('<Record/>'));
 	}
 
 	public function testStagedNightAndHypnogram(): void {
