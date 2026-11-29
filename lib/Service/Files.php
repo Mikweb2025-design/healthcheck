@@ -7,12 +7,16 @@ declare(strict_types=1);
 
 namespace OCA\HealthCheck\Service;
 
+use OCA\HealthCheck\Domain\ImportFormat;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 
-/** The user's folders: /Health/Import (drop zone), /Health/Import/done (last imported zip), /Health/Reports. */
+/**
+ * The user's folders: /Health/Import (drop zone for the Apple Export.zip, the Android Health Connect zip or database
+ * and CSV files), /Health/Import/done (the last imported file of each kind), /Health/Reports.
+ */
 class Files {
 	public const IMPORT = 'Health/Import';
 	public const DONE = 'Health/Import/done';
@@ -48,7 +52,7 @@ class Files {
 		$this->folder($uid, self::REPORTS);
 	}
 
-	/** zip files waiting in /Health/Import, newest first @return list<File> */
+	/** files waiting in /Health/Import (zip, xml, db, csv), newest first @return list<File> */
 	public function pending(string $uid): array {
 		try {
 			$f = $this->home($uid)->get(self::IMPORT);
@@ -60,7 +64,7 @@ class Files {
 		}
 		$out = [];
 		foreach ($f->getDirectoryListing() as $n) {
-			if ($n instanceof File && str_ends_with(strtolower($n->getName()), '.zip')) {
+			if ($n instanceof File && ImportFormat::accepted($n->getName())) {
 				$out[] = $n;
 			}
 		}
@@ -81,19 +85,30 @@ class Files {
 		return $p;
 	}
 
-	/** moves the imported zip into done/ and removes older zips there (only the latest is kept) */
+	private static function ext(string $name): string {
+		return strtolower(pathinfo($name, PATHINFO_EXTENSION));
+	}
+
+	/**
+	 * Moves the imported file into done/ (only the latest file of the same type is kept there). Full exports (zip, xml,
+	 * db) waiting with an older date are superseded and removed; CSV files can be partial and stay for their own run.
+	 */
 	public function archive(string $uid, File $f): void {
 		$done = $this->folder($uid, self::DONE);
+		$ext = self::ext($f->getName());
 		foreach ($done->getDirectoryListing() as $n) {
-			if ($n instanceof File && str_ends_with(strtolower($n->getName()), '.zip')) {
+			if ($n instanceof File && self::ext($n->getName()) === $ext) {
 				$n->delete();
 			}
 		}
 		$name = $f->getName();
+		$mtime = $f->getMTime();
 		$f->move($done->getPath() . '/' . $name);
-		// other zips still waiting are older exports of the same data: they are superseded
+		if ($ext === 'csv') {
+			return;
+		}
 		foreach ($this->pending($uid) as $old) {
-			if ($old->getMTime() <= $f->getMTime()) {
+			if (self::ext($old->getName()) === $ext && $old->getMTime() <= $mtime) {
 				$old->delete();
 			}
 		}

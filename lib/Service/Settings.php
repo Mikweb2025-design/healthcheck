@@ -104,7 +104,9 @@ class Settings {
 			'goals' => $this->goals($uid),
 			'chatAvailable' => $this->aiConfigured() && $this->adminBool('ai_chat'),
 			'aiTasksAvailable' => $this->aiConfigured() && $this->adminBool('ai_tasks'),
-			'features' => ['ingest' => $this->adminBool('allow_ingest'), 'webhooks' => $this->adminBool('allow_webhooks'), 'reportMode' => $this->adminString('report_mode')],
+			'features' => ['ingest' => $this->adminBool('allow_ingest'), 'webhooks' => $this->adminBool('allow_webhooks'), 'sharing' => $this->adminBool('allow_sharing'),
+				'reportMode' => $this->adminString('report_mode')],
+			'glucoseUnit' => $this->glucoseUnit($uid),
 			'timezone' => $this->tz($uid),
 		];
 	}
@@ -125,6 +127,9 @@ class Settings {
 				$this->set($uid, $key, filter_var($in[$k], FILTER_VALIDATE_BOOLEAN) ? '1' : '0');
 			}
 		}
+		if (array_key_exists('glucoseUnit', $in)) {
+			in_array((string)$in['glucoseUnit'], ['mgdl', 'mmol'], true) ? $this->set($uid, 'glucose_unit', (string)$in['glucoseUnit']) : $bad[] = 'glucoseUnit';
+		}
 		if (array_key_exists('webhookUrl', $in)) {
 			$u = trim((string)$in['webhookUrl']);
 			Signature::validUrl($u) ? $this->set($uid, 'webhook_url', $u) : $bad[] = 'webhookUrl';
@@ -137,6 +142,11 @@ class Settings {
 			$this->set($uid, 'goals', (string)json_encode(Agent::goals($in['goals'])));
 		}
 		return $bad;
+	}
+
+	/** display unit for blood glucose: mgdl (default) or mmol; values are always stored in mg/dL */
+	public function glucoseUnit(string $uid): string {
+		return $this->get($uid, 'glucose_unit') === 'mmol' ? 'mmol' : 'mgdl';
 	}
 
 	/** creates a new random secret and returns it once */

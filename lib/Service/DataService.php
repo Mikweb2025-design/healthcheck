@@ -15,7 +15,10 @@ use OCA\HealthCheck\Domain\Chat;
 use OCA\HealthCheck\Domain\Coach;
 use OCA\HealthCheck\Domain\Checkins;
 use OCA\HealthCheck\Domain\Infographic;
+use OCA\HealthCheck\Domain\Ingest;
 use OCA\HealthCheck\Domain\Insights;
+use OCA\HealthCheck\Domain\SleepStages;
+use OCA\HealthCheck\Domain\Vitals;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /** Read models for the UI, the report, the automation and the chat. Everything is scoped to one user. */
@@ -84,6 +87,9 @@ class DataService {
 			'weight' => Weight::stats($rows, $goals['weight'], $this->import->today($uid)),
 			'weightTrend' => Weight::movingAverage(array_values(array_filter(Weight::points($rows), fn ($p) => $p['day'] >= Insights::addDays($this->import->today($uid), -365)))),
 			'weightEntries' => array_reverse(array_slice($this->store->weights($uid), -10)),
+			'vitals' => Vitals::stats($rows, $this->store->measures($uid, null, Insights::addDays($this->import->today($uid), -400)), $this->import->today($uid)),
+			'sleep' => SleepStages::summary($rows),
+			'nights' => SleepStages::nights($rows, 7),
 			'correlations' => Correlations::compute($rows, $workouts, 365),
 			'coach' => Coach::compute($rows, $goals, $lastDay, $this->settings->tz($uid)),
 			'aiLatest' => $this->aiLatest($uid),
@@ -94,7 +100,19 @@ class DataService {
 	}
 
 	public function series(string $uid, ?string $from, ?string $to): array {
-		return ['days' => $this->store->days($uid, $from, $to), 'workouts' => $this->store->workouts($uid, $from, $to)];
+		$days = $this->store->days($uid, $from, $to);
+		return ['days' => self::trimHypnograms($days, 62), 'workouts' => $this->store->workouts($uid, $from, $to)];
+	}
+
+	/** hypnograms are ~1 KB per night: long ranges keep them only for the last $keep rows */
+	public static function trimHypnograms(array $rows, int $keep): array {
+		$n = count($rows);
+		foreach ($rows as $i => $r) {
+			if ($i < $n - $keep) {
+				$rows[$i]['sleep_seg'] = null;
+			}
+		}
+		return $rows;
 	}
 
 	public function report(string $uid, int $days): array {
@@ -112,6 +130,10 @@ class DataService {
 			'weight' => Weight::stats($rows, $this->settings->goals($uid)['weight'], $this->import->today($uid)),
 			'weightTrend' => Weight::movingAverage(Weight::points(Insights::range($rows, Insights::addDays($end, -364), $end))),
 			'doctorQuestions' => $this->aiLatest($uid)['doctorq'] ?? null,
+			'vitals' => Vitals::stats(Insights::range($rows, Insights::addDays($end, -400), $end), $this->store->measures($uid, null, Insights::addDays($end, -400), $end), $end),
+			'measures' => array_slice(array_reverse($this->store->measures($uid, null, $from, $end)), 0, 60),
+			'sleep' => SleepStages::summary($rows, $end),
+			'nights' => SleepStages::nights($rows, 7, $end),
 			'status' => $this->status($uid),
 			'lang' => $this->settings->lang($uid),
 			'reportLang' => $this->settings->reportLang($uid),
@@ -165,7 +187,57 @@ class DataService {
 			'memory' => array_map(fn ($r) => ['period_to' => $r['to'], 'summary' => mb_substr($r['summary'], 0, 1200)], $prev),
 			'weight' => Weight::stats($rows, $goals['weight'], $this->import->today($uid)),
 			'correlations_90d' => Correlations::compute($rows, $workouts, 90),
+			'vitals' => self::compactVitals(Vitals::stats($rows, $this->store->measures($uid, null, Insights::addDays($end, -120), $end), $this->import->today($uid))),
+			'sleep_stages' => self::compactSleep(SleepStages::summary($rows, $end)),
+			'units_note' => 'blood pressure mmHg, glucose mg/dL (1 mmol/L = 18.0156 mg/dL); categories are general reference labels (ESC/ESH), never a diagnosis',
 		];
+	}
+
+	/** vitals for the automation and the AI: aggregates only, no single readings, no sources */
+	public static function compactVitals(array $v): array {
+		foreach (['bp', 'glucose'] as $k) {
+			unset($v[$k]['readings']);
+			if (isset($v[$k]['last'])) {
+				unset($v[$k]['last']['source'], $v[$k]['last']['id']);
+			}
+		}
+		unset($v['reference']);
+		return $v;
+	}
+
+	public static function compactSleep(array $s): array {
+		if (isset($s['last'])) {
+			unset($s['last']['hypnogram']);
+		}
+		return $s;
+	}
+
+	/** everything a share link may show (Share::filter keeps the selected parts, Share::scrub removes sources) */
+	public function shareData(string $uid, int $days, array $scopes): array {
+		$rows = $this->store->days($uid);
+		$workouts = $this->store->workouts($uid);
+		$end = $rows === [] ? $this->import->today($uid) : $rows[count($rows) - 1]['day'];
+		$from = Insights::addDays($end, -($days - 1));
+		$range = Insights::range($rows, $from, $end);
+		$out = [
+			'period' => ['from' => $from, 'to' => $end, 'days' => $days],
+			'rings' => Insights::rings($range),
+			'week' => $rows === [] ? null : Insights::summary($rows, $workouts, $end, 7, 28),
+			'warnings' => Insights::warnings($rows, $end),
+			'days' => self::trimHypnograms($range, 14),
+			'vitals' => Vitals::stats(Insights::range($rows, Insights::addDays($end, -400), $end), $this->store->measures($uid, null, $from, $end), $end),
+			'weight' => Weight::stats($range, null, $end),
+			'weightTrend' => Weight::movingAverage(Weight::points($range)),
+			'sleep' => SleepStages::summary($rows, $end),
+			'nights' => SleepStages::nights($range, 14, $end),
+		];
+		if (in_array('report', $scopes, true)) {
+			$rep = $this->report($uid, $days);
+			$rep['status'] = ['lastImport' => ['finishedAt' => $rep['status']['lastImport']['finishedAt'] ?? null]];
+			$rep['doctorQuestions'] = $rep['doctorQuestions'] === null ? null : ['result' => $rep['doctorQuestions']['result'] ?? null, 'at' => $rep['doctorQuestions']['at'] ?? null];
+			$out['report'] = $rep;
+		}
+		return $out;
 	}
 
 	/** stores the result of the automation and notifies */
@@ -247,6 +319,67 @@ class DataService {
 		$this->store->saveWeight($uid, $day, round((float)$kg, 2), $fat === '' ? null : round((float)$fat, 1), $this->time->getTime());
 		$this->notify->dismiss($uid, 'nudge-weigh_in');
 		return ['entries' => array_reverse($this->store->weights($uid))];
+	}
+
+	// ---- blood pressure and glucose readings -------------------------------------------------------------------------
+	public function vitals(string $uid): array {
+		$today = $this->import->today($uid);
+		$rows = $this->store->days($uid, Insights::addDays($today, -400));
+		$manual = array_values(array_filter($this->store->measures($uid, null, Insights::addDays($today, -400)), fn ($m) => $m['manual']));
+		return ['stats' => Vitals::stats($rows, $this->store->measures($uid, null, Insights::addDays($today, -400)), $today), 'manual' => array_slice(array_reverse($manual), 0, 20)];
+	}
+
+	/** manual reading: kind bp (sys, dia, optional pulse) or glucose (value, unit mgdl|mmol, optional context); day + time */
+	public function addMeasure(string $uid, array $in): array {
+		$today = $this->import->today($uid);
+		$day = (string)($in['day'] ?? '') ?: $today;
+		if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) || $day > $today || $day < '2000-01-01') {
+			throw new \InvalidArgumentException('day');
+		}
+		$time = (string)($in['time'] ?? '') ?: '12:00';
+		if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) {
+			throw new \InvalidArgumentException('time');
+		}
+		$ts = (new \DateTimeImmutable($day . ' ' . $time . ':00', new \DateTimeZone($this->settings->tz($uid))))->getTimestamp();
+		$kind = (string)($in['kind'] ?? '');
+		$num = fn ($k) => Ingest::number((string)($in[$k] ?? ''));
+		if ($kind === 'bp') {
+			$sys = $num('sys');
+			$dia = $num('dia');
+			$pulse = trim((string)($in['pulse'] ?? '')) === '' ? null : $num('pulse');
+			if ($sys === null || $sys < 60 || $sys > 260) {
+				throw new \InvalidArgumentException('sys');
+			}
+			if ($dia === null || $dia < 30 || $dia > 160 || $dia >= $sys) {
+				throw new \InvalidArgumentException('dia');
+			}
+			if ($pulse !== null && ($pulse < 30 || $pulse > 220)) {
+				throw new \InvalidArgumentException('pulse');
+			}
+			$m = ['kind' => 'bp', 'day' => $day, 'ts' => $ts, 'sys' => round($sys), 'dia' => round($dia), 'pulse' => $pulse === null ? null : round($pulse), 'value' => null, 'context' => null];
+		} elseif ($kind === 'glucose') {
+			$unit = (string)($in['unit'] ?? $this->settings->glucoseUnit($uid));
+			$mg = Vitals::parseGlucose((string)($in['value'] ?? ''), $unit);
+			if ($mg === null) {
+				throw new \InvalidArgumentException('value');
+			}
+			$ctx = (string)($in['context'] ?? '');
+			if ($ctx !== '' && !in_array($ctx, Vitals::GLUCOSE_CONTEXTS, true)) {
+				throw new \InvalidArgumentException('context');
+			}
+			$m = ['kind' => 'glucose', 'day' => $day, 'ts' => $ts, 'sys' => null, 'dia' => null, 'pulse' => null, 'value' => $mg, 'context' => $ctx === '' ? null : $ctx];
+		} else {
+			throw new \InvalidArgumentException('kind');
+		}
+		$this->store->saveManualMeasure($uid, $m, $this->time->getTime());
+		return $this->vitals($uid);
+	}
+
+	public function deleteMeasure(string $uid, int $id): array {
+		if (!$this->store->deleteMeasure($uid, $id)) {
+			throw new \DomainException('not_found');
+		}
+		return $this->vitals($uid);
 	}
 
 	public function deleteWeight(string $uid, int $id): array {
@@ -355,8 +488,9 @@ class DataService {
 
 	/** everything stored for the person as one portable document (no AI chat history, no raw samples) */
 	public function export(string $uid): array {
-		return ['app' => 'healthcheck', 'exported_at' => gmdate('c'), 'days' => $this->store->days($uid), 'workouts' => $this->store->workouts($uid),
-			'weights' => $this->store->weights($uid), 'checkins' => $this->store->checkins($uid), 'ai_reports' => $this->store->aiReports($uid, 100)];
+		return ['app' => 'healthcheck', 'exported_at' => gmdate('c'), 'units' => ['bp' => 'mmHg', 'glucose' => 'mg/dL', 'sleep' => 'minutes'],
+			'days' => $this->store->days($uid), 'workouts' => $this->store->workouts($uid),
+			'weights' => $this->store->weights($uid), 'measures' => $this->store->measures($uid), 'checkins' => $this->store->checkins($uid), 'ai_reports' => $this->store->aiReports($uid, 100)];
 	}
 
 	public function deleteAll(string $uid, bool $calendar): array {

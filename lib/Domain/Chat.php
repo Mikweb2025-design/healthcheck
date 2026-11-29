@@ -16,7 +16,7 @@ final class Chat {
 	public const PER_HOUR = 10;
 	public const PER_DAY = 40;
 	private const COLS = ['sleep_total' => 0, 'sleep_deep' => 0, 'sleep_rem' => 0, 'resting_hr' => 1, 'spo2_avg' => 4, 'hrv' => 1, 'steps' => 0,
-		'active_kcal' => 0, 'distance_m' => 0, 'weight' => 1, 'bodyfat' => 3, 'vo2max' => 1];
+		'active_kcal' => 0, 'distance_m' => 0, 'weight' => 1, 'bodyfat' => 3, 'vo2max' => 1, 'bp_sys' => 0, 'bp_dia' => 0, 'glucose_avg' => 0];
 
 	private static function stats(array $rows, array $workouts): array {
 		$o = ['days' => count($rows)];
@@ -62,7 +62,7 @@ final class Chat {
 		}
 		return [
 			'today' => $end,
-			'units' => 'sleep_* minutes per night; resting_hr bpm; spo2_avg fraction 0-1; hrv ms; steps, active_kcal, distance_m per day; weight kg; bodyfat fraction; vo2max ml/kg/min; values are averages over days with data',
+			'units' => 'sleep_* minutes per night; resting_hr bpm; spo2_avg fraction 0-1; hrv ms; steps, active_kcal, distance_m per day; weight kg; bodyfat fraction; vo2max ml/kg/min; bp_sys/bp_dia blood pressure mmHg; glucose_avg blood glucose mg/dL (1 mmol/L = 18 mg/dL); values are averages over days with data',
 			'goals' => $goals,
 			'last_7_days_vs_28_day_baseline' => Insights::summary($rows, $workouts, $end, 7, 28)['metrics'],
 			'weekly' => $weekly,

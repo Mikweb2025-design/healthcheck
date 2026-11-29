@@ -17,7 +17,8 @@ use OCP\Security\ISecureRandom;
 use Psr\Log\LoggerInterface;
 
 /**
- * Daily push from the phone (Apple Shortcuts) with a personal ingest token. The token can only add health samples for
+ * Daily push from the phone (Apple Shortcuts on the iPhone; Tasker, HTTP Shortcuts or any automation app on Android)
+ * with a personal ingest token. The token can only add health samples for
  * its user; only its sha256 is stored. Samples are kept raw (deduplicated by hash) and the touched days are
  * re-aggregated with the same Aggregator as the zip import.
  */
@@ -99,11 +100,20 @@ class IngestService {
 			$last = array_key_last($days);
 			$from = (new \DateTimeImmutable(Insights::addDays($first, -1) . ' 00:00:00', $tz))->getTimestamp();
 			$to = (new \DateTimeImmutable(Insights::addDays($last, 1) . ' 23:59:59', $tz))->getTimestamp();
+			// glucose context is not kept in the raw table: take it from this request where the sample matches
+			$ctx = [];
+			foreach ($samples as $s) {
+				if (isset($s['context'])) {
+					$ctx[$s['hk'] . '|' . $s['start'] . '|' . $s['source']] = $s['context'];
+				}
+			}
 			foreach ($this->store->raw($uid, $from, $to) as $r) {
-				$agg->record((string)$r['type'], (string)$r['source'], (string)$r['unit'], Ingest::appleDate((int)$r['start_ts'], $tz), Ingest::appleDate((int)$r['end_ts'], $tz), (string)$r['value']);
+				$agg->record((string)$r['type'], (string)$r['source'], (string)$r['unit'], Ingest::appleDate((int)$r['start_ts'], $tz), Ingest::appleDate((int)$r['end_ts'], $tz), (string)$r['value'],
+					$ctx[$r['type'] . '|' . $r['start_ts'] . '|' . $r['source']] ?? null);
 			}
 			$rows = array_intersect_key($agg->days(), $days);
 			$merge = $this->store->mergeDays($uid, $rows);
+			$this->store->saveMeasures($uid, array_values(array_filter($agg->measurements(), fn ($m) => isset($days[$m['day']]))), null, null, $now);
 		}
 		$workouts = [];
 		foreach ($p['workouts'] as $w) {

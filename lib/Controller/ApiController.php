@@ -14,6 +14,7 @@ use OCA\HealthCheck\Service\ImportService;
 use OCA\HealthCheck\Service\IngestService;
 use OCA\HealthCheck\Service\Outbound;
 use OCA\HealthCheck\Service\Settings;
+use OCA\HealthCheck\Service\ShareService;
 use OCA\HealthCheck\Service\Store;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -41,6 +42,7 @@ class ApiController extends Controller {
 		private Calendar $calendar,
 		private Outbound $outbound,
 		private IngestService $ingest,
+		private ShareService $shares,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct(Application::APP_ID, $request);
@@ -213,6 +215,42 @@ class ApiController extends Controller {
 	#[NoAdminRequired]
 	public function deleteWeight(int $id): JSONResponse {
 		return $this->run(fn ($uid) => $this->data->deleteWeight($uid, $id));
+	}
+
+	#[NoAdminRequired]
+	public function vitals(): JSONResponse {
+		return $this->run(fn ($uid) => $this->data->vitals($uid));
+	}
+
+	#[NoAdminRequired]
+	public function addMeasure(): JSONResponse {
+		return $this->run(fn ($uid) => $this->data->addMeasure($uid, $this->request->getParams()));
+	}
+
+	#[NoAdminRequired]
+	public function deleteMeasure(int $id): JSONResponse {
+		return $this->run(fn ($uid) => $this->data->deleteMeasure($uid, $id));
+	}
+
+	#[NoAdminRequired]
+	public function shares(): JSONResponse {
+		return $this->run(fn ($uid) => $this->shares->list($uid));
+	}
+
+	/** creates a share link; the token is part of this answer only */
+	#[NoAdminRequired]
+	public function addShare(): JSONResponse {
+		return $this->run(fn ($uid) => $this->shares->create($uid, $this->request->getParams()) + $this->shares->list($uid));
+	}
+
+	#[NoAdminRequired]
+	public function revokeShare(int $id): JSONResponse {
+		return $this->run(fn ($uid) => $this->shares->revoke($uid, $id));
+	}
+
+	#[NoAdminRequired]
+	public function deleteShare(int $id): JSONResponse {
+		return $this->run(fn ($uid) => $this->shares->delete($uid, $id));
 	}
 
 	#[NoAdminRequired]

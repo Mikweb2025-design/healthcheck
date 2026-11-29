@@ -16,6 +16,10 @@ namespace OCA\HealthCheck\Domain;
  * - Sleep: a segment belongs to the night that ends on the wake-up day (segment start + 6 h, local time), overlapping
  *   segments of one stage are merged, only one source per night is used.
  * - Workouts: duplicates (same activity, start within 2 minutes) from several sources are collapsed.
+ * - Blood pressure: systolic and diastolic records of one source with the same start form one reading (the export
+ *   has them as top-level records and again inside the HKCorrelationTypeIdentifierBloodPressure correlation; both
+ *   write the same pair). Blood glucose is stored in mg/dL (mmol/L × 18.0156). Per day the best source wins.
+ * - The hypnogram of a night (sleep_seg) is the stage per minute of the chosen source, compressed into segments.
  */
 final class Aggregator {
 	/** HealthKit type => [column, mode]  mode: sum|avg|last */
@@ -35,6 +39,14 @@ final class Aggregator {
 		'HKQuantityTypeIdentifierHeartRate' => ['hr', 'hr'],
 	];
 	public const SLEEP = 'HKCategoryTypeIdentifierSleepAnalysis';
+	public const BP_SYS = 'HKQuantityTypeIdentifierBloodPressureSystolic';
+	public const BP_DIA = 'HKQuantityTypeIdentifierBloodPressureDiastolic';
+	public const GLUCOSE = 'HKQuantityTypeIdentifierBloodGlucose';
+	/** 1 mmol/L glucose = 18.0156 mg/dL (molar mass 180.156 g/mol) */
+	public const MMOL_TO_MGDL = 18.0156;
+	/** stage => one letter in the hypnogram, and its precedence when stages of one source overlap */
+	public const SEG_CODE = ['awake' => 'a', 'deep' => 'd', 'rem' => 'r', 'core' => 'c', 'asleep' => 's'];
+	private const SEG_PRIO = ['asleep' => 1, 'core' => 2, 'rem' => 3, 'deep' => 4, 'awake' => 5];
 	private const STAGE = [
 		'HKCategoryValueSleepAnalysisAsleepCore' => 'core',
 		'HKCategoryValueSleepAnalysisAsleepDeep' => 'deep',
@@ -42,11 +54,12 @@ final class Aggregator {
 		'HKCategoryValueSleepAnalysisAsleepUnspecified' => 'asleep',
 		'HKCategoryValueSleepAnalysisAsleep' => 'asleep',
 		'HKCategoryValueSleepAnalysisAwake' => 'awake',
+		'HKCategoryValueSleepAnalysisInBed' => 'inbed',
 	];
 	/** columns of a finished day row (besides day) */
 	public const COLUMNS = ['steps', 'distance_m', 'cycling_m', 'flights', 'active_kcal', 'hr_min', 'hr_avg', 'hr_max', 'resting_hr',
 		'spo2_avg', 'spo2_min', 'hrv', 'vo2max', 'weight', 'bmi', 'bodyfat', 'sleep_total', 'sleep_deep', 'sleep_rem', 'sleep_core',
-		'sleep_awake', 'sleep_start', 'sleep_end', 'src'];
+		'sleep_awake', 'sleep_start', 'sleep_end', 'src', 'bp_sys', 'bp_dia', 'bp_n', 'glucose_avg', 'glucose_min', 'glucose_max', 'sleep_inbed', 'sleep_seg'];
 
 	private \DateTimeZone $tz;
 	/** @var array<string,string> "YYYY-MM-DD HH|+0100" => local day */
@@ -55,6 +68,10 @@ final class Aggregator {
 	private array $q = [];
 	/** @var array<string,array<string,array<string,list<int>>>> day => source => stage => flat [s,e,s,e,...] */
 	private array $sleep = [];
+	/** @var array<string,array<string,array<string,array>>> day => source => start string => [sys, dia, ts] */
+	private array $bp = [];
+	/** @var array<string,array<string,array<string,array{0:int,1:float,2:?string}>>> day => source => start => [ts, mg/dL, context] */
+	private array $glu = [];
 	/** @var list<array> */
 	private array $workouts = [];
 	public int $records = 0;
@@ -96,14 +113,65 @@ final class Aggregator {
 	}
 
 	public static function wanted(string $type): bool {
-		return isset(self::QUANTITY[$type]) || $type === self::SLEEP;
+		return isset(self::QUANTITY[$type]) || $type === self::SLEEP || $type === self::BP_SYS || $type === self::BP_DIA || $type === self::GLUCOSE;
+	}
+
+	/** glucose value in mg/dL; Apple writes mmol/L as "mmol<180.15588000005408>/L". Without a unit: < 35 means mmol/L */
+	public static function glucoseMgdl(float $v, string $unit): ?float {
+		$u = strtolower(trim($unit));
+		if (str_starts_with($u, 'mmol')) {
+			$v *= self::MMOL_TO_MGDL;
+		} elseif ($u === '' && $v < 35) {
+			$v *= self::MMOL_TO_MGDL;
+		} elseif ($u !== '' && !str_starts_with($u, 'mg')) {
+			return null;
+		}
+		return ($v < 20 || $v > 600) ? null : round($v, 1);
+	}
+
+	public static function mgdlToMmol(float $mg): float {
+		return round($mg / self::MMOL_TO_MGDL, 1);
+	}
+
+	private function vitalRecord(string $type, string $source, string $unit, string $start, string $value, ?string $context): void {
+		$day = $this->day($start);
+		$ts = self::ts($start);
+		if ($day === null || $ts === null) {
+			return;
+		}
+		$v = (float)$value;
+		if ($type === self::GLUCOSE) {
+			$mg = self::glucoseMgdl($v, $unit);
+			if ($mg !== null) {
+				$this->used++;
+				$this->glu[$day][$source][$start] = [$ts, $mg, in_array($context, Vitals::GLUCOSE_CONTEXTS, true) ? $context : null];
+			}
+			return;
+		}
+		if (strtolower($unit) === 'kpa') {
+			$v *= 7.50062;
+		}
+		$isSys = $type === self::BP_SYS;
+		if ($isSys ? ($v < 60 || $v > 260) : ($v < 30 || $v > 160)) {
+			return;
+		}
+		$this->used++;
+		$a = &$this->bp[$day][$source][$start];
+		$a ??= [null, null, $ts];
+		$a[$isSys ? 0 : 1] = round($v, 1);
+		unset($a);
 	}
 
 	/** one <Record>: attributes as strings */
-	public function record(string $type, string $source, string $unit, string $start, string $end, string $value): void {
+	/** @param ?string $context glucose only: fasting|before_meal|after_meal|random */
+	public function record(string $type, string $source, string $unit, string $start, string $end, string $value, ?string $context = null): void {
 		$this->records++;
 		if ($type === self::SLEEP) {
 			$this->sleepRecord($source, $start, $end, $value);
+			return;
+		}
+		if (($type === self::BP_SYS || $type === self::BP_DIA || $type === self::GLUCOSE) && is_numeric($value)) {
+			$this->vitalRecord($type, $source, $unit, $start, $value, $context);
 			return;
 		}
 		if (!isset(self::QUANTITY[$type]) || !is_numeric($value)) {
@@ -299,8 +367,8 @@ final class Aggregator {
 			$out[$day] = $row;
 		}
 		foreach ($this->sleep as $night => $bySource) {
-			// prefer the best source that has real sleep (not only awake segments)
-			$cands = array_filter($bySource, fn ($st) => count(array_diff(array_keys($st), ['awake'])) > 0);
+			// prefer the best source that has real sleep (not only awake or in-bed segments)
+			$cands = array_filter($bySource, fn ($st) => count(array_diff(array_keys($st), ['awake', 'inbed'])) > 0);
 			if ($cands === []) {
 				continue;
 			}
@@ -318,13 +386,132 @@ final class Aggregator {
 			$row['sleep_awake'] = isset($st['awake']) ? intdiv(self::union($st['awake'])[0], 60) : 0;
 			$row['sleep_start'] = $first;
 			$row['sleep_end'] = $last;
+			$row['sleep_inbed'] = isset($st['inbed']) ? intdiv(self::union($st['inbed'])[0], 60) : null;
+			$row['sleep_seg'] = self::hypnogram($st, $first, $last);
 			if ($row['src'] === null) {
 				$row['src'] = (string)self::best($cands);
 			}
 			$out[$night] = $row;
 		}
+		foreach ($this->bp as $day => $bySource) {
+			$readings = $this->bpReadings($bySource);
+			if ($readings === []) {
+				continue;
+			}
+			$row = $out[$day] ?? array_fill_keys(self::COLUMNS, null);
+			$row['bp_sys'] = round(array_sum(array_column($readings, 'sys')) / count($readings), 1);
+			$row['bp_dia'] = round(array_sum(array_column($readings, 'dia')) / count($readings), 1);
+			$row['bp_n'] = count($readings);
+			$row['src'] ??= $readings[0]['source'];
+			$out[$day] = $row;
+		}
+		foreach ($this->glu as $day => $bySource) {
+			$src = (string)self::best($bySource);
+			$vals = array_column($bySource[$src], 1);
+			$row = $out[$day] ?? array_fill_keys(self::COLUMNS, null);
+			$row['glucose_avg'] = round(array_sum($vals) / count($vals), 1);
+			$row['glucose_min'] = round(min($vals), 1);
+			$row['glucose_max'] = round(max($vals), 1);
+			$row['src'] ??= $src;
+			$out[$day] = $row;
+		}
 		ksort($out);
 		return $out;
+	}
+
+	/** complete systolic/diastolic pairs of the best source of one day, oldest first */
+	private function bpReadings(array $bySource): array {
+		$complete = [];
+		foreach ($bySource as $src => $pairs) {
+			foreach ($pairs as $p) {
+				if ($p[0] !== null && $p[1] !== null && $p[0] > $p[1]) {
+					$complete[(string)$src][] = ['ts' => $p[2], 'sys' => $p[0], 'dia' => $p[1], 'source' => (string)$src];
+				}
+			}
+		}
+		if ($complete === []) {
+			return [];
+		}
+		$list = $complete[(string)self::best($complete)];
+		usort($list, fn ($a, $b) => $a['ts'] <=> $b['ts']);
+		return $list;
+	}
+
+	/**
+	 * Single blood pressure and glucose measurements (best source per day), for hc_measure.
+	 * @return list<array{kind:string,day:string,ts:int,sys:?float,dia:?float,value:?float,context:?string,source:string,mkey:string}>
+	 */
+	public function measurements(): array {
+		$out = [];
+		foreach ($this->bp as $day => $bySource) {
+			foreach ($this->bpReadings($bySource) as $r) {
+				$out[] = ['kind' => 'bp', 'day' => (string)$day, 'ts' => $r['ts'], 'sys' => $r['sys'], 'dia' => $r['dia'], 'value' => null, 'context' => null, 'source' => $r['source']];
+			}
+		}
+		foreach ($this->glu as $day => $bySource) {
+			$src = (string)self::best($bySource);
+			foreach ($bySource[$src] as [$ts, $mg, $ctx]) {
+				$out[] = ['kind' => 'glucose', 'day' => (string)$day, 'ts' => $ts, 'sys' => null, 'dia' => null, 'value' => $mg, 'context' => $ctx, 'source' => $src];
+			}
+		}
+		usort($out, fn ($a, $b) => [$a['ts'], $a['kind']] <=> [$b['ts'], $b['kind']]);
+		foreach ($out as &$m) {
+			$m['mkey'] = self::measureKey($m['kind'], $m['ts'], $m['source']);
+		}
+		unset($m);
+		return $out;
+	}
+
+	public static function measureKey(string $kind, int $ts, string $source): string {
+		return sha1($kind . '|' . $ts . '|' . $source);
+	}
+
+	/**
+	 * Stage per minute of one night (one source), compressed into segments: {"t0":<unix start>,"seg":[[offset_min,
+	 * length_min,"d"],...]} with a=awake, d=deep, r=rem, c=core/light, s=asleep (no stage). Awake time more than an hour
+	 * before falling asleep or after waking up is cut off. Returns null without stages.
+	 */
+	public static function hypnogram(array $stages, ?int $first, ?int $last): ?string {
+		if ($first === null || $last === null || $last <= $first) {
+			return null;
+		}
+		$t0 = $first;
+		$t1 = $last;
+		foreach ($stages['awake'] ?? [] as $i => $ts) {
+			if ($i % 2 === 0 && $ts >= $first - 3600 && $ts < $t0) {
+				$t0 = $ts;
+			} elseif ($i % 2 === 1 && $ts <= $last + 3600 && $ts > $t1) {
+				$t1 = $ts;
+			}
+		}
+		$t0 -= $t0 % 60;
+		$n = min(24 * 60, (int)ceil(($t1 - $t0) / 60));
+		$min = array_fill(0, $n, 0);
+		$code = [0 => ''];
+		foreach (self::SEG_PRIO as $stage => $prio) {
+			$code[$prio] = self::SEG_CODE[$stage];
+			$flat = $stages[$stage] ?? [];
+			for ($i = 0, $c = count($flat); $i + 1 < $c; $i += 2) {
+				$a = max(0, intdiv($flat[$i] - $t0, 60));
+				$b = min($n, (int)ceil(($flat[$i + 1] - $t0) / 60));
+				for ($m = $a; $m < $b; $m++) {
+					if ($prio > $min[$m]) {
+						$min[$m] = $prio;
+					}
+				}
+			}
+		}
+		$seg = [];
+		$start = 0;
+		for ($m = 1; $m <= $n; $m++) {
+			if ($m === $n || $min[$m] !== $min[$start]) {
+				if ($min[$start] > 0) {
+					$seg[] = [$start, $m - $start, $code[$min[$start]]];
+				}
+				$start = $m;
+			}
+		}
+		return $seg === [] ? null : (string)json_encode(['t0' => $t0, 'seg' => $seg]);
 	}
 
 	private static function modeOf(string $col): string {

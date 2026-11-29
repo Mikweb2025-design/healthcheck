@@ -13,7 +13,9 @@ use OCA\HealthCheck\Domain\Messages;
 use OCA\HealthCheck\Domain\StandalonePage;
 use OCA\HealthCheck\Http\StandalonePageResponse;
 use OCA\HealthCheck\Service\Settings;
+use OCA\HealthCheck\Service\ShareService;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -33,6 +35,7 @@ class PageController extends Controller {
 		private IURLGenerator $urls,
 		private IUserSession $session,
 		private Settings $settings,
+		private ShareService $shares,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -55,8 +58,24 @@ class PageController extends Controller {
 		return $this->page('infographic', 'hc-app hc-info-page');
 	}
 
-	private function page(string $page, string $bodyClass = 'hc-app'): StandalonePageResponse {
-		$user = $this->session->getUser();
+	/**
+	 * Public read-only page of a share link (no login). It never says whether a token exists: the page is the same
+	 * for every token and the data request answers. Only the language of a valid link is used for the shell.
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 600)]
+	public function share(string $token): StandalonePageResponse {
+		$s = $this->shares->resolve($token);
+		$lang = $s !== null ? Messages::lang($s['lang']) : $this->lang();
+		$r = $this->page('share', 'hc-app hc-share-page', $lang, ['data-token' => $token, 'data-sw' => '', 'data-dav' => '', 'data-files' => '']);
+		$r->addHeader('X-Robots-Tag', 'noindex, nofollow');
+		$r->addHeader('Referrer-Policy', 'no-referrer');
+		return $r;
+	}
+
+	private function page(string $page, string $bodyClass = 'hc-app', ?string $publicLang = null, array $extra = []): StandalonePageResponse {
+		$user = $publicLang === null ? $this->session->getUser() : null;
 		$uid = $user?->getUID() ?? '';
 		if ($uid !== '' && !$this->settings->userAllowed($uid)) {
 			throw new \OCP\AppFramework\Http\NotFoundException();
@@ -64,7 +83,7 @@ class PageController extends Controller {
 		if ($uid !== '') {
 			$this->settings->activate($uid);
 		}
-		$lang = $uid === '' ? 'en' : $this->settings->lang($uid);
+		$lang = $publicLang ?? ($uid === '' ? 'en' : $this->settings->lang($uid));
 		$app = Application::APP_ID;
 		$v = self::assetVersion();
 		$file = fn (string $dir, string $n, string $ext) => $this->urls->linkTo($app, $dir . '/' . $n . '.' . $ext) . '?v=' . $v;
@@ -81,7 +100,7 @@ class PageController extends Controller {
 			'page' => $page,
 			'bodyClass' => $bodyClass,
 			'requesttoken' => $this->requestToken(),
-			'attrs' => [
+			'attrs' => array_merge([
 				'data-uid' => $uid,
 				'data-report-lang' => $uid === '' ? $lang : $this->settings->reportLang($uid),
 				'data-home' => $this->link('dashboard.dashboard.index', '/apps/dashboard/'),
@@ -89,7 +108,7 @@ class PageController extends Controller {
 				'data-dav' => $this->urls->getWebroot() . '/remote.php/dav/files/' . rawurlencode($uid),
 				'data-sw' => $this->urls->linkToRoute('healthcheck.page.serviceWorker'),
 				'data-icon' => $this->urls->imagePath($app, 'app.svg'),
-			],
+			], $extra),
 		]));
 	}
 

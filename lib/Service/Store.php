@@ -14,8 +14,8 @@ use OCP\IDBConnection;
 /** All database access. Every query is filtered by the user id: there is no cross-user read anywhere. */
 class Store {
 	private const INT = ['steps', 'distance_m', 'cycling_m', 'flights', 'active_kcal', 'hr_min', 'hr_avg', 'hr_max', 'sleep_total', 'sleep_deep',
-		'sleep_rem', 'sleep_core', 'sleep_awake', 'sleep_start', 'sleep_end'];
-	private const FLOAT = ['resting_hr', 'spo2_avg', 'spo2_min', 'hrv', 'vo2max', 'weight', 'bmi', 'bodyfat'];
+		'sleep_rem', 'sleep_core', 'sleep_awake', 'sleep_start', 'sleep_end', 'bp_n', 'sleep_inbed'];
+	private const FLOAT = ['resting_hr', 'spo2_avg', 'spo2_min', 'hrv', 'vo2max', 'weight', 'bmi', 'bodyfat', 'bp_sys', 'bp_dia', 'glucose_avg', 'glucose_min', 'glucose_max'];
 
 	public function __construct(private IDBConnection $db) {
 	}
@@ -23,12 +23,13 @@ class Store {
 	private static function dayRow(array $r): array {
 		$o = ['day' => (string)$r['day']];
 		foreach (self::INT as $c) {
-			$o[$c] = $r[$c] === null ? null : (int)$r[$c];
+			$o[$c] = ($r[$c] ?? null) === null ? null : (int)$r[$c];
 		}
 		foreach (self::FLOAT as $c) {
-			$o[$c] = $r[$c] === null ? null : round((float)$r[$c], 4);
+			$o[$c] = ($r[$c] ?? null) === null ? null : round((float)$r[$c], 4);
 		}
 		$o['src'] = $r['src'];
+		$o['sleep_seg'] = ($r['sleep_seg'] ?? null) === null || $r['sleep_seg'] === '' ? null : (string)$r['sleep_seg'];
 		return $o;
 	}
 
@@ -119,7 +120,190 @@ class Store {
 			$out[] = self::dayRow($r);
 		}
 		$res->closeCursor();
-		return $this->withManualWeights($uid, $out, $from, $to);
+		return $this->withManualMeasures($uid, $this->withManualWeights($uid, $out, $from, $to), $from, $to);
+	}
+
+	/** days with a manual blood pressure or glucose entry: the daily values are recomputed from all readings of that day */
+	private function withManualMeasures(string $uid, array $rows, ?string $from, ?string $to): array {
+		$manualDays = [];
+		foreach ($this->measures($uid, null, $from, $to, true) as $m) {
+			$manualDays[$m['day']] = true;
+		}
+		if ($manualDays === []) {
+			return $rows;
+		}
+		$byDay = [];
+		$keys = array_map('strval', array_keys($manualDays));
+		foreach ($this->measures($uid, null, min($keys), max($keys)) as $m) {
+			if (isset($manualDays[$m['day']])) {
+				$byDay[$m['day']][] = $m;
+			}
+		}
+		$idx = [];
+		foreach ($rows as $i => $r) {
+			$idx[$r['day']] = $i;
+		}
+		foreach ($byDay as $day => $ms) {
+			if (!isset($idx[$day])) {
+				$rows[] = ['day' => (string)$day] + array_fill_keys(Aggregator::COLUMNS, null);
+				$idx[$day] = count($rows) - 1;
+			}
+			$i = $idx[$day];
+			$bp = array_values(array_filter($ms, fn ($m) => $m['kind'] === 'bp'));
+			$gl = array_values(array_filter($ms, fn ($m) => $m['kind'] === 'glucose'));
+			if ($bp !== []) {
+				$rows[$i]['bp_sys'] = round(array_sum(array_column($bp, 'sys')) / count($bp), 1);
+				$rows[$i]['bp_dia'] = round(array_sum(array_column($bp, 'dia')) / count($bp), 1);
+				$rows[$i]['bp_n'] = count($bp);
+			}
+			if ($gl !== []) {
+				$v = array_column($gl, 'value');
+				$rows[$i]['glucose_avg'] = round(array_sum($v) / count($v), 1);
+				$rows[$i]['glucose_min'] = round(min($v), 1);
+				$rows[$i]['glucose_max'] = round(max($v), 1);
+			}
+		}
+		usort($rows, fn ($a, $b) => strcmp($a['day'], $b['day']));
+		return $rows;
+	}
+
+	/**
+	 * Single blood pressure / glucose readings, oldest first. Readings of different sources at the same time with the
+	 * same values (an app and a sync tool writing the same measurement) are shown once.
+	 * @return list<array{id:int,kind:string,day:string,ts:int,sys:?float,dia:?float,pulse:?float,value:?float,context:?string,source:?string,manual:bool}>
+	 */
+	public function measures(string $uid, ?string $kind = null, ?string $from = null, ?string $to = null, bool $manualOnly = false): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('*')->from('hc_measure')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)));
+		if ($kind !== null) {
+			$q->andWhere($q->expr()->eq('kind', $q->createNamedParameter($kind)));
+		}
+		if ($from !== null) {
+			$q->andWhere($q->expr()->gte('day', $q->createNamedParameter($from)));
+		}
+		if ($to !== null) {
+			$q->andWhere($q->expr()->lte('day', $q->createNamedParameter($to)));
+		}
+		if ($manualOnly) {
+			$q->andWhere($q->expr()->eq('manual', $q->createNamedParameter(1, IQueryBuilder::PARAM_INT)));
+		}
+		$q->orderBy('ts', 'ASC')->addOrderBy('manual', 'DESC');
+		$res = $q->executeQuery();
+		$out = [];
+		$f = fn ($v) => $v === null ? null : round((float)$v, 1);
+		while ($r = $res->fetch()) {
+			$m = ['id' => (int)$r['id'], 'kind' => (string)$r['kind'], 'day' => (string)$r['day'], 'ts' => (int)$r['ts'], 'sys' => $f($r['sys']), 'dia' => $f($r['dia']),
+				'pulse' => $f($r['pulse']), 'value' => $f($r['value']), 'context' => $r['context'] === null ? null : (string)$r['context'],
+				'source' => $r['source'] === null ? null : (string)$r['source'], 'manual' => (int)$r['manual'] === 1];
+			$dup = false;
+			for ($j = count($out) - 1; $j >= 0 && $out[$j]['ts'] >= $m['ts'] - 120; $j--) {
+				if ($out[$j]['kind'] === $m['kind'] && $out[$j]['sys'] === $m['sys'] && $out[$j]['dia'] === $m['dia'] && $out[$j]['value'] === $m['value']) {
+					$dup = true;
+					break;
+				}
+			}
+			if (!$dup) {
+				$out[] = $m;
+			}
+		}
+		$res->closeCursor();
+		return $out;
+	}
+
+	/**
+	 * Stores imported readings. $replaceFrom/$replaceTo: an import of a whole export first removes the imported (not
+	 * manual) readings of those days. Existing readings with the same key are kept (idempotent re-import).
+	 * @return int number of new readings
+	 */
+	public function saveMeasures(string $uid, array $list, ?string $replaceFrom = null, ?string $replaceTo = null, int $now = 0): int {
+		$this->db->beginTransaction();
+		try {
+			if ($replaceFrom !== null && $replaceTo !== null) {
+				$d = $this->db->getQueryBuilder();
+				$d->delete('hc_measure')->where($d->expr()->eq('uid', $d->createNamedParameter($uid)))
+					->andWhere($d->expr()->eq('manual', $d->createNamedParameter(0, IQueryBuilder::PARAM_INT)))
+					->andWhere($d->expr()->gte('day', $d->createNamedParameter($replaceFrom)))
+					->andWhere($d->expr()->lte('day', $d->createNamedParameter($replaceTo)))
+					->executeStatement();
+			}
+			$have = [];
+			foreach (array_chunk(array_column($list, 'mkey'), 500) as $chunk) {
+				$q = $this->db->getQueryBuilder();
+				$q->select('mkey')->from('hc_measure')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+					->andWhere($q->expr()->in('mkey', $q->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
+				foreach ($q->executeQuery()->fetchAll(\PDO::FETCH_COLUMN) as $k) {
+					$have[$k] = true;
+				}
+			}
+			$n = 0;
+			foreach ($list as $m) {
+				if (isset($have[$m['mkey']])) {
+					continue;
+				}
+				$have[$m['mkey']] = true;
+				$this->insertMeasure($uid, $m, false, $now);
+				$n++;
+			}
+			$this->db->commit();
+			return $n;
+		} catch (\Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
+	private function insertMeasure(string $uid, array $m, bool $manual, int $now): int {
+		$fl = fn ($v) => $v === null ? null : (string)(float)$v;
+		$ty = fn ($v) => $v === null ? IQueryBuilder::PARAM_NULL : IQueryBuilder::PARAM_STR;
+		$q = $this->db->getQueryBuilder();
+		$q->insert('hc_measure')->values([
+			'uid' => $q->createNamedParameter($uid), 'mkey' => $q->createNamedParameter($m['mkey']), 'kind' => $q->createNamedParameter($m['kind']),
+			'day' => $q->createNamedParameter($m['day']), 'ts' => $q->createNamedParameter((int)$m['ts'], IQueryBuilder::PARAM_INT),
+			'sys' => $q->createNamedParameter($fl($m['sys'] ?? null), $ty($m['sys'] ?? null)), 'dia' => $q->createNamedParameter($fl($m['dia'] ?? null), $ty($m['dia'] ?? null)),
+			'pulse' => $q->createNamedParameter($fl($m['pulse'] ?? null), $ty($m['pulse'] ?? null)), 'value' => $q->createNamedParameter($fl($m['value'] ?? null), $ty($m['value'] ?? null)),
+			'context' => $q->createNamedParameter($m['context'] ?? null, ($m['context'] ?? null) === null ? IQueryBuilder::PARAM_NULL : IQueryBuilder::PARAM_STR),
+			'source' => $q->createNamedParameter(mb_substr((string)($m['source'] ?? ''), 0, 64)),
+			'manual' => $q->createNamedParameter($manual ? 1 : 0, IQueryBuilder::PARAM_INT), 'created_at' => $q->createNamedParameter($now, IQueryBuilder::PARAM_INT),
+		])->executeStatement();
+		return $q->getLastInsertId();
+	}
+
+	/** a manual reading (blood pressure or glucose); same kind and minute replaces the older manual entry */
+	public function saveManualMeasure(string $uid, array $m, int $now): int {
+		$m['source'] = 'manual';
+		$m['mkey'] = Aggregator::measureKey($m['kind'], (int)$m['ts'], 'manual');
+		$d = $this->db->getQueryBuilder();
+		$d->delete('hc_measure')->where($d->expr()->eq('uid', $d->createNamedParameter($uid)))->andWhere($d->expr()->eq('mkey', $d->createNamedParameter($m['mkey'])))->executeStatement();
+		return $this->insertMeasure($uid, $m, true, $now);
+	}
+
+	public function deleteMeasure(string $uid, int $id): bool {
+		$q = $this->db->getQueryBuilder();
+		return $q->delete('hc_measure')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+			->andWhere($q->expr()->eq('id', $q->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($q->expr()->eq('manual', $q->createNamedParameter(1, IQueryBuilder::PARAM_INT)))->executeStatement() > 0;
+	}
+
+	/**
+	 * Partial import (CSV): only the columns that have a value in the new rows are written, everything else of the
+	 * stored day stays. Importing the same file twice gives the same table.
+	 */
+	public function mergeColumns(string $uid, array $days): int {
+		foreach ($days as $day => $new) {
+			$q = $this->db->getQueryBuilder();
+			$q->select('*')->from('hc_day')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->andWhere($q->expr()->eq('day', $q->createNamedParameter((string)$day)));
+			$old = $q->executeQuery()->fetch();
+			$row = $old === false ? array_fill_keys(Aggregator::COLUMNS, null) : self::dayRow($old);
+			foreach (Aggregator::COLUMNS as $c) {
+				if (($new[$c] ?? null) !== null && $c !== 'src') {
+					$row[$c] = $new[$c];
+				}
+			}
+			$row['src'] ??= $new['src'] ?? 'csv';
+			unset($row['day']);
+			$this->replaceDays($uid, [$day => $row]);
+		}
+		return count($days);
 	}
 
 	/** manual weigh-ins win over imported values of the same day (and add days without other data) */
@@ -212,7 +396,7 @@ class Store {
 
 	public function counts(string $uid): array {
 		$c = [];
-		foreach (['hc_day' => 'days', 'hc_workout' => 'workouts', 'hc_import' => 'imports', 'hc_ai' => 'reports', 'hc_chat' => 'chats', 'hc_checkin' => 'checkins'] as $t => $k) {
+		foreach (['hc_day' => 'days', 'hc_workout' => 'workouts', 'hc_import' => 'imports', 'hc_ai' => 'reports', 'hc_chat' => 'chats', 'hc_checkin' => 'checkins', 'hc_measure' => 'measures', 'hc_share' => 'shares'] as $t => $k) {
 			$q = $this->db->getQueryBuilder();
 			$q->select($q->func()->count('*', 'n'))->from($t)->where($q->expr()->eq('uid', $q->createNamedParameter($uid)));
 			$c[$k] = (int)$q->executeQuery()->fetchOne();
@@ -476,9 +660,91 @@ class Store {
 		return $v === false || $v === null ? null : (string)$v;
 	}
 
+	// ---- share links ----------------------------------------------------------------------------------------------
+	private static function shareRow(array $r): array {
+		return ['id' => (int)$r['id'], 'uid' => (string)$r['uid'], 'label' => $r['label'] === null ? null : (string)$r['label'],
+			'scopes' => array_values(array_filter(explode(',', (string)$r['scopes']))), 'lang' => $r['lang'], 'days' => (int)$r['days'],
+			'pw_hash' => $r['pw_hash'] === null || $r['pw_hash'] === '' ? null : (string)$r['pw_hash'], 'created_at' => (int)$r['created_at'], 'expires_at' => (int)$r['expires_at'],
+			'revoked_at' => $r['revoked_at'] === null ? null : (int)$r['revoked_at'], 'last_access' => $r['last_access'] === null ? null : (int)$r['last_access'],
+			'access_count' => (int)$r['access_count']];
+	}
+
+	public function createShare(string $uid, string $tokenHash, array $c, ?string $pwHash, int $now): int {
+		$q = $this->db->getQueryBuilder();
+		$q->insert('hc_share')->values([
+			'uid' => $q->createNamedParameter($uid), 'token_hash' => $q->createNamedParameter($tokenHash), 'label' => $q->createNamedParameter($c['label']),
+			'scopes' => $q->createNamedParameter(implode(',', $c['scopes'])), 'lang' => $q->createNamedParameter($c['lang']),
+			'days' => $q->createNamedParameter((int)$c['days'], IQueryBuilder::PARAM_INT), 'pw_hash' => $q->createNamedParameter($pwHash),
+			'created_at' => $q->createNamedParameter($now, IQueryBuilder::PARAM_INT), 'expires_at' => $q->createNamedParameter((int)$c['expires_at'], IQueryBuilder::PARAM_INT),
+			'access_count' => $q->createNamedParameter(0, IQueryBuilder::PARAM_INT),
+		])->executeStatement();
+		return $q->getLastInsertId();
+	}
+
+	/** @return list<array> newest first */
+	public function shares(string $uid): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('*')->from('hc_share')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->orderBy('created_at', 'DESC')->addOrderBy('id', 'DESC');
+		return array_map([self::class, 'shareRow'], $q->executeQuery()->fetchAll());
+	}
+
+	/** the only lookup without a user id: by the hash of a token from a public link */
+	public function shareByHash(string $hash): ?array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('*')->from('hc_share')->where($q->expr()->eq('token_hash', $q->createNamedParameter($hash)))->setMaxResults(1);
+		$r = $q->executeQuery()->fetch();
+		return $r === false ? null : self::shareRow($r);
+	}
+
+	public function revokeShare(string $uid, int $id, int $now): bool {
+		$q = $this->db->getQueryBuilder();
+		return $q->update('hc_share')->set('revoked_at', $q->createNamedParameter($now, IQueryBuilder::PARAM_INT))
+			->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->andWhere($q->expr()->eq('id', $q->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($q->expr()->isNull('revoked_at'))->executeStatement() > 0;
+	}
+
+	/** removes an ended (revoked or expired) link and its log */
+	public function deleteShare(string $uid, int $id): bool {
+		$q = $this->db->getQueryBuilder();
+		$n = $q->delete('hc_share')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->andWhere($q->expr()->eq('id', $q->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+		$l = $this->db->getQueryBuilder();
+		$l->delete('hc_share_log')->where($l->expr()->eq('uid', $l->createNamedParameter($uid)))->andWhere($l->expr()->eq('share_id', $l->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+		return $n > 0;
+	}
+
+	/** one access (ok = data shown, else a wrong password); keeps the newest 200 entries per link */
+	public function logShareAccess(array $share, int $now, bool $ok): void {
+		$q = $this->db->getQueryBuilder();
+		$q->insert('hc_share_log')->values(['share_id' => $q->createNamedParameter($share['id'], IQueryBuilder::PARAM_INT), 'uid' => $q->createNamedParameter($share['uid']),
+			'at' => $q->createNamedParameter($now, IQueryBuilder::PARAM_INT), 'ok' => $q->createNamedParameter($ok ? 1 : 0, IQueryBuilder::PARAM_INT)])->executeStatement();
+		if ($ok) {
+			$u = $this->db->getQueryBuilder();
+			$u->update('hc_share')->set('last_access', $u->createNamedParameter($now, IQueryBuilder::PARAM_INT))
+				->set('access_count', $u->func()->add('access_count', $u->createNamedParameter(1, IQueryBuilder::PARAM_INT)))
+				->where($u->expr()->eq('id', $u->createNamedParameter($share['id'], IQueryBuilder::PARAM_INT)))->executeStatement();
+		}
+		$c = $this->db->getQueryBuilder();
+		$c->select('at')->from('hc_share_log')->where($c->expr()->eq('share_id', $c->createNamedParameter($share['id'], IQueryBuilder::PARAM_INT)))
+			->orderBy('at', 'DESC')->setFirstResult(200)->setMaxResults(1);
+		$cut = $c->executeQuery()->fetchOne();
+		if ($cut !== false && $cut !== null) {
+			$d = $this->db->getQueryBuilder();
+			$d->delete('hc_share_log')->where($d->expr()->eq('share_id', $d->createNamedParameter($share['id'], IQueryBuilder::PARAM_INT)))
+				->andWhere($d->expr()->lte('at', $d->createNamedParameter((int)$cut, IQueryBuilder::PARAM_INT)))->executeStatement();
+		}
+	}
+
+	/** @return list<array{at:int,ok:bool}> newest first */
+	public function shareLog(string $uid, int $shareId, int $limit = 30): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('at', 'ok')->from('hc_share_log')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+			->andWhere($q->expr()->eq('share_id', $q->createNamedParameter($shareId, IQueryBuilder::PARAM_INT)))->orderBy('at', 'DESC')->setMaxResults($limit);
+		return array_map(fn ($r) => ['at' => (int)$r['at'], 'ok' => (int)$r['ok'] === 1], $q->executeQuery()->fetchAll());
+	}
+
 	public function deleteAll(string $uid): array {
 		$out = [];
-		foreach (['hc_day', 'hc_workout', 'hc_import', 'hc_ai', 'hc_chat', 'hc_weight', 'hc_raw', 'hc_checkin'] as $t) {
+		foreach (['hc_day', 'hc_workout', 'hc_import', 'hc_ai', 'hc_chat', 'hc_weight', 'hc_raw', 'hc_checkin', 'hc_measure', 'hc_share', 'hc_share_log'] as $t) {
 			$q = $this->db->getQueryBuilder();
 			$out[$t] = $q->delete($t)->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->executeStatement();
 		}

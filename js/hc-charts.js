@@ -282,6 +282,96 @@
     return w;
   }
 
+  /* hypnogram lanes, top to bottom; letters as stored by the server (a awake, r REM, c core/light, s asleep, d deep) */
+  var LANES = { a: 0, r: 1, c: 2, s: 2, d: 3 };
+  /* pure: segments [[offset_min, length_min, code]] -> step points [{m, lane, code, len}] (gaps between segments = awake) */
+  function hypnoSteps(seg) {
+    var out = [], end = 0;
+    (seg || []).forEach(function (x) {
+      if (x[0] > end && out.length) { out.push({ m: end, lane: 0, code: 'a', len: x[0] - end }); }
+      out.push({ m: x[0], lane: LANES[x[2]] === undefined ? 2 : LANES[x[2]], code: x[2], len: x[1] });
+      end = x[0] + x[1];
+    });
+    return out;
+  }
+  /* one night as a hypnogram: night {hypnogram:{t0, seg}, ...}; opts {colors:{deep, core, rem, awake}, names:{a,r,c,d}, empty} */
+  function hypnogram(night, opts) {
+    opts = opts || {};
+    var W = cw(), H = 190, P = { l: 58, r: 12, t: 10, b: 26 }, w = svg(W, H, 'hc-hypno', opts.label);
+    var hyp = night && night.hypnogram;
+    if (!hyp || !hyp.seg || !hyp.seg.length) { return empty(w, W, H, opts.empty); }
+    var steps = hypnoSteps(hyp.seg), last = steps[steps.length - 1], total = last.m + last.len;
+    var laneH = (H - P.t - P.b) / 4, cols = opts.colors || {}, names = opts.names || {};
+    var colOf = { a: cols.awake, r: cols.rem, c: cols.core, s: cols.core, d: cols.deep };
+    var X = function (m) { return P.l + m / total * (W - P.l - P.r); };
+    ['a', 'r', 'c', 'd'].forEach(function (k, i) {
+      var y = P.t + i * laneH;
+      w.appendChild(s('rect', { x: P.l, y: y + 1, width: W - P.l - P.r, height: laneH - 2, rx: 4, class: 'hc-lane' }));
+      w.appendChild(s('text', { x: P.l - 6, y: y + laneH / 2 + 4, 'text-anchor': 'end', class: 'hc-ax', text: names[k] || k }));
+    });
+    var d = '';
+    steps.forEach(function (st, i) {
+      var x0 = X(st.m), x1 = X(st.m + st.len), y = P.t + st.lane * laneH;
+      var r = s('rect', { x: x0.toFixed(1), y: (y + 3).toFixed(1), width: Math.max(0.8, x1 - x0).toFixed(1), height: (laneH - 6).toFixed(1), rx: 2, fill: colOf[st.code] || cols.core, class: 'hc-hyp-seg' });
+      r.style.animationDelay = Math.min(600, i * 12) + 'ms';
+      w.appendChild(r);
+      var ym = (y + laneH / 2).toFixed(1);
+      d += (i ? ' L' + x0.toFixed(1) + ' ' + ym : 'M' + x0.toFixed(1) + ' ' + ym) + ' L' + x1.toFixed(1) + ' ' + ym;
+    });
+    w.appendChild(s('path', { d: d, fill: 'none', class: 'hc-hyp-line' }));
+    // clock ticks every full hour
+    var t0 = hyp.t0, first = Math.ceil(t0 / 3600) * 3600;
+    for (var t = first; t <= t0 + total * 60; t += 3600) {
+      var hx = X((t - t0) / 60), hh = new Date(t * 1000).getHours();
+      w.appendChild(s('line', { x1: hx, x2: hx, y1: P.t, y2: H - P.b, class: 'hc-grid hc-grid-soft' }));
+      if (hh % 2 === 0 || total < 300) { w.appendChild(s('text', { x: hx, y: H - 8, 'text-anchor': 'middle', class: 'hc-ax', text: (hh < 10 ? '0' : '') + hh + ':00' })); }
+    }
+    tooltip(w, W, H, P, steps.map(function (st) {
+      var a = t0 + st.m * 60;
+      return { px: X(st.m + st.len / 2), py: P.t + st.lane * laneH + laneH / 2, color: colOf[st.code], l1: (names[st.code] || st.code) + ' · ' + HC.hm(st.len), l2: HC.clock(a) + '–' + HC.clock(a + st.len * 60) };
+    }));
+    return w;
+  }
+
+  /* blood pressure per day as a range bar from diastolic to systolic, with the personal normal band of both values and
+   * the general reference lines 140/90; pts [{x, sys, dia, n}]; opts {color, colorDia, normal:{sys:{lo,hi}, dia:{lo,hi}}, refs:[140, 90], empty} */
+  function bpRange(pts, opts) {
+    opts = opts || {};
+    var W = cw(), H = 230, P = { l: 50, r: 12, t: 14, b: 28 }, w = svg(W, H, 'hc-bp', opts.label);
+    if (!pts.length) { return empty(w, W, H, opts.empty); }
+    var nb = opts.normal || {}, refs = opts.refs || [];
+    var ys = [];
+    pts.forEach(function (p) { ys.push(p.sys, p.dia); });
+    ['sys', 'dia'].forEach(function (k) { if (nb[k]) { ys.push(nb[k].lo, nb[k].hi); } });
+    refs.forEach(function (v) { ys.push(v); });
+    var r = niceRange(Math.min.apply(null, ys), Math.max.apply(null, ys));
+    var Y = function (v) { return H - P.b - (v - r[0]) / (r[1] - r[0]) * (H - P.t - P.b); };
+    var bw = (W - P.l - P.r) / pts.length;
+    axis(w, W, H, P, r[0], r[1], function (v) { return HC.num(v, 0); }, pts.map(function (p) { return p.x; }), function (x, i) { return P.l + i * bw + bw / 2; });
+    [['sys', opts.color], ['dia', opts.colorDia || opts.color]].forEach(function (k) {
+      var b = nb[k[0]];
+      if (b) { w.appendChild(s('rect', { x: P.l, width: W - P.l - P.r, y: Y(b.hi), height: Math.max(1, Y(b.lo) - Y(b.hi)), class: 'hc-band', fill: k[1] })); }
+    });
+    refs.forEach(function (v) {
+      w.appendChild(s('line', { x1: P.l, x2: W - P.r, y1: Y(v), y2: Y(v), class: 'hc-target' }));
+      w.appendChild(s('text', { x: W - P.r, y: Y(v) - 4, 'text-anchor': 'end', class: 'hc-ax', text: HC.num(v, 0) }));
+    });
+    var bwid = Math.max(2, Math.min(10, bw * 0.5));
+    pts.forEach(function (p, i) {
+      var cx = P.l + i * bw + bw / 2;
+      var g = s('g', { class: 'hc-bp-bar' });
+      g.style.animationDelay = Math.min(600, i * 8) + 'ms';
+      g.appendChild(s('rect', { x: (cx - bwid / 2).toFixed(1), y: Y(p.sys).toFixed(1), width: bwid.toFixed(1), height: Math.max(1, Y(p.dia) - Y(p.sys)).toFixed(1), rx: bwid / 2, fill: opts.color, 'fill-opacity': 0.35 }));
+      g.appendChild(s('circle', { cx: cx, cy: Y(p.sys), r: Math.min(4, bwid / 2 + 1), fill: opts.color }));
+      g.appendChild(s('circle', { cx: cx, cy: Y(p.dia), r: Math.min(4, bwid / 2 + 1), fill: opts.colorDia || opts.color }));
+      w.appendChild(g);
+    });
+    tooltip(w, W, H, P, pts.map(function (p, i) {
+      return { px: P.l + i * bw + bw / 2, py: Y(p.sys), color: opts.color, l1: HC.day(p.x) + ' · ' + HC.num(p.sys, 0) + '/' + HC.num(p.dia, 0) + ' mmHg', l2: p.n > 1 ? 'n=' + p.n : '' };
+    }));
+    return w;
+  }
+
   /* donut of shares [{v, color}] */
   function donut(parts, size, center) {
     size = size || 140;
@@ -344,6 +434,6 @@
     return bar;
   }
 
-  HC.charts = { ring: ring, line: line, bars: bars, sleepWindow: sleepWindow, donut: donut, heatmap: heatmap, hbars: hbars, progress: progress, s: s, svg: svg, meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath };
-  if (typeof module === 'object' && module.exports) { module.exports = { meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath }; }
+  HC.charts = { ring: ring, line: line, bars: bars, sleepWindow: sleepWindow, hypnogram: hypnogram, hypnoSteps: hypnoSteps, bpRange: bpRange, donut: donut, heatmap: heatmap, hbars: hbars, progress: progress, s: s, svg: svg, meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath };
+  if (typeof module === 'object' && module.exports) { module.exports = { meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath, hypnoSteps: hypnoSteps }; }
 })(typeof self !== 'undefined' ? self : this);

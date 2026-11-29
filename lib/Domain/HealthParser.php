@@ -14,6 +14,7 @@ namespace OCA\HealthCheck\Domain;
  */
 final class HealthParser {
 	public const XML_IN_ZIP = 'apple_health_export/Export.xml';
+	public const BP_CORRELATION = 'HKCorrelationTypeIdentifierBloodPressure';
 
 	/** finds the Export.xml inside a zip (also when the folder name is localised) */
 	public static function xmlEntry(string $zipPath): ?string {
@@ -89,8 +90,18 @@ final class HealthParser {
 						$seenRoot = true;
 					} elseif ($name === 'ExportDate') {
 						$agg->exportDate = $r->getAttribute('value');
+					} elseif ($name === 'Correlation') {
+						// a blood pressure correlation holds one systolic and one diastolic record (newer exports list
+						// them as top-level records as well; both write the same pair). Other correlations are skipped.
+						if ($r->getAttribute('type') === self::BP_CORRELATION) {
+							foreach (self::correlation($r->readOuterXml()) as $rec) {
+								$agg->record(...$rec);
+							}
+						}
+						$ok = $r->next();
+						continue;
 					} elseif ($name !== 'Me') {
-						// Correlation, ActivitySummary, ClinicalRecord, Audiogram...: not used, skip with their children
+						// ActivitySummary, ClinicalRecord, Audiogram...: not used, skip with their children
 						if ($r->depth >= 1) {
 							$ok = $r->next();
 							continue;
@@ -105,6 +116,25 @@ final class HealthParser {
 		if (!$seenRoot) {
 			throw new \RuntimeException('not_health_export');
 		}
+	}
+
+	/** systolic/diastolic records inside one blood pressure <Correlation> as Aggregator::record() arguments */
+	public static function correlation(string $xml): array {
+		$prev = libxml_use_internal_errors(true);
+		$x = simplexml_load_string($xml, \SimpleXMLElement::class, LIBXML_NONET);
+		libxml_use_internal_errors($prev);
+		if ($x === false) {
+			return [];
+		}
+		$out = [];
+		foreach ($x->Record as $rec) {
+			$a = $rec->attributes();
+			$type = (string)($a['type'] ?? '');
+			if ($type === Aggregator::BP_SYS || $type === Aggregator::BP_DIA) {
+				$out[] = [$type, (string)($a['sourceName'] ?? ''), (string)($a['unit'] ?? ''), (string)($a['startDate'] ?? ''), (string)($a['endDate'] ?? ''), (string)($a['value'] ?? '')];
+			}
+		}
+		return $out;
 	}
 
 	/** one <Workout> element (attributes of old exports or WorkoutStatistics children of new ones) */

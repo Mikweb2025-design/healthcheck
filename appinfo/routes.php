@@ -32,6 +32,13 @@ return [
 		['name' => 'api#weights', 'url' => '/api/weights', 'verb' => 'GET'],
 		['name' => 'api#addWeight', 'url' => '/api/weights', 'verb' => 'POST'],
 		['name' => 'api#deleteWeight', 'url' => '/api/weights/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\d+']],
+		['name' => 'api#vitals', 'url' => '/api/measures', 'verb' => 'GET'],
+		['name' => 'api#addMeasure', 'url' => '/api/measures', 'verb' => 'POST'],
+		['name' => 'api#deleteMeasure', 'url' => '/api/measures/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\d+']],
+		['name' => 'api#shares', 'url' => '/api/shares', 'verb' => 'GET'],
+		['name' => 'api#addShare', 'url' => '/api/shares', 'verb' => 'POST'],
+		['name' => 'api#revokeShare', 'url' => '/api/shares/{id}/revoke', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+		['name' => 'api#deleteShare', 'url' => '/api/shares/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\d+']],
 		['name' => 'api#checkins', 'url' => '/api/checkins', 'verb' => 'GET'],
 		['name' => 'api#addCheckin', 'url' => '/api/checkins', 'verb' => 'POST'],
 		['name' => 'api#deleteCheckin', 'url' => '/api/checkins/{day}', 'verb' => 'DELETE', 'requirements' => ['day' => '\d{4}-\d{2}-\d{2}']],
@@ -42,6 +49,9 @@ return [
 		['name' => 'admin#get', 'url' => '/api/admin/settings', 'verb' => 'GET'],
 		['name' => 'admin#save', 'url' => '/api/admin/settings', 'verb' => 'PUT'],
 		['name' => 'admin#test', 'url' => '/api/admin/test', 'verb' => 'POST'],
+
+		['name' => 'page#share', 'url' => '/s/{token}', 'verb' => 'GET', 'requirements' => ['token' => '[A-Za-z0-9]{32}']],
+		['name' => 'share#open', 'url' => '/s/{token}/data', 'verb' => 'POST', 'requirements' => ['token' => '[A-Za-z0-9]{32}']],
 
 		['name' => 'ingest#push', 'url' => '/api/ingest', 'verb' => 'POST'],
 		['name' => 'ingest#shortcut', 'url' => '/shortcut', 'verb' => 'GET'],

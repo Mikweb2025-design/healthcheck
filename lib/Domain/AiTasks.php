@@ -136,7 +136,7 @@ final class AiTasks {
 
 	/** context around one rule hint: the metric of the last 14 days, its baseline and what happened alongside */
 	public static function explainContext(array $warning, array $rows, array $workouts): array {
-		$col = ['rhr_up' => 'resting_hr', 'spo2_drop' => 'spo2_avg', 'deep_drop' => 'sleep_deep', 'sleep_short' => 'sleep_total', 'steps_drop' => 'steps', 'weight_change' => 'weight'][$warning['key']] ?? 'resting_hr';
+		$col = ['rhr_up' => 'resting_hr', 'spo2_drop' => 'spo2_avg', 'deep_drop' => 'sleep_deep', 'sleep_short' => 'sleep_total', 'steps_drop' => 'steps', 'weight_change' => 'weight', 'bp_up' => 'bp_sys', 'glucose_up' => 'glucose_avg'][$warning['key']] ?? 'resting_hr';
 		$day = $warning['day'];
 		$days = [];
 		foreach (Insights::range($rows, Insights::addDays($day, -13), $day) as $r) {

@@ -12,7 +12,7 @@
       chat: 'Allow the “Ask your data” chat', tasks: 'Allow AI check-up, explanations and doctor questions', per_hour: 'Requests per user and hour', per_day: 'Requests per user and day', tokens: 'Maximum answer length (tokens)', timeout: 'Timeout (seconds)',
       test: 'Test connection', testing: 'Testing…', test_ok: 'Works', test_fail: 'Failed',
       reports: 'Weekly report', mode: 'Who writes the weekly report', m_n8n: 'An automation (n8n webhook of each user)', m_builtin: 'This server, with the AI above (Monday morning, no automation needed)',
-      integ: 'Integrations', ingest: 'Allow the daily push from the phone (Shortcuts)', webhooks: 'Allow users to set a webhook to an automation',
+      integ: 'Integrations', ingest: 'Allow the daily push from the phone (iPhone Shortcuts, Android automation apps)', webhooks: 'Allow users to set a webhook to an automation', sharing: 'Allow time-limited read-only share links (public pages without login, e.g. for a doctor)',
       defaults: 'Defaults for users', dlang: 'App language when the Nextcloud language is not supported', rlang: 'Doctor report language (empty = same as the app)', same: 'same as the app',
       stats: 'Usage', users: 'Users of the app', calls: 'AI requests in the last 24 hours', save: 'Save', saved: 'Saved', err: 'Could not save: ', ai_ready: 'AI is ready', ai_off: 'AI is not usable yet (switched off, or endpoint, model or key missing)', local_hint: 'A local address needs allow_local_remote_servers in config.php.' },
     de: { title: 'Gesundheits-Check', intro: 'App-weite Einstellungen. Gesundheitsdaten bleiben pro Person; Administratoren sehen sie hier nicht.', access: 'Zugriff', groups: 'Auf Gruppen beschränken', groups_hint: 'Nichts angehakt = alle Nutzer dieser Nextcloud dürfen die App nutzen. (Auch „für bestimmte Gruppen aktivieren“ unter Apps funktioniert.)',
@@ -20,7 +20,7 @@
       chat: 'Chat „Frag deine Daten“ erlauben', tasks: 'KI-Check-up, Erklärungen und Arztfragen erlauben', per_hour: 'Anfragen pro Person und Stunde', per_day: 'Anfragen pro Person und Tag', tokens: 'Maximale Antwortlänge (Tokens)', timeout: 'Zeitlimit (Sekunden)',
       test: 'Verbindung testen', testing: 'Teste…', test_ok: 'Funktioniert', test_fail: 'Fehlgeschlagen',
       reports: 'Wochenbericht', mode: 'Wer schreibt den Wochenbericht', m_n8n: 'Eine Automatisierung (n8n-Webhook jeder Person)', m_builtin: 'Dieser Server mit der KI oben (Montagmorgen, keine Automatisierung nötig)',
-      integ: 'Integrationen', ingest: 'Täglichen Push vom Handy (Kurzbefehle) erlauben', webhooks: 'Webhook zu einer Automatisierung erlauben',
+      integ: 'Integrationen', ingest: 'Täglichen Push vom Handy erlauben (iPhone-Kurzbefehle, Android-Automatisierungs-Apps)', webhooks: 'Webhook zu einer Automatisierung erlauben', sharing: 'Zeitlich begrenzte Freigabelinks erlauben (öffentliche Seiten ohne Anmeldung, nur lesen, z. B. für die Ärztin)',
       defaults: 'Standardwerte für Nutzer', dlang: 'App-Sprache, wenn die Nextcloud-Sprache nicht unterstützt wird', rlang: 'Sprache des Arztberichts (leer = wie die App)', same: 'wie die App',
       stats: 'Nutzung', users: 'Nutzer der App', calls: 'KI-Anfragen in den letzten 24 Stunden', save: 'Speichern', saved: 'Gespeichert', err: 'Speichern fehlgeschlagen: ', ai_ready: 'KI ist bereit', ai_off: 'KI ist noch nicht nutzbar (aus, oder Endpunkt, Modell oder Schlüssel fehlt)', local_hint: 'Eine lokale Adresse braucht allow_local_remote_servers in der config.php.' },
     it: { title: 'Health Check', intro: 'Impostazioni valide per tutta l’app. I dati di salute restano per utente; gli amministratori qui non li vedono.', access: 'Accesso', groups: 'Limita a gruppi', groups_hint: 'Nessuno selezionato = tutti gli utenti di questo Nextcloud possono usare l’app. (Funziona anche «abilita per gruppi specifici» in App.)',
@@ -28,7 +28,7 @@
       chat: 'Consenti la chat «Chiedi ai tuoi dati»', tasks: 'Consenti check-up IA, spiegazioni e domande per il medico', per_hour: 'Richieste per utente e ora', per_day: 'Richieste per utente e giorno', tokens: 'Lunghezza massima della risposta (token)', timeout: 'Timeout (secondi)',
       test: 'Prova la connessione', testing: 'Provo…', test_ok: 'Funziona', test_fail: 'Non riuscito',
       reports: 'Report settimanale', mode: 'Chi scrive il report settimanale', m_n8n: 'Un’automazione (webhook n8n di ogni utente)', m_builtin: 'Questo server, con l’IA sopra (lunedì mattina, nessuna automazione necessaria)',
-      integ: 'Integrazioni', ingest: 'Consenti l’invio giornaliero dal telefono (Comandi rapidi)', webhooks: 'Consenti agli utenti un webhook verso un’automazione',
+      integ: 'Integrazioni', ingest: 'Consenti l’invio giornaliero dal telefono (Comandi rapidi iPhone, app di automazione Android)', webhooks: 'Consenti agli utenti un webhook verso un’automazione', sharing: 'Consenti link di condivisione a tempo (pagine pubbliche senza accesso, sola lettura, ad es. per il medico)',
       defaults: 'Valori predefiniti per gli utenti', dlang: 'Lingua dell’app se la lingua di Nextcloud non è supportata', rlang: 'Lingua del referto per il medico (vuoto = come l’app)', same: 'come l’app',
       stats: 'Utilizzo', users: 'Utenti dell’app', calls: 'Richieste IA nelle ultime 24 ore', save: 'Salva', saved: 'Salvato', err: 'Salvataggio non riuscito: ', ai_ready: 'L’IA è pronta', ai_off: 'L’IA non è ancora utilizzabile (spenta, oppure mancano endpoint, modello o chiave)', local_hint: 'Un indirizzo locale richiede allow_local_remote_servers in config.php.' }
   }[L];
@@ -77,7 +77,7 @@
       }, function (e) { testOut.textContent = T.test_fail + ': ' + (e && e.error || ''); testOut.className = 'hc-adm-bad'; }).then(function () { testBtn.disabled = false; });
     });
     var mode = sel({ n8n: T.m_n8n, builtin: T.m_builtin }, d.report_mode);
-    var ingest = check(T.ingest, d.allow_ingest), hooks = check(T.webhooks, d.allow_webhooks);
+    var ingest = check(T.ingest, d.allow_ingest), hooks = check(T.webhooks, d.allow_webhooks), sharing = check(T.sharing, d.allow_sharing);
     var dl = sel(LANGS, d.default_lang), rl = sel(Object.assign({ '': T.same }, LANGS), d.default_report_lang);
     var msg = h('span', { class: 'hc-adm-muted' }), save = h('button', { type: 'submit', class: 'primary', text: T.save });
 
@@ -86,7 +86,7 @@
       field(T.key, keyI, (d.ai_key_set ? T.key_set : T.key_none) + ' ' + T.key_hint), d.ai_key_set ? keyClear.el : null,
       chat.el, tasks.el, field(T.per_hour, perH), field(T.per_day, perD), field(T.tokens, tokI), field(T.timeout, toI), h('div', { class: 'hc-adm-row' }, [testBtn, ' ', testOut])]));
     f.appendChild(section(T.reports, [field(T.mode, mode)]));
-    f.appendChild(section(T.integ, [ingest.el, hooks.el]));
+    f.appendChild(section(T.integ, [ingest.el, hooks.el, sharing.el]));
     f.appendChild(section(T.defaults, [field(T.dlang, dl), field(T.rlang, rl)]));
     f.appendChild(section(T.stats, [h('p', { text: T.users + ': ' + d.stats.users }), h('p', { text: T.calls + ': ' + d.stats.ai_calls_24h })]));
     f.appendChild(h('div', { class: 'hc-adm-row' }, [save, ' ', msg]));
@@ -94,7 +94,7 @@
       ev.preventDefault(); save.disabled = true; msg.textContent = '';
       var body = {
         ai_enabled: aiOn.input.checked, ai_chat: chat.input.checked, ai_tasks: tasks.input.checked, ai_provider: prov.value, ai_url: urlI.value, ai_model: modelI.value,
-        ai_per_hour: perH.value, ai_per_day: perD.value, ai_max_tokens: tokI.value, ai_timeout: toI.value, report_mode: mode.value, allow_ingest: ingest.input.checked, allow_webhooks: hooks.input.checked,
+        ai_per_hour: perH.value, ai_per_day: perD.value, ai_max_tokens: tokI.value, ai_timeout: toI.value, report_mode: mode.value, allow_ingest: ingest.input.checked, allow_webhooks: hooks.input.checked, allow_sharing: sharing.input.checked,
         default_lang: dl.value, default_report_lang: rl.value, allowed_groups: Object.keys(gIn).filter(function (g) { return gIn[g].checked; })
       };
       if (keyI.value.trim() !== '') { body.ai_api_key = keyI.value.trim(); }

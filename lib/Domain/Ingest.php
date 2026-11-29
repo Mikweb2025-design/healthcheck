@@ -16,7 +16,11 @@ namespace OCA\HealthCheck\Domain;
  *  2. "samples": [{type, value, unit, start, end, source}, ...]
  *  3. "lines": "type;value;unit;start;end;source\n..."
  *  plus "workout_*" columns or "workouts": [{type, start, end, duration, distance, energy, source}]
- * Types may be our keys (heart_rate, ...), HealthKit identifiers or localized display names (en/de/it).
+ * Types may be our keys (heart_rate, ...), HealthKit identifiers, Health Connect record names (StepsRecord,
+ * BloodPressureRecord, ...) or localized display names (en/de/it). Blood pressure may come as one sample of type
+ * "blood_pressure" with value "128/82" (or fields systolic/diastolic), or as separate bp_systolic/bp_diastolic samples
+ * with the same start. Glucose: mg/dL or mmol/L (unit; without unit a value below 35 is read as mmol/L), optional
+ * "context" fasting|before_meal|after_meal|random.
  * Dates: ISO 8601, Apple export format, dd.mm.yyyy[, hh:mm], dd/mm/yyyy, "18 nov 2026, 23:41", "18. Nov. 2026 um 23:41".
  * Numbers: decimal comma or point, thousands separators, units glued to the value ("62 bpm", "97 %").
  */
@@ -40,7 +44,12 @@ final class Ingest {
 		'body_fat' => 'HKQuantityTypeIdentifierBodyFatPercentage',
 		'vo2max' => 'HKQuantityTypeIdentifierVO2Max',
 		'sleep' => 'HKCategoryTypeIdentifierSleepAnalysis',
+		'bp_systolic' => 'HKQuantityTypeIdentifierBloodPressureSystolic',
+		'bp_diastolic' => 'HKQuantityTypeIdentifierBloodPressureDiastolic',
+		'blood_glucose' => 'HKQuantityTypeIdentifierBloodGlucose',
 	];
+	/** pseudo type: one sample with systolic and diastolic ("128/82"), split into bp_systolic + bp_diastolic */
+	public const BLOOD_PRESSURE = 'blood_pressure';
 
 	/** localized display names (lower case, en/de/it) => our key */
 	private const NAMES = [
@@ -58,6 +67,18 @@ final class Ingest {
 		'body fat percentage' => 'body_fat', 'körperfettanteil' => 'body_fat', 'percentuale di grasso corporeo' => 'body_fat', 'massa grassa' => 'body_fat',
 		'vo2 max' => 'vo2max', 'vo2max' => 'vo2max', 'cardio fitness' => 'vo2max', 'cardiofitness' => 'vo2max',
 		'sleep' => 'sleep', 'sleep analysis' => 'sleep', 'schlaf' => 'sleep', 'schlafanalyse' => 'sleep', 'sonno' => 'sleep', 'analisi del sonno' => 'sleep',
+		'blood pressure' => 'blood_pressure', 'blutdruck' => 'blood_pressure', 'pressione arteriosa' => 'blood_pressure', 'pressione sanguigna' => 'blood_pressure', 'pressione' => 'blood_pressure',
+		'systolic blood pressure' => 'bp_systolic', 'blood pressure systolic' => 'bp_systolic', 'systolic' => 'bp_systolic', 'systolischer blutdruck' => 'bp_systolic', 'blutdruck systolisch' => 'bp_systolic',
+		'pressione sistolica' => 'bp_systolic', 'pressione arteriosa sistolica' => 'bp_systolic', 'sistolica' => 'bp_systolic',
+		'diastolic blood pressure' => 'bp_diastolic', 'blood pressure diastolic' => 'bp_diastolic', 'diastolic' => 'bp_diastolic', 'diastolischer blutdruck' => 'bp_diastolic', 'blutdruck diastolisch' => 'bp_diastolic',
+		'pressione diastolica' => 'bp_diastolic', 'pressione arteriosa diastolica' => 'bp_diastolic', 'diastolica' => 'bp_diastolic',
+		'blood glucose' => 'blood_glucose', 'glucose' => 'blood_glucose', 'blutzucker' => 'blood_glucose', 'blutglukose' => 'blood_glucose', 'glukose' => 'blood_glucose',
+		'glicemia' => 'blood_glucose', 'glucosio nel sangue' => 'blood_glucose', 'glucosio' => 'blood_glucose',
+		// Health Connect record classes (automation apps on Android name samples like this)
+		'stepsrecord' => 'steps', 'heartraterecord' => 'heart_rate', 'restingheartraterecord' => 'resting_hr', 'oxygensaturationrecord' => 'spo2',
+		'heartratevariabilityrmssdrecord' => 'hrv', 'distancerecord' => 'distance', 'activecaloriesburnedrecord' => 'active_energy', 'floorsclimbedrecord' => 'flights',
+		'weightrecord' => 'weight', 'bodyfatrecord' => 'body_fat', 'vo2maxrecord' => 'vo2max', 'sleepsessionrecord' => 'sleep', 'sleepstagerecord' => 'sleep',
+		'bloodpressurerecord' => 'blood_pressure', 'bloodglucoserecord' => 'blood_glucose',
 	];
 
 	private const MONTHS = ['jan' => 1, 'gen' => 1, 'feb' => 2, 'mar' => 3, 'mär' => 3, 'mrz' => 3, 'apr' => 4, 'may' => 5, 'mai' => 5, 'mag' => 5, 'jun' => 6, 'giu' => 6,
@@ -65,15 +86,19 @@ final class Ingest {
 
 	public static function typeKey(string $t): ?string {
 		$t = trim($t);
-		if (isset(self::TYPES[$t])) {
+		if (isset(self::TYPES[$t]) || $t === self::BLOOD_PRESSURE) {
 			return $t;
+		}
+		if ($t === 'HKCorrelationTypeIdentifierBloodPressure') {
+			return self::BLOOD_PRESSURE;
 		}
 		$hk = array_search($t, self::TYPES, true);
 		if ($hk !== false) {
 			return $hk;
 		}
 		$l = mb_strtolower(str_replace(['’', "'"], ['’', '’'], $t));
-		return self::NAMES[$l] ?? null;
+		$l = (string)preg_replace('/^android\.health\.connect\.datatypes\.|^androidx\.health\.connect\.client\.records\./', '', $l);
+		return self::NAMES[$l] ?? (self::NAMES[str_replace(['_', ' '], '', $l)] ?? null);
 	}
 
 	/** "62,5" / "1.234,5" / "1,234.5" / "62 bpm" / "97 %" => float */
@@ -160,7 +185,7 @@ final class Ingest {
 		return (new \DateTimeImmutable(sprintf('%04d-%02d-%02d %02d:%02d:%02d', $y, $mo, $d, $h, $mi, $se), $tz))->getTimestamp();
 	}
 
-	/** sleep sample value (also localized) => HealthKit category value, null for "in bed"/unknown */
+	/** sleep sample value (also localized, also Health Connect stage names) => HealthKit category value, null when unknown */
 	public static function sleepValue(string $v): ?string {
 		$l = mb_strtolower(trim($v));
 		if (str_starts_with($l, 'hkcategoryvaluesleepanalysis')) {
@@ -171,8 +196,9 @@ final class Ingest {
 			'rem' => 'AsleepREM',
 			'core' => 'AsleepCore', 'kern' => 'AsleepCore', 'leggero' => 'AsleepCore', 'base' => 'AsleepCore', 'light' => 'AsleepCore',
 			'awake' => 'Awake', 'wach' => 'Awake', 'svegli' => 'Awake', 'sveglio' => 'Awake',
-			'in bed' => null, 'im bett' => null, 'a letto' => null, 'nel letto' => null,
-			'asleep' => 'AsleepUnspecified', 'schlaf' => 'AsleepUnspecified', 'sonno' => 'AsleepUnspecified', 'addormentat' => 'AsleepUnspecified', 'dorm' => 'AsleepUnspecified',
+			'out_of_bed' => 'Awake', 'out of bed' => 'Awake',
+			'in bed' => 'InBed', 'in_bed' => 'InBed', 'inbed' => 'InBed', 'im bett' => 'InBed', 'a letto' => 'InBed', 'nel letto' => 'InBed',
+			'asleep' => 'AsleepUnspecified', 'sleeping' => 'AsleepUnspecified', 'schlaf' => 'AsleepUnspecified', 'sonno' => 'AsleepUnspecified', 'addormentat' => 'AsleepUnspecified', 'dorm' => 'AsleepUnspecified',
 		];
 		foreach ($map as $k => $hk) {
 			if (str_contains($l, $k)) {
@@ -180,7 +206,7 @@ final class Ingest {
 			}
 		}
 		if (is_numeric($l)) { // raw HealthKit enum: 0 in bed, 1 asleep, 2 awake, 3 core, 4 deep, 5 rem
-			return [1 => 'HKCategoryValueSleepAnalysisAsleepUnspecified', 2 => 'HKCategoryValueSleepAnalysisAwake', 3 => 'HKCategoryValueSleepAnalysisAsleepCore',
+			return [0 => 'HKCategoryValueSleepAnalysisInBed', 1 => 'HKCategoryValueSleepAnalysisAsleepUnspecified', 2 => 'HKCategoryValueSleepAnalysisAwake', 3 => 'HKCategoryValueSleepAnalysisAsleepCore',
 				4 => 'HKCategoryValueSleepAnalysisAsleepDeep', 5 => 'HKCategoryValueSleepAnalysisAsleepREM'][(int)$l] ?? null;
 		}
 		return null;
@@ -236,7 +262,8 @@ final class Ingest {
 		}
 		$samples = [];
 		$rejected = 0;
-		foreach (array_slice($raw, 0, self::MAX_SAMPLES) as $s) {
+		$raw = self::splitBloodPressure(array_slice($raw, 0, self::MAX_SAMPLES), $rejected);
+		foreach ($raw as $s) {
 			$key = self::typeKey((string)($s['type'] ?? ''));
 			$start = self::date($s['start'] ?? ($s['startDate'] ?? null), $tz);
 			$end = self::date($s['end'] ?? ($s['endDate'] ?? null), $tz) ?? $start;
@@ -267,10 +294,59 @@ final class Ingest {
 				$val = self::scale($key, $n, $unit);
 				$unit = self::canonicalUnit($key, $unit);
 			}
-			$samples[] = ['type' => $key, 'hk' => self::TYPES[$key], 'value' => (string)$val, 'unit' => $unit, 'start' => $start, 'end' => max($start, $end),
+			$sample = ['type' => $key, 'hk' => self::TYPES[$key], 'value' => (string)$val, 'unit' => $unit, 'start' => $start, 'end' => max($start, $end),
 				'source' => mb_substr(trim((string)($s['source'] ?? '')), 0, 64) ?: 'Shortcuts'];
+			if ($key === 'blood_glucose') {
+				$ctx = self::glucoseContext((string)($s['context'] ?? ($s['relation_to_meal'] ?? ($s['meal'] ?? ''))));
+				if ($ctx !== null) {
+					$sample['context'] = $ctx;
+				}
+			}
+			$samples[] = $sample;
 		}
 		return ['samples' => $samples, 'workouts' => self::workouts($p, $tz), 'rejected' => $rejected];
+	}
+
+	/** "fasting" / "nüchtern" / "a digiuno" / Health Connect RELATION_TO_MEAL_* (or its number 1–4) => context */
+	public static function glucoseContext(string $v): ?string {
+		$l = mb_strtolower(trim($v));
+		if ($l === '') {
+			return null;
+		}
+		$map = ['fasting' => 'fasting', 'nüchtern' => 'fasting', 'digiuno' => 'fasting', '2' => 'fasting',
+			'before' => 'before_meal', 'vor dem essen' => 'before_meal', 'prima' => 'before_meal', 'preprandial' => 'before_meal', '3' => 'before_meal',
+			'after' => 'after_meal', 'nach dem essen' => 'after_meal', 'dopo' => 'after_meal', 'postprandial' => 'after_meal', '4' => 'after_meal',
+			'random' => 'random', 'general' => 'random', 'zufällig' => 'random', 'casuale' => 'random', '1' => 'random'];
+		foreach ($map as $k => $c) {
+			$k = (string)$k; // numeric keys become integers in PHP arrays
+			if ($l === $k || (!is_numeric($k) && str_contains($l, $k))) {
+				return $c;
+			}
+		}
+		return null;
+	}
+
+	/** "128/82" (or systolic/diastolic fields) of a blood_pressure sample => two samples with the same times */
+	private static function splitBloodPressure(array $raw, int &$rejected): array {
+		$out = [];
+		foreach ($raw as $s) {
+			if (self::typeKey((string)($s['type'] ?? '')) !== self::BLOOD_PRESSURE) {
+				$out[] = $s;
+				continue;
+			}
+			$sys = $s['systolic'] ?? null;
+			$dia = $s['diastolic'] ?? null;
+			if (($sys === null || $dia === null) && preg_match('/^\s*(\d{2,3}(?:[.,]\d)?)\s*[\/:-]\s*(\d{2,3}(?:[.,]\d)?)/', (string)($s['value'] ?? ''), $m)) {
+				[$sys, $dia] = [$m[1], $m[2]];
+			}
+			if ($sys === null || $dia === null) {
+				$rejected++;
+				continue;
+			}
+			$out[] = ['value' => $sys, 'type' => 'bp_systolic'] + $s;
+			$out[] = ['value' => $dia, 'type' => 'bp_diastolic'] + $s;
+		}
+		return $out;
 	}
 
 	/** percentages as fractions, distances and energy as the units Aggregator::normalize understands */
@@ -289,6 +365,8 @@ final class Ingest {
 			'active_energy' => str_contains($u, 'kj') ? 'kJ' : 'kcal',
 			'weight' => str_contains($u, 'lb') ? 'lb' : 'kg',
 			'spo2', 'body_fat' => '%',
+			'bp_systolic', 'bp_diastolic' => str_contains($u, 'kpa') ? 'kPa' : 'mmHg',
+			'blood_glucose' => str_contains($u, 'mmol') ? 'mmol/L' : ($u === '' ? '' : 'mg/dL'),
 			default => $unit,
 		};
 	}

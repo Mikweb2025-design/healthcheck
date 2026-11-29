@@ -28,7 +28,7 @@ final class AdminConfig {
 	public const DEFAULTS = [
 		'ai_enabled' => true, 'ai_chat' => true, 'ai_tasks' => true, 'ai_provider' => 'ionos',
 		'ai_per_hour' => Chat::PER_HOUR, 'ai_per_day' => Chat::PER_DAY, 'ai_max_tokens' => 3000, 'ai_timeout' => 120,
-		'report_mode' => 'n8n', 'allow_ingest' => true, 'allow_webhooks' => true,
+		'report_mode' => 'n8n', 'allow_ingest' => true, 'allow_webhooks' => true, 'allow_sharing' => true,
 		'default_lang' => 'en', 'default_report_lang' => '', 'allowed_groups' => [],
 	];
 
@@ -38,7 +38,7 @@ final class AdminConfig {
 	public static function validate(array $in): array {
 		$c = [];
 		$bad = [];
-		foreach (['ai_enabled', 'ai_chat', 'ai_tasks', 'allow_ingest', 'allow_webhooks'] as $k) {
+		foreach (['ai_enabled', 'ai_chat', 'ai_tasks', 'allow_ingest', 'allow_webhooks', 'allow_sharing'] as $k) {
 			if (array_key_exists($k, $in)) {
 				$c[$k] = filter_var($in[$k], FILTER_VALIDATE_BOOLEAN);
 			}

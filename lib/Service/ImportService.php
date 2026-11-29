@@ -10,13 +10,20 @@ namespace OCA\HealthCheck\Service;
 use OCA\HealthCheck\AppInfo\Application;
 use OCA\HealthCheck\Domain\Agent;
 use OCA\HealthCheck\Domain\Aggregator;
+use OCA\HealthCheck\Domain\CsvImport;
+use OCA\HealthCheck\Domain\HealthConnect;
 use OCA\HealthCheck\Domain\HealthParser;
+use OCA\HealthCheck\Domain\ImportFormat;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\ITempManager;
 use Psr\Log\LoggerInterface;
 
 /**
- * Import of an Apple Health export from /Health/Import: stream-parse, store daily rows, archive the zip, then the
- * follow-ups (calendar, notifications, rule based nudges, webhook to the automation). One import per user at a time.
+ * Import of a file from /Health/Import: the Apple Health export (zip or xml), the Android Health Connect export (zip
+ * or SQLite database) or a CSV file, detected by content. Stream-parse, store daily rows and single blood pressure /
+ * glucose readings, archive the file, then the follow-ups (calendar, notifications, rule based nudges, webhook to the
+ * automation). Full exports replace the days they cover; a CSV only writes the columns it contains. One import per
+ * user at a time.
  */
 class ImportService {
 	public const STALE_DAYS = 8;
@@ -30,6 +37,7 @@ class ImportService {
 		private Outbound $outbound,
 		private ITimeFactory $time,
 		private LoggerInterface $logger,
+		private ITempManager $temp,
 	) {
 	}
 
@@ -63,21 +71,41 @@ class ImportService {
 		$logId = $this->store->importStart($uid, $file->getName(), (int)$file->getId(), (int)$file->getSize(), $trigger, $now);
 		try {
 			$agg = new Aggregator($this->settings->tz($uid));
-			HealthParser::parse($this->files->localPath($file), $agg);
+			$path = $this->files->localPath($file);
+			$format = ImportFormat::detect($path);
+			if ($format === null) {
+				throw new \RuntimeException('unknown_format');
+			}
+			if ($format === ImportFormat::APPLE) {
+				HealthParser::parse($path, $agg);
+			} elseif ($format === ImportFormat::HEALTH_CONNECT) {
+				HealthConnect::parseFile($path, $agg, $this->temp->getTempBaseDir());
+			} else {
+				CsvImport::parse($path, $agg, $this->settings->tz($uid));
+			}
 			$days = $agg->days();
 			$workouts = $agg->workouts();
 			if ($days === []) {
 				throw new \RuntimeException('empty_export');
 			}
-			$this->store->replaceDays($uid, $days);
-			$this->store->replaceWorkouts($uid, $workouts);
+			$first = (string)array_key_first($days);
+			$last = (string)array_key_last($days);
+			if ($format === ImportFormat::CSV) {
+				$this->store->mergeColumns($uid, $days);
+				$this->store->addWorkouts($uid, $workouts);
+				$this->store->saveMeasures($uid, $agg->measurements(), null, null, $now);
+			} else {
+				$this->store->replaceDays($uid, $days);
+				$this->store->replaceWorkouts($uid, $workouts);
+				$this->store->saveMeasures($uid, $agg->measurements(), $first, $last, $now);
+			}
 			$keys = array_keys($days);
 			$res = [
-				'status' => 'ok', 'days' => count($days), 'workouts' => count($workouts), 'records' => $agg->used,
+				'status' => 'ok', 'format' => $format, 'days' => count($days), 'workouts' => count($workouts), 'records' => $agg->used,
 				'first_day' => (string)$keys[0], 'last_day' => (string)end($keys), 'export_date' => $agg->exportDate,
 				'duration_ms' => (int)round((microtime(true) - $t0) * 1000), 'peak_mb' => (int)round(memory_get_peak_usage(true) / 1048576),
 			];
-			$this->store->importFinish($logId, $res + ['finished_at' => $this->time->getTime()]);
+			$this->store->importFinish($logId, array_diff_key($res, ['format' => true]) + ['finished_at' => $this->time->getTime()]);
 			$this->settings->del($uid, 'failed');
 			$this->files->archive($uid, $file);
 			$res['calendar'] = $this->afterImport($uid, $res);

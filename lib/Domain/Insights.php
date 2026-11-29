@@ -22,7 +22,7 @@ final class Insights {
 	public const KCAL_TARGET = 400;
 	public const BASELINE_DAYS = 28;
 	public const METRICS = ['resting_hr', 'hr_avg', 'spo2_avg', 'hrv', 'sleep_total', 'sleep_deep', 'sleep_rem', 'steps', 'distance_m',
-		'active_kcal', 'flights', 'weight', 'bodyfat', 'vo2max'];
+		'active_kcal', 'flights', 'weight', 'bodyfat', 'vo2max', 'bp_sys', 'bp_dia', 'glucose_avg'];
 
 	public static function addDays(string $day, int $n): string {
 		return (new \DateTimeImmutable($day . ' 12:00:00', new \DateTimeZone('UTC')))->modify(($n >= 0 ? '+' : '') . $n . ' day')->format('Y-m-d');
@@ -257,6 +257,10 @@ final class Insights {
 				}
 			}
 		}
+		// blood pressure and glucose against the own past
+		foreach (Vitals::hints($rows, $day) as $h) {
+			$out[] = $h;
+		}
 		return $out;
 	}
 
@@ -329,7 +333,8 @@ final class Insights {
 			'warnings' => self::warnings($rows, $end),
 			'units' => ['resting_hr' => 'bpm', 'hr_avg' => 'bpm', 'spo2_avg' => 'fraction 0-1', 'hrv' => 'ms SDNN', 'sleep_total' => 'minutes', 'sleep_deep' => 'minutes',
 				'sleep_rem' => 'minutes', 'steps' => 'count/day', 'distance_m' => 'metres/day', 'active_kcal' => 'kcal/day', 'flights' => 'floors/day',
-				'weight' => 'kg', 'bodyfat' => 'fraction 0-1', 'vo2max' => 'ml/kg/min'],
+				'weight' => 'kg', 'bodyfat' => 'fraction 0-1', 'vo2max' => 'ml/kg/min', 'bp_sys' => 'mmHg (daily mean)', 'bp_dia' => 'mmHg (daily mean)',
+				'glucose_avg' => 'mg/dL (daily mean)'],
 		];
 	}
 }

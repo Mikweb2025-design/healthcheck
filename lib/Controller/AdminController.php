@@ -38,7 +38,7 @@ class AdminController extends Controller {
 
 	private function view(): array {
 		$ai = $this->settings->ai();
-		$all = ['ai_enabled', 'ai_chat', 'ai_tasks', 'allow_ingest', 'allow_webhooks'];
+		$all = ['ai_enabled', 'ai_chat', 'ai_tasks', 'allow_ingest', 'allow_webhooks', 'allow_sharing'];
 		$out = [];
 		foreach ($all as $k) {
 			$out[$k] = $this->settings->adminBool($k);

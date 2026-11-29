@@ -61,8 +61,12 @@ class IngestTest extends TestCase {
 		$this->assertSame('HKCategoryValueSleepAnalysisAsleepREM', Ingest::sleepValue('REM'));
 		$this->assertSame('HKCategoryValueSleepAnalysisAwake', Ingest::sleepValue('Sveglio'));
 		$this->assertSame('HKCategoryValueSleepAnalysisAwake', Ingest::sleepValue('Wach'));
-		$this->assertNull(Ingest::sleepValue('A letto'));
-		$this->assertNull(Ingest::sleepValue('Im Bett'));
+		// in bed is kept since 0.5.0 (time in bed, hypnogram background) but never counts as sleep
+		$this->assertSame('HKCategoryValueSleepAnalysisInBed', Ingest::sleepValue('A letto'));
+		$this->assertSame('HKCategoryValueSleepAnalysisInBed', Ingest::sleepValue('Im Bett'));
+		$this->assertSame('HKCategoryValueSleepAnalysisAwake', Ingest::sleepValue('STAGE_TYPE_AWAKE_IN_BED'));
+		$this->assertSame('HKCategoryValueSleepAnalysisAsleepDeep', Ingest::sleepValue('STAGE_TYPE_SLEEPING_DEEP'));
+		$this->assertNull(Ingest::sleepValue('???'));
 		$this->assertSame('HKCategoryValueSleepAnalysisAsleepUnspecified', Ingest::sleepValue('Addormentato'));
 		$this->assertSame('HKCategoryValueSleepAnalysisAsleepDeep', Ingest::sleepValue('4'));
 		$this->assertSame('Cycling', Ingest::activity('Ciclismo all’aperto'));
@@ -101,7 +105,7 @@ class IngestTest extends TestCase {
 
 	public function testColumnarPayloadAggregates(): void {
 		$r = Ingest::parse($this->payload(), $this->tz());
-		$this->assertSame(13, count($r['samples']), '3 HR + 2 steps + 2 SpO2 + 1 weight + 4 sleep (in bed dropped) + 1 resting');
+		$this->assertSame(14, count($r['samples']), '3 HR + 2 steps + 2 SpO2 + 1 weight + 5 sleep (in bed kept, not counted as sleep) + 1 resting');
 		$this->assertSame(1, $r['rejected'], 'unknown type');
 		$this->assertCount(1, $r['workouts']);
 		$this->assertSame('Cycling', $r['workouts'][0]['activity']);
