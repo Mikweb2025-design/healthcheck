@@ -57,6 +57,20 @@
     return d.toISOString().slice(0, 10);
   }
 
+  /* ---------- general reference categories (same rules as Domain/Vitals.php; orientation only, never a diagnosis) ---------- */
+  var BP_LIMITS = [['grade3', 180, 110], ['grade2', 160, 100], ['grade1', 140, 90], ['high_normal', 130, 85], ['normal', 120, 80]];
+  function bpCategory(sys, dia) {
+    for (var i = 0; i < BP_LIMITS.length; i++) { if (sys >= BP_LIMITS[i][1] || dia >= BP_LIMITS[i][2]) { return BP_LIMITS[i][0]; } }
+    return 'optimal';
+  }
+  /* mg/dL; context fasting | before_meal | after_meal | random; null = no general reference fits */
+  function glucoseCategory(mg, ctx) {
+    if (mg < 70) { return 'low'; }
+    var ref = ctx === 'fasting' || ctx === 'before_meal' ? [100, 126] : ctx === 'after_meal' ? [140, 200] : null;
+    if (!ref) { return mg >= 200 ? 'high' : null; }
+    return mg >= ref[1] ? 'high' : mg >= ref[0] ? 'elevated' : 'normal';
+  }
+
   /* ---------- aggregation for charts ---------- */
   function mondayOf(iso) {
     var d = new Date(iso + 'T12:00:00Z'); var dow = (d.getUTCDay() + 6) % 7;
@@ -120,7 +134,9 @@
   function upload(file, onProgress) {
     var el = rootEl();
     var dav = el.getAttribute('data-dav');
-    var name = 'Export-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.zip';
+    // keep the kind of file: Apple zip/xml, Health Connect zip/db or CSV (the server detects the format by content)
+    var ext = (/\.(zip|xml|db|csv)$/i.exec(file.name || '') || ['', 'zip'])[1].toLowerCase();
+    var name = 'Export-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext;
     return new Promise(function (resolve, reject) {
       var x = new root.XMLHttpRequest();
       x.open('PUT', dav + '/Health/Import/' + encodeURIComponent(name));
@@ -152,7 +168,7 @@
   }
 
   var api_ = { num: num, hm: hm, pct: pct, day: day, shortDay: shortDay, dateTime: dateTime, clock: clock, signed: signed, addDays: addDays,
-    mondayOf: mondayOf, series: series, bucketFor: bucketFor, avg: avg, detect: detect };
+    mondayOf: mondayOf, series: series, bucketFor: bucketFor, avg: avg, detect: detect, bpCategory: bpCategory, glucoseCategory: glucoseCategory };
   Object.keys(api_).forEach(function (k) { HC[k] = api_[k]; });
   HC.h = h; HC.clear = clear; HC.api = api; HC.upload = upload; HC.store = store; HC.standalone = standalone; HC.ApiError = ApiError; HC.rootEl = rootEl;
   if (typeof module === 'object' && module.exports) { module.exports = api_; }

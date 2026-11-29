@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), assert = require('assert');
 global.self = global;
-const i18n = require('../../js/hc-i18n.js'), core = require('../../js/hc-core.js');
+const i18n = require('../../js/hc-i18n.js'), core = require('../../js/hc-core.js'), charts = require('../../js/hc-charts.js');
 let n = 0, failed = 0;
 function test(name, fn) { n++; try { fn(); } catch (e) { failed++; console.log('FAIL ' + name + '\n  ' + (e && e.message)); } }
 const JS = path.join(__dirname, '../../js');
@@ -26,10 +26,13 @@ test('i18n: every literal key used in the code exists', () => {
 });
 test('i18n: dynamic key families complete', () => {
   const fam = { tab_: ['today', 'trends', 'agent', 'ask', 'more'], ring_: ['sleep', 'recovery', 'movement'], ring_how_: ['sleep', 'recovery', 'movement'], ring_none_: ['sleep', 'recovery', 'movement'],
-    part_: ['duration', 'deep', 'rem', 'awake', 'rhr', 'spo2', 'hrv', 'steps', 'kcal'], warn_: ['rhr_up', 'spo2_drop', 'deep_drop', 'sleep_short', 'steps_drop', 'weight_change'],
-    stage_: ['deep', 'core', 'rem', 'awake', 'other'], plan_: ['train', 'easy', 'rest'], per_: ['week', 'month', 'year'], info_title_: ['week', 'month', 'year'],
+    part_: ['duration', 'deep', 'rem', 'awake', 'rhr', 'spo2', 'hrv', 'steps', 'kcal'], warn_: ['rhr_up', 'spo2_drop', 'deep_drop', 'sleep_short', 'steps_drop', 'weight_change', 'bp_up', 'glucose_up'],
+    stage_: ['deep', 'core', 'rem', 'awake', 'other', 'asleep'],
+    bpc_: ['optimal', 'normal', 'high_normal', 'grade1', 'grade2', 'grade3'], glc_: ['low', 'normal', 'elevated', 'high'], ctx_: ['fasting', 'before_meal', 'after_meal', 'random'],
+    sc_: ['overview', 'trends', 'vitals', 'weight', 'sleep', 'report'], sh_st_: ['active', 'expired', 'revoked'], sh_bad_: ['scopes', 'until', 'expiry', 'days', 'password'],
+    vt_bad_: ['sys', 'dia', 'pulse', 'value', 'day', 'time'], how_android_: [1, 2, 3, 4], plan_: ['train', 'easy', 'rest'], per_: ['week', 'month', 'year'], info_title_: ['week', 'month', 'year'],
     bucket_: ['week', 'month'], c_workouts_: ['week', 'month'], st_: ['ok', 'error', 'running'], how_: [1, 2, 3, 4, 5],
-    import_: ['nothing', 'skipped_failed', 'running', 'error'], err_: ['offline', 'rate_limited', 'ai_not_configured', 'ai_empty', 'not_configured', 'request_failed', 'validation', 'server_error'] };
+    import_: ['nothing', 'skipped_failed', 'running', 'error'], err_: ['offline', 'rate_limited', 'ai_not_configured', 'ai_empty', 'not_configured', 'request_failed', 'validation', 'server_error', 'sharing_disabled', 'too_many_shares', 'still_active', 'not_found'] };
   Object.keys(fam).forEach((p) => fam[p].forEach((s) => assert.ok(i18n.dict.en[p + s], p + s)));
   ['months', 'daynames'].forEach((k) => ['de', 'en', 'it'].forEach((l) => assert.strictEqual(i18n.dict[l][k].split(',').length, k === 'months' ? 12 : 7)));
 });
@@ -68,6 +71,25 @@ test('service worker never caches pages or API', () => {
   assert.ok(/req\.mode === 'navigate'/.test(sw) && /\/api\//.test(sw));
   const re = /\/healthcheck\/(js|css|img)\/[^?#]+\.(js|css|png|svg)$/;
   assert.ok(re.test('/apps/healthcheck/js/hc-app.js')); assert.ok(!re.test('/apps/healthcheck/api/overview')); assert.ok(!re.test('/apps/healthcheck/'));
+});
+test('hypnogram: segments to steps, gaps count as awake, lanes', () => {
+  const st = charts.hypnoSteps([[0, 80, 'c'], [80, 90, 'd'], [180, 30, 'r'], [210, 5, 'a'], [215, 20, 's']]);
+  assert.deepStrictEqual(st.map((x) => [x.m, x.len, x.code, x.lane]), [[0, 80, 'c', 2], [80, 90, 'd', 3], [170, 10, 'a', 0], [180, 30, 'r', 1], [210, 5, 'a', 0], [215, 20, 's', 2]]);
+  assert.deepStrictEqual(charts.hypnoSteps([]), []); assert.deepStrictEqual(charts.hypnoSteps(null), []);
+});
+test('vitals: categories match the server rules (ESC/ESH, glucose references)', () => {
+  const bp = [[119, 79, 'optimal'], [120, 70, 'normal'], [110, 80, 'normal'], [130, 84, 'high_normal'], [140, 85, 'grade1'], [135, 90, 'grade1'], [160, 95, 'grade2'], [150, 110, 'grade3'], [180, 90, 'grade3']];
+  bp.forEach(([s, d, c]) => assert.strictEqual(core.bpCategory(s, d), c, s + '/' + d));
+  assert.strictEqual(core.glucoseCategory(65, null), 'low'); assert.strictEqual(core.glucoseCategory(92, 'fasting'), 'normal');
+  assert.strictEqual(core.glucoseCategory(100, 'fasting'), 'elevated'); assert.strictEqual(core.glucoseCategory(126, 'before_meal'), 'high');
+  assert.strictEqual(core.glucoseCategory(140, 'after_meal'), 'elevated'); assert.strictEqual(core.glucoseCategory(150, 'random'), null); assert.strictEqual(core.glucoseCategory(201, ''), 'high');
+  const php = fs.readFileSync(path.join(__dirname, '../../lib/Domain/Vitals.php'), 'utf8');
+  assert.ok(php.includes("[['grade3', 180, 110], ['grade2', 160, 100], ['grade1', 140, 90], ['high_normal', 130, 85], ['normal', 120, 80]]"), 'same limits on the server');
+});
+test('share page and share management exist in the app', () => {
+  assert.ok(/page === 'share'/.test(app) && /function sharePage/.test(app) && /\/s\/' \+ encodeURIComponent\(token\) \+ '\/data'/.test(app));
+  assert.ok(/'\/api\/shares'/.test(app) && /\/revoke'/.test(app));
+  assert.ok(/C\.hypnogram\(/.test(app) && /C\.bpRange\(/.test(app) && /'\/api\/measures'/.test(app));
 });
 console.log((failed ? 'FAILED' : 'OK') + ': ' + n + ' tests, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

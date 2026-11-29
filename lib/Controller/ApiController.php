@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\HealthCheck\Controller;
 
 use OCA\HealthCheck\AppInfo\Application;
+use OCA\HealthCheck\Domain\Vitals;
 use OCA\HealthCheck\Service\Calendar;
 use OCA\HealthCheck\Service\DataService;
 use OCA\HealthCheck\Service\ImportService;
@@ -279,6 +280,17 @@ class ApiController extends Controller {
 		}
 		$doc = $this->data->export($uid);
 		$stamp = gmdate('Ymd');
+		if ($format === 'measures') {
+			// single blood pressure and glucose readings (glucose in mg/dL and mmol/L)
+			$h = fopen('php://temp', 'r+');
+			fputcsv($h, ['date_time', 'day', 'kind', 'systolic_mmhg', 'diastolic_mmhg', 'pulse_bpm', 'glucose_mgdl', 'glucose_mmol', 'context', 'source', 'manual'], ',', '"', '\\');
+			foreach ($doc['measures'] as $m) {
+				fputcsv($h, [gmdate('c', $m['ts']), $m['day'], $m['kind'], $m['sys'] ?? '', $m['dia'] ?? '', $m['pulse'] ?? '', $m['value'] ?? '',
+					$m['value'] === null ? '' : Vitals::toMmol((float)$m['value']), $m['context'] ?? '', $m['source'] ?? '', $m['manual'] ? '1' : '0'], ',', '"', '\\');
+			}
+			rewind($h);
+			return new DataDownloadResponse((string)stream_get_contents($h), 'healthcheck-measures-' . $stamp . '.csv', 'text/csv; charset=utf-8');
+		}
 		if ($format === 'csv') {
 			$rows = $doc['days'];
 			$cols = $rows === [] ? ['day'] : array_keys($rows[0]);
