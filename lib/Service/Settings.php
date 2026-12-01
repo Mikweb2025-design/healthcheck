@@ -10,6 +10,7 @@ namespace OCA\HealthCheck\Service;
 use OCA\HealthCheck\AppInfo\Application;
 use OCA\HealthCheck\Domain\AdminConfig;
 use OCA\HealthCheck\Domain\Agent;
+use OCA\HealthCheck\Domain\BodyAge;
 use OCA\HealthCheck\Domain\Messages;
 use OCA\HealthCheck\Domain\Signature;
 use OCP\IAppConfig;
@@ -107,6 +108,8 @@ class Settings {
 			'features' => ['ingest' => $this->adminBool('allow_ingest'), 'webhooks' => $this->adminBool('allow_webhooks'), 'sharing' => $this->adminBool('allow_sharing'),
 				'reportMode' => $this->adminString('report_mode')],
 			'glucoseUnit' => $this->glucoseUnit($uid),
+			'birthYear' => $this->profile($uid)['birthYear'],
+			'sex' => $this->profile($uid)['sex'],
 			'timezone' => $this->tz($uid),
 		];
 	}
@@ -130,6 +133,18 @@ class Settings {
 		if (array_key_exists('glucoseUnit', $in)) {
 			in_array((string)$in['glucoseUnit'], ['mgdl', 'mmol'], true) ? $this->set($uid, 'glucose_unit', (string)$in['glucoseUnit']) : $bad[] = 'glucoseUnit';
 		}
+		if (array_key_exists('birthYear', $in)) {
+			$y = $in['birthYear'];
+			if ($y === null || $y === '') {
+				$this->set($uid, 'birth_year', '');
+			} else {
+				$p = BodyAge::profile($y, '', (int)gmdate('Y'));
+				$p['birthYear'] !== null ? $this->set($uid, 'birth_year', (string)$p['birthYear']) : $bad[] = 'birthYear';
+			}
+		}
+		if (array_key_exists('sex', $in)) {
+			in_array((string)$in['sex'], ['', 'f', 'm'], true) ? $this->set($uid, 'sex', (string)$in['sex']) : $bad[] = 'sex';
+		}
 		if (array_key_exists('webhookUrl', $in)) {
 			$u = trim((string)$in['webhookUrl']);
 			Signature::validUrl($u) ? $this->set($uid, 'webhook_url', $u) : $bad[] = 'webhookUrl';
@@ -142,6 +157,11 @@ class Settings {
 			$this->set($uid, 'goals', (string)json_encode(Agent::goals($in['goals'])));
 		}
 		return $bad;
+	}
+
+	/** optional birth year and sex for the body age (only stored in the user's own settings) */
+	public function profile(string $uid): array {
+		return BodyAge::profile($this->get($uid, 'birth_year'), $this->get($uid, 'sex'), (int)gmdate('Y'));
 	}
 
 	/** display unit for blood glucose: mgdl (default) or mmol; values are always stored in mg/dL */

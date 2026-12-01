@@ -18,6 +18,7 @@ return [
 		['name' => 'api#series', 'url' => '/api/series', 'verb' => 'GET'],
 		['name' => 'api#report', 'url' => '/api/report', 'verb' => 'GET'],
 		['name' => 'api#infographic', 'url' => '/api/infographic', 'verb' => 'GET'],
+		['name' => 'api#wrapped', 'url' => '/api/wrapped', 'verb' => 'GET'],
 		['name' => 'api#status', 'url' => '/api/status', 'verb' => 'GET'],
 		['name' => 'api#importNow', 'url' => '/api/import', 'verb' => 'POST'],
 		['name' => 'api#settings', 'url' => '/api/settings', 'verb' => 'GET'],

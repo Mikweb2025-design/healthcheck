@@ -60,9 +60,9 @@
     ]);
     var nav = h('nav', { class: 'hc-tabs', role: 'tablist' });
     TABS.forEach(function (k) {
-      nav.appendChild(h('a', { href: '#' + k, role: 'tab', 'data-tab': k, class: 'hc-tab', text: t('tab_' + k) }));
+      nav.appendChild(h('a', { href: '#' + k, role: 'tab', 'data-tab': k, class: 'hc-tab' }, [tabIcon(k), h('span', { text: t('tab_' + k) })]));
     });
-    var main = h('main', { class: 'hc-main', id: 'hc-main' });
+    var main = h('main', { class: 'hc-main', id: 'hc-main' }, [skeleton()]);
     HC.clear(rootEl).appendChild(header);
     rootEl.appendChild(nav);
     rootEl.appendChild(main);
@@ -78,6 +78,27 @@
     doc.addEventListener('visibilitychange', function () { if (!doc.hidden) { refresh(); } });
     root.addEventListener('focus', refresh);
     root.addEventListener('pageshow', refresh);
+  }
+
+  /* line icons of the tab bar (bottom bar on phones) */
+  var TAB_ICON = {
+    today: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 11a1 1 0 1 0 1 1',
+    trends: 'M3 17l5-6 4 4 8-9M14 6h6v6',
+    agent: 'M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 15.6 6.6 18.5l1.2-6L3.3 8.3l6.1-.7z',
+    ask: 'M4 5h16v11H9l-5 4z',
+    more: 'M5 12h.01M12 12h.01M19 12h.01'
+  };
+  function tabIcon(k) {
+    var sv = C.s('svg', { viewBox: '0 0 24 24', class: 'hc-tab-ico', 'aria-hidden': 'true' });
+    sv.appendChild(C.s('path', { d: TAB_ICON[k], fill: 'none', stroke: 'currentColor', 'stroke-width': k === 'more' ? 3.2 : 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    return sv;
+  }
+  /* shimmering placeholders while the first data loads */
+  function skeleton() {
+    return h('div', { class: 'hc-skel', 'aria-busy': 'true', 'aria-label': t('loading') }, [
+      h('div', { class: 'hc-skel-card hc-skel-hero' }, [h('i', { class: 'hc-skel-ring' }), h('i', { class: 'hc-skel-ring' }), h('i', { class: 'hc-skel-ring' })]),
+      h('div', { class: 'hc-skel-card' }, [h('i', { class: 'hc-skel-line' }), h('i', { class: 'hc-skel-line hc-skel-short' }), h('i', { class: 'hc-skel-block' })]),
+      h('div', { class: 'hc-skel-card' }, [h('i', { class: 'hc-skel-line' }), h('i', { class: 'hc-skel-block' })])]);
   }
 
   function load() {
@@ -136,12 +157,15 @@
       rings.appendChild(cell);
     });
     var explain = h('div', { class: 'hc-explain' }, [h('p', { class: 'hc-muted', text: t('ring_tap') })]);
-    main.appendChild(card(t('today_title'), [rings, explain]));
+    main.appendChild(card(t('today_title'), [rings, explain], { cls: 'hc-hero' }));
+    var wb = wrappedButton(ov.years); if (wb) { main.appendChild(wb); }
+    var rc = radarCard(ov.radar); if (rc) { main.appendChild(rc); }
 
     // early warning
     var ws = ov.warnings || [];
     main.appendChild(card(t('hints_title'), ws.length ? ws.map(hintItem).concat([h('p', { class: 'hc-muted', text: t('hints_doctor') }), disclaimer()]) : [h('p', { text: t('hints_none') }), disclaimer()], { id: 'hc-hints', cls: ws.length ? 'hc-card-hint' : '' }));
     var coachEl = coachCard(ov.coach); if (coachEl) { main.appendChild(coachEl); }
+    var bc = bodyAgeCard(ov.bodyAge); if (bc) { main.appendChild(bc); }
     main.appendChild(weightCard(ov));
     main.appendChild(checkinCard());
 
@@ -399,7 +423,7 @@
         onclick: function () { state.range = d; route(); } }));
     });
     main.appendChild(sel);
-    var box = h('div', { class: 'hc-trends' }, [h('p', { class: 'hc-muted', text: t('loading') })]);
+    var box = h('div', { class: 'hc-trends' }, [skeleton()]);
     main.appendChild(box);
     var to = state.ov.range ? state.ov.range.to : null;
     var from = state.range && to ? HC.addDays(to, -(state.range - 1)) : null;
@@ -617,6 +641,12 @@
     f.appendChild(h('label', { class: 'hc-field' }, [h('span', { text: t('set_report_lang') }), repSel]));
     var gluSel = h('select', { name: 'glucoseUnit' }, [['mgdl', 'mg/dL'], ['mmol', 'mmol/L']].map(function (o) { return h('option', { value: o[0], selected: gluUnit() === o[0] ? true : null, text: o[1] }); }));
     f.appendChild(h('label', { class: 'hc-field' }, [h('span', { text: t('set_glucose_unit') }), gluSel]));
+    var thisYear = new Date().getFullYear();
+    var byIn = h('input', { name: 'birthYear', type: 'number', inputmode: 'numeric', min: thisYear - 110, max: thisYear - 10, step: 1, value: se.birthYear || '', placeholder: '1980' });
+    var sexSel = h('select', { name: 'sex' }, [['', t('sex_none')], ['f', t('sex_f')], ['m', t('sex_m')]].map(function (o) { return h('option', { value: o[0], selected: (se.sex || '') === o[0] ? true : null, text: o[1] }); }));
+    f.appendChild(h('fieldset', { class: 'hc-scopes hc-profile', id: 'hc-profile' }, [h('legend', { text: t('set_profile') }), h('div', { class: 'hc-vital-form' }, [
+      h('label', { class: 'hc-field' }, [h('span', { text: t('set_birth_year') }), byIn]), h('label', { class: 'hc-field' }, [h('span', { text: t('set_sex') }), sexSel])]),
+      h('p', { class: 'hc-muted hc-small', text: t('set_profile_note') })]));
     f.appendChild(check('notifyImport', t('set_notify_import'), se.notifyImport));
     f.appendChild(check('nudges', t('set_nudges'), se.nudges));
     f.appendChild(check('calendarSync', t('set_cal'), se.calendarSync));
@@ -631,7 +661,7 @@
     f.appendChild(h('button', { type: 'submit', class: 'hc-btn hc-btn-primary', text: t('save') }));
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      HC.api('PUT', '/api/settings', { lang: langSel.value, reportLang: repSel.value, glucoseUnit: gluSel.value, notifyImport: f.elements.notifyImport.checked, nudges: f.elements.nudges.checked, calendarSync: f.elements.calendarSync.checked,
+      HC.api('PUT', '/api/settings', { lang: langSel.value, reportLang: repSel.value, glucoseUnit: gluSel.value, birthYear: byIn.value.trim(), sex: sexSel.value, notifyImport: f.elements.notifyImport.checked, nudges: f.elements.nudges.checked, calendarSync: f.elements.calendarSync.checked,
         calendarDaily: f.elements.calendarDaily.checked, webhookUrl: f.elements.webhookUrl.value.trim() })
         .then(function () { toast(t('saved')); root.setTimeout(function () { root.location.reload(); }, 600); }, function (er) { toast(errText(er), true); });
     });
@@ -942,7 +972,7 @@
   function sharePage(rootEl) {
     state.readonly = true;
     var token = rootEl.getAttribute('data-token') || '';
-    var main = h('main', { class: 'hc-main hc-share-main', id: 'hc-main' }, [h('p', { class: 'hc-muted', text: t('loading') })]);
+    var main = h('main', { class: 'hc-main hc-share-main', id: 'hc-main' }, [skeleton()]);
     HC.clear(rootEl).appendChild(h('header', { class: 'hc-head' }, [h('img', { class: 'hc-logo', src: rootEl.getAttribute('data-icon').replace('app.svg', 'icon-192.png'), alt: '' }),
       h('div', { class: 'hc-title', text: t('app') }), h('span', { class: 'hc-pill hc-ro', text: t('sh_readonly') })]));
     rootEl.appendChild(main);
@@ -1069,6 +1099,7 @@
       var lastN = (r.nights || [])[(r.nights || []).length - 1] || r.sleep.last;
       page.appendChild(h('section', { class: 'hc-rep-sleep' }, [h('h2', { text: t('hyp_card') }), stagesTable(r.sleep), h('h3', { text: t('hyp_last') }), nightBlock(lastN)]));
     }
+    reportExtras(r).forEach(function (x) { page.appendChild(x); });
     page.appendChild(h('section', {}, [h('h2', { text: t('rep_changes') })].concat(s.warnings.length ? [h('ul', {}, s.warnings.map(function (w) { return h('li', { text: warningText(w) }); }))] : [h('p', { text: t('hints_none') })])));
     if (r.workouts.length) {
       page.appendChild(h('section', {}, [h('h2', { text: t('rep_workouts', { n: r.workouts.length }) }), h('table', { class: 'hc-table hc-small' }, [h('tbody', {}, r.workouts.map(function (w) {
@@ -1103,7 +1134,7 @@
     var bar = h('div', { class: 'hc-noprint hc-row hc-reportbar' }, [h('a', { class: 'hc-btn', href: rootEl.getAttribute('data-base') + '/', text: '‹ ' + t('app') })]);
     var seg = h('div', { class: 'hc-seg' }, ['week', 'month', 'year'].map(function (p) { return h('button', { type: 'button', class: 'hc-seg-b', 'aria-pressed': p === period ? 'true' : 'false', text: t('per_' + p), onclick: function () { root.location.search = '?period=' + p; } }); }));
     bar.appendChild(seg);
-    var page = h('article', { class: 'hc-info' }, [h('p', { text: t('loading') })]);
+    var page = h('article', { class: 'hc-info' }, [skeleton()]);
     HC.clear(rootEl).appendChild(bar); rootEl.appendChild(page);
     HC.api('GET', '/api/infographic', undefined, { period: period }).then(function (d) {
       renderInfo(HC.clear(page), d);
@@ -1212,6 +1243,228 @@
   }
 
   /* ======================================================= boot ======================================================= */
+  /* ======================================================= 0.6: body age, body radar, your year ======================================================= */
+  /* animated number: counts from 0 to the value (respects reduced motion) */
+  function countUp(el, to, fmt, ms) {
+    fmt = fmt || function (v) { return HC.num(v, 0); };
+    var reduce = false;
+    try { reduce = root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* ignore */ }
+    if (reduce || !root.requestAnimationFrame || to === null || to === undefined) { el.textContent = to === null || to === undefined ? '–' : fmt(to); return el; }
+    var t0 = null; ms = ms || 1100;
+    var step = function (ts) {
+      if (t0 === null) { t0 = ts; }
+      var p = Math.min(1, (ts - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(to * e);
+      if (p < 1) { root.requestAnimationFrame(step); }
+    };
+    el.textContent = fmt(0);
+    root.requestAnimationFrame(step);
+    return el;
+  }
+  HC.countUp = countUp;
+  function emptyState(icon, title, text, action) {
+    return h('div', { class: 'hc-empty-state' }, [h('div', { class: 'hc-empty-ill', 'aria-hidden': 'true', text: icon }), h('strong', { text: title }), text ? h('p', { class: 'hc-muted', text: text }) : null, action || null]);
+  }
+  function years(v) { return HC.signed(v, 1) + ' ' + t('u_years_short'); }
+  function factorValue(f) {
+    switch (f.key) {
+      case 'vo2max': return HC.num(f.value, 1) + ' ml/kg/min' + (f.fitnessAge ? ' · ' + t('ba_fitness_age', { n: f.fitnessAge }) : '');
+      case 'resting_hr': return HC.num(f.value, 0) + ' bpm';
+      case 'hrv': return HC.num(f.value, 0) + ' ms · ' + t('ba_typical', { v: HC.num(f.ref, 0) + ' ms' });
+      case 'sleep_duration': return HC.hm(f.value);
+      case 'sleep_regularity': return '± ' + HC.num(f.value, 0) + ' min';
+      default: return HC.num(f.value, 0) + ' ' + t('u_steps');
+    }
+  }
+  function bodyAgeCard(b) {
+    if (!b) { return null; }
+    var toSettings = btn(t('ba_set_profile'), function () { root.location.hash = '#more'; root.setTimeout(function () { var el = doc.getElementById('hc-profile'); if (el) { el.scrollIntoView({ behavior: 'smooth' }); } }, 80); }, 'hc-btn-small');
+    if (b.score === null) {
+      return card(t('ba_title'), [emptyState('⏳', t('ba_insufficient'), t('ba_missing', { list: b.missing.map(function (k) { return t('ba_f_' + k); }).join(', ') })), disclaimer()], { cls: 'hc-ba' });
+    }
+    var hasAge = b.bodyAge !== null;
+    var dial = C.ageDial({ big: hasAge ? HC.num(b.bodyAge, 0) : String(b.score), sub: hasAge ? t('ba_years') : t('ba_score_of'), diff: b.diff, score: b.score,
+      left: t('ba_younger'), right: t('ba_older'), label: t('ba_title') });
+    var lead;
+    if (hasAge) {
+      var d = b.diff, n = HC.num(Math.abs(d), 1);
+      lead = h('p', { class: 'hc-ba-lead' }, [h('strong', { class: d <= -0.5 ? 'hc-good' : d >= 0.5 ? 'hc-work' : '', text: d <= -0.5 ? t('ba_younger_by', { n: n }) : d >= 0.5 ? t('ba_older_by', { n: n }) : t('ba_same') }),
+        h('span', { class: 'hc-muted', text: ' · ' + t('ba_calendar', { age: b.age }) })]);
+    } else {
+      lead = h('div', { class: 'hc-ba-lead' }, [h('p', { class: 'hc-muted', text: t('ba_need_profile') }), toSettings]);
+    }
+    var top = h('div', { class: 'hc-ba-top' }, [h('div', { class: 'hc-ba-dial' }, [dial]), h('div', { class: 'hc-ba-side' }, [lead])]);
+    var hist = (b.history || []).filter(function (x) { return hasAge ? x.bodyAge !== null : true; });
+    if (hist.length >= 3) {
+      var pts = hist.map(function (x) { return { x: x.day, y: hasAge ? x.bodyAge : x.score }; });
+      var first = pts[0].y, last = pts[pts.length - 1].y;
+      var better = hasAge ? last < first : last > first;
+      top.lastChild.appendChild(h('div', { class: 'hc-ba-hist' }, [h('div', { class: 'hc-stat-l', text: t('ba_history', { n: hist.length }) }),
+        C.spark(pts, better ? '#2bb673' : '#f2994a', { invert: false, minSpan: hasAge ? 2 : 6, label: t('ba_history', { n: hist.length }) }),
+        h('div', { class: 'hc-small hc-muted', text: (hasAge ? HC.num(first, 1) + ' → ' + HC.num(last, 1) : first + ' → ' + last) })]));
+    }
+    var items = b.factors.map(function (f) { return { label: t('ba_f_' + f.key), v: f.years, text: years(f.years), title: factorValue(f) }; });
+    var list = h('ul', { class: 'hc-ba-list' }, b.factors.map(function (f) {
+      return h('li', {}, [h('span', { class: 'hc-ba-dot hc-st-' + f.status }), h('span', { class: 'hc-grow', text: t('ba_f_' + f.key) }), h('span', { class: 'hc-muted hc-small', text: factorValue(f) })]);
+    }));
+    var body = [top, h('h3', { text: t('ba_factors') }), C.diverge(items, { label: t('ba_factors') }), h('div', { class: 'hc-legend' }, [h('span', {}, [h('i', { class: 'hc-dv-good' }), t('ba_younger')]), h('span', {}, [h('i', { class: 'hc-dv-work' }), t('ba_older')])]), list];
+    if (b.missing.length) { body.push(h('p', { class: 'hc-muted hc-small', text: t('ba_missing', { list: b.missing.map(function (k) { return t('ba_f_' + k); }).join(', ') }) })); }
+    body.push(h('details', { class: 'hc-how' }, [h('summary', { text: t('ba_how_title') }), h('p', { class: 'hc-small', text: t('ba_how') })]));
+    body.push(disclaimer());
+    return card(t('ba_title'), body, { cls: 'hc-ba', id: 'hc-bodyage' });
+  }
+  function radarDriver(d) {
+    var f = { rhr: function (v) { return HC.num(v, 0) + ' bpm'; }, hrv: function (v) { return HC.num(v, 0) + ' ms'; }, spo2: function (v) { return HC.num(v * 100, 1) + ' %'; }, sleep: function (v) { return HC.hm(v); } }[d.key];
+    return t('radar_d_' + d.key, { value: f(d.value), base: f(d.base) });
+  }
+  function radarCard(r) {
+    if (!r) { return null; }
+    if (r.level === 'none') { return card(t('radar_title'), [emptyState('📡', t('radar_lv_none'), t('radar_none'))], { cls: 'hc-radar', id: 'hc-radar' }); }
+    var lv = r.level;
+    var head = h('div', { class: 'hc-radar-head' }, [h('span', { class: 'hc-radar-badge hc-lv-' + lv }, [h('i', { class: 'hc-radar-ping' }), t('radar_lv_' + lv)]),
+      h('span', { class: 'hc-muted hc-small', text: HC.day(r.day) + ' · ' + t('radar_score', { v: HC.num(r.score, 1) }) })]);
+    var axes = ['rhr', 'hrv', 'spo2', 'sleep'].filter(function (k) { return r.signals.indexOf(k) >= 0; });
+    var zOf = {}; r.drivers.forEach(function (d) { zOf[d.key] = d.z; });
+    var sp = axes.length >= 3 ? C.spider(axes.map(function (k) { return { label: t('radar_ax_' + k), v: Math.max(0, zOf[k] || 0) }; }), { cls: 'hc-lv-' + lv, label: t('radar_title') }) : null;
+    var grid = h('div', { class: 'hc-radar-grid' }, [h('div', { class: 'hc-radar-strip' }, [C.radarStrip(r.days, r.thresholds, { label: t('radar_title') }), h('div', { class: 'hc-legend' }, ['calm', 'watch', 'alert'].map(function (k) { return h('span', {}, [h('i', { class: 'hc-lv-' + k + ' hc-lv-swatch' }), t('radar_lv_' + k)]); }))]),
+      sp ? h('div', { class: 'hc-radar-spider' }, [sp]) : null]);
+    var drv = r.drivers.filter(function (d) { return d.z >= 1; });
+    var body = [head, h('p', { text: t('radar_txt_' + lv) }), grid];
+    if (drv.length) { body.push(h('ul', { class: 'hc-tips' }, drv.map(function (d) { return h('li', { text: radarDriver(d) }); }))); }
+    body.push(h('p', { class: 'hc-muted hc-small', text: r.episodes.count ? t('radar_episodes', { n: r.episodes.count, day: HC.day(r.episodes.last) }) : t('radar_episodes_none') }));
+    body.push(h('details', { class: 'hc-how' }, [h('summary', { text: t('radar_how_title') }), h('p', { class: 'hc-small', text: t('radar_how') })]));
+    body.push(disclaimer());
+    return card(t('radar_title'), body, { cls: 'hc-radar hc-radar-' + lv, id: 'hc-radar' });
+  }
+  /* compact sections for the doctor report */
+  function reportExtras(r) {
+    var out = [];
+    var b = r.bodyAge;
+    if (b && b.score !== null) {
+      out.push(h('section', { class: 'hc-rep-ba' }, [h('h2', { text: t('ba_title') }),
+        h('p', { text: (b.bodyAge !== null ? t('ba_rep_line', { body: HC.num(b.bodyAge, 1), age: b.age }) : '') + ' ' + t('ba_rep_score', { v: b.score }) }),
+        h('table', { class: 'hc-table hc-small' }, [h('tbody', {}, b.factors.map(function (f) { return h('tr', {}, [h('td', { text: t('ba_f_' + f.key) }), h('td', { class: 'hc-num', text: factorValue(f) }), h('td', { class: 'hc-num', text: years(f.years) })]); }))])]));
+    }
+    var rd = r.radar;
+    if (rd && rd.level !== 'none') {
+      out.push(h('section', { class: 'hc-rep-radar' }, [h('h2', { text: t('radar_title') }), h('p', { text: t('radar_lv_' + rd.level) + ' · ' + t('radar_score', { v: HC.num(rd.score, 1) }) + ' · ' + HC.day(rd.day) }),
+        C.radarStrip(rd.days, rd.thresholds, { label: t('radar_title') }),
+        h('p', { class: 'hc-muted hc-small', text: rd.episodes.count ? t('radar_episodes', { n: rd.episodes.count, day: HC.day(rd.episodes.last) }) : t('radar_episodes_none') })]));
+    }
+    return out;
+  }
+
+  /* ---------- your year: full-screen animated story ---------- */
+  function bedClock(m) { if (m === null || m === undefined) { return '–'; } var x = (20 * 60 + m) % 1440; return (x < 600 ? '0' : '') + Math.floor(x / 60) + ':' + (x % 60 < 10 ? '0' : '') + (x % 60); }
+  HC.bedClock = bedClock;
+  function actName(a) { return t('act_' + a) !== 'act_' + a ? t('act_' + a) : a; }
+  /* the slides of a year (pure: data in, list of {cls, kicker, big, fmt, unit, lines, extra} out) */
+  function wrappedSlides(w) {
+    var sl = [];
+    sl.push({ cls: 'intro', kicker: t('wr_kicker'), big: w.year, raw: true, lines: [t('wr_intro', { n: w.daysWithData })] });
+    if (w.steps.total) {
+      sl.push({ cls: 'steps', kicker: t('wr_steps_k'), big: w.steps.total, unit: t('u_steps'), lines: [t('wr_steps_avg', { v: HC.num(w.steps.avg, 0) }), t('wr_steps_goal', { n: w.steps.goalDays, goal: HC.num(w.steps.goal, 0) }),
+        w.steps.best ? t('wr_steps_best', { v: HC.num(w.steps.best.steps, 0), day: HC.day(w.steps.best.day) }) : '', w.steps.streak ? t('wr_streak', { n: w.steps.streak }) : ''] });
+    }
+    if (w.distance.km) { sl.push({ cls: 'distance', kicker: t('wr_dist_k'), big: w.distance.km, dec: 0, unit: 'km', lines: [t('wr_marathons', { n: HC.num(w.distance.marathons, 1) })], marathons: w.distance.marathons }); }
+    if (w.sleep.nights) {
+      sl.push({ cls: 'sleep', kicker: t('wr_sleep_k'), big: w.sleep.hours, unit: t('u_hours'), lines: [t('wr_sleep_avg', { v: HC.hm(w.sleep.avg, true) }), t('wr_bedtime', { v: bedClock(w.sleep.bedtime) }),
+        t('wr_sleep_goal', { n: w.sleep.goalNights, of: w.sleep.nights }), w.sleep.regularity !== null ? t('wr_regular', { v: w.sleep.regularity }) : ''] });
+    }
+    if (w.workouts.count) {
+      sl.push({ cls: 'workouts', kicker: t('wr_wo_k'), big: w.workouts.count, unit: t('wr_wo_unit'), lines: [t('wr_wo_hours', { h: HC.num(w.workouts.hours, 0), d: w.workouts.days })], top: w.workouts.top });
+    }
+    var rh = w.heart.resting;
+    if (rh) {
+      sl.push({ cls: 'heart', kicker: t('wr_heart_k'), big: rh.end, dec: 0, unit: 'bpm', lines: [t('wr_heart_change', { from: HC.num(rh.start, 0), to: HC.num(rh.end, 0), d: HC.signed(rh.change, 1) }),
+        w.heart.lowest ? t('wr_heart_low', { v: HC.num(w.heart.lowest.bpm, 0), day: HC.day(w.heart.lowest.day) }) : '', w.heart.vo2max ? t('wr_vo2', { from: HC.num(w.heart.vo2max.start, 1), to: HC.num(w.heart.vo2max.end, 1) }) : ''] });
+    }
+    if (w.months.length >= 3) {
+      sl.push({ cls: 'months', kicker: t('wr_month_k'), big: w.bestMonth ? t('months').split(',')[w.bestMonth.month - 1] : '–', raw: true, lines: [w.bestMonth ? t('wr_month_best', { v: HC.num(w.bestMonth.steps, 0) }) : '', t('wr_weekday', { d: t('daynames').split(',')[w.topWeekday] })], months: w.months, bestMonth: w.bestMonth });
+    }
+    if (w.bodyAge) {
+      var ba = w.bodyAge, ch = ba.ageChange;
+      sl.push({ cls: 'bodyage', kicker: t('wr_ba_k'), big: ch !== null ? HC.signed(ch, 1) : HC.signed(ba.scoreChange, 0), raw: true, unit: ch !== null ? t('u_years_short') : t('ba_points'),
+        lines: [ch !== null ? (ch <= 0 ? t('wr_ba_younger') : t('wr_ba_older')) : t('wr_ba_score', { from: ba.from.score, to: ba.to.score }),
+          w.radar ? (w.radar.episodes ? t('wr_radar', { n: w.radar.episodes }) : t('wr_radar_none')) : ''] });
+    }
+    sl.push({ cls: 'outro', kicker: t('wr_outro_k'), big: w.year, raw: true, lines: [t('wr_outro')], summary: [[t('m_steps'), HC.num(w.steps.total, 0)], ['km', HC.num(w.distance.km, 0)], [t('m_sleep'), HC.num(w.sleep.hours, 0) + ' h'], [t('m_workouts'), String(w.workouts.count)]] });
+    sl.forEach(function (x) { x.lines = (x.lines || []).filter(function (l) { return l; }); });
+    return sl;
+  }
+  HC.wrappedSlides = wrappedSlides;
+  function openWrapped(year) {
+    var ov = h('div', { class: 'hc-story', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('wr_title', { year: year }) }, [h('div', { class: 'hc-story-load', text: t('loading') })]);
+    doc.body.appendChild(ov);
+    doc.body.classList.add('hc-noscroll');
+    var timer = null, idx = 0, slides = [], paused = false;
+    var close = function () { root.clearTimeout(timer); doc.removeEventListener('keydown', key); doc.body.classList.remove('hc-noscroll'); if (ov.parentNode) { ov.parentNode.removeChild(ov); } };
+    var key = function (e) { if (e.key === 'Escape') { close(); } else if (e.key === 'ArrowRight') { go(idx + 1); } else if (e.key === 'ArrowLeft') { go(idx - 1); } };
+    doc.addEventListener('keydown', key);
+    function render(w) {
+      slides = wrappedSlides(w);
+      HC.clear(ov);
+      var bars = h('div', { class: 'hc-story-bars' }, slides.map(function () { return h('span', {}, [h('i')]); }));
+      var stage = h('div', { class: 'hc-story-stage', 'aria-live': 'polite' });
+      var closeB = h('button', { type: 'button', class: 'hc-story-x', 'aria-label': t('close'), text: '×', onclick: close });
+      var prev = h('button', { type: 'button', class: 'hc-story-nav hc-story-prev', 'aria-label': t('wr_prev'), onclick: function () { go(idx - 1); } });
+      var next = h('button', { type: 'button', class: 'hc-story-nav hc-story-next', 'aria-label': t('wr_next'), onclick: function () { go(idx + 1); } });
+      ov.appendChild(bars); ov.appendChild(closeB); ov.appendChild(stage); ov.appendChild(prev); ov.appendChild(next);
+      ov.addEventListener('pointerdown', function () { paused = true; ov.classList.add('hc-story-paused'); });
+      ov.addEventListener('pointerup', function () { paused = false; ov.classList.remove('hc-story-paused'); });
+      go(0);
+    }
+    function slideEl(x) {
+      var big = h('div', { class: 'hc-story-big' });
+      if (x.raw) { big.textContent = String(x.big); } else { countUp(big, x.big, function (v) { return HC.num(v, x.dec || 0); }, 1400); }
+      var kids = [h('div', { class: 'hc-story-kicker', text: x.kicker }), big, x.unit ? h('div', { class: 'hc-story-unit', text: x.unit }) : null];
+      if (x.marathons) {
+        var n = Math.min(30, Math.round(x.marathons));
+        var row = h('div', { class: 'hc-story-icons', 'aria-hidden': 'true' });
+        for (var i = 0; i < n; i++) { row.appendChild(h('span', { style: 'animation-delay:' + (300 + i * 60) + 'ms', text: '🏅' })); }
+        kids.push(row);
+      }
+      if (x.top && x.top.length) {
+        var mx = x.top[0].hours || 1;
+        kids.push(h('div', { class: 'hc-story-top' }, x.top.map(function (s, i) {
+          return h('div', { class: 'hc-story-row', style: 'animation-delay:' + (400 + i * 150) + 'ms' }, [h('span', { text: actName(s.activity) }), h('div', { class: 'hc-story-bar' }, [h('i', { style: 'width:' + Math.max(6, s.hours / mx * 100).toFixed(0) + '%' })]), h('b', { text: HC.num(s.hours, 0) + ' h' })]);
+        })));
+      }
+      if (x.months) {
+        var ms = x.months.filter(function (m) { return m.steps !== null; }), top = Math.max.apply(null, ms.map(function (m) { return m.steps; })) || 1;
+        kids.push(h('div', { class: 'hc-story-months' }, ms.map(function (m, i) {
+          return h('div', { class: 'hc-story-mcol' + (x.bestMonth && m.month === x.bestMonth.month ? ' hc-best' : '') }, [h('i', { style: 'height:' + Math.max(4, m.steps / top * 100).toFixed(0) + '%;animation-delay:' + (200 + i * 50) + 'ms' }), h('small', { text: t('months').split(',')[m.month - 1].slice(0, 1) })]);
+        })));
+      }
+      kids.push(h('div', { class: 'hc-story-lines' }, x.lines.map(function (l, i) { return h('p', { style: 'animation-delay:' + (500 + i * 180) + 'ms', text: l }); })));
+      if (x.summary) {
+        kids.push(h('div', { class: 'hc-story-sum' }, x.summary.map(function (p) { return h('div', {}, [h('small', { text: p[0] }), h('b', { text: p[1] })]); })));
+        kids.push(h('div', { class: 'hc-row hc-story-actions' }, [h('button', { type: 'button', class: 'hc-btn', text: t('wr_replay'), onclick: function (e) { e.stopPropagation(); go(0); } }), h('button', { type: 'button', class: 'hc-btn hc-btn-primary', text: t('close'), onclick: function (e) { e.stopPropagation(); close(); } })]));
+      }
+      return h('section', { class: 'hc-story-slide hc-sl-' + x.cls }, kids);
+    }
+    function go(i) {
+      if (i < 0) { i = 0; }
+      if (i >= slides.length) { close(); return; }
+      idx = i;
+      var stage = ov.querySelector('.hc-story-stage');
+      ov.className = 'hc-story hc-story-bg-' + slides[i].cls;
+      HC.clear(stage).appendChild(slideEl(slides[i]));
+      Array.prototype.forEach.call(ov.querySelectorAll('.hc-story-bars span'), function (b, k) { b.className = k < i ? 'hc-done' : k === i ? 'hc-now' : ''; });
+      root.clearTimeout(timer);
+      var tick = function () { if (paused) { timer = root.setTimeout(tick, 400); return; } if (idx === i && i < slides.length - 1) { go(i + 1); } };
+      if (i < slides.length - 1) { timer = root.setTimeout(tick, 6500); }
+    }
+    HC.api('GET', '/api/wrapped', undefined, { year: year }).then(function (r) {
+      if (!r.wrapped) { HC.clear(ov).appendChild(emptyState('🗓', t('wr_none'), '', h('button', { type: 'button', class: 'hc-btn', text: t('close'), onclick: close }))); return; }
+      render(r.wrapped);
+    }, function (e) { HC.clear(ov).appendChild(emptyState('⚠️', errText(e), '', h('button', { type: 'button', class: 'hc-btn', text: t('close'), onclick: close }))); });
+  }
+  function wrappedButton(yrs) {
+    if (!yrs || !yrs.length) { return null; }
+    return h('button', { type: 'button', class: 'hc-wrapped-btn', onclick: function () { openWrapped(yrs[0]); } }, [h('span', { class: 'hc-wrapped-spark', 'aria-hidden': 'true', text: '✦' }), h('span', {}, [h('strong', { text: t('wr_title', { year: yrs[0] }) }), h('small', { text: t('wr_teaser') })]), h('span', { 'aria-hidden': 'true', text: '›' })]);
+  }
+
   function boot() {
     var el = HC.rootEl();
     if (!el) { return; }

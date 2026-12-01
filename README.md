@@ -15,11 +15,15 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 ## Screenshots
 
-*All screenshots use a synthetic demo dataset (a fictional person, two years of generated data).*
+*All screenshots use a synthetic demo dataset (a fictional person, generated with `bin/demo-export.py`).*
 
-| Today | Trends | Agent |
-|---|---|---|
-| ![Today: rings, early warning, weight](docs/screenshots/01-today.png) | ![Trends with personal normal range](docs/screenshots/02-trends.png) | ![Agent: weekly targets, AI check-up, correlations](docs/screenshots/03-agent.png) |
+| Today | Body age | Body radar | Your year |
+|---|---|---|---|
+| ![Today: rings, year story, body radar, hints](docs/screenshots/01-today.png) | ![Body age with the factors that make you younger or older](docs/screenshots/08-body-age.png) | ![Body radar: combined strain signal](docs/screenshots/10-body-radar.png) | ![Your year: animated year-in-review story](docs/screenshots/09-year-story.png) |
+
+| Trends | Agent |
+|---|---|
+| ![Trends with personal normal range](docs/screenshots/02-trends.png) | ![Agent: weekly targets, AI check-up, correlations](docs/screenshots/03-agent.png) |
 
 | Ask your data | Doctor report | Infographic | Phone |
 |---|---|---|---|
@@ -27,6 +31,17 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 ## Features
 
+- **Body age** *(new in 0.6)*: how old your body behaves, estimated from six transparent factors of the last 30 days –
+  VO₂max as fitness age (population norms by age and sex), resting heart rate, HRV against an age-typical value, sleep
+  duration, sleep regularity and steps. A dial, "younger / older" bars per factor, a 0–100 score and a 12-month
+  history. The optional birth year stays in your settings and is never shared.
+- **Body radar** *(new in 0.6)*: an early-warning signal that combines resting heart rate, HRV, night SpO₂ and sleep,
+  each against your own robust normal (median ± MAD of the previous ~8 weeks). Single outliers do nothing; several
+  signals deviating together for two days – the pattern often seen before a cold or after a hard week – mark the day
+  as *strained*. 21-day strip, spider chart, past episodes. Orientation only.
+- **Your year** *(new in 0.6)*: an animated, story-style year in review – steps, kilometres in marathons, sleep and
+  bedtime, workouts by sport, heart rate and VO₂max change, best month, body age change – computed on your server.
+- **Polished, mobile-first UI**: native-style bottom tab bar on phones, dark mode, skeleton loading, animated charts.
 - **Import that scales**: drop the weekly `Export.zip` into `/Health/Import`. A streaming parser reads a ~1 GB export in
   about 15 seconds with ~40 MB of memory. Re-imports never create duplicates.
 - **Android too**: the Health Connect export (zip with a SQLite database) and a documented generic CSV are detected
@@ -102,6 +117,13 @@ iPhone Health app ──Export.zip──▶ Nextcloud /Health/Import ──(job 
 | Sleep | 60 % duration (target 7.5 h) + 25 % deep-sleep share (target 15 %) + 15 % REM share (target 20 %); shares scaled by night length; > 60 min awake −10 |
 | Recovery | 70 % resting heart rate vs. own 28-day median (−10 points per bpm above) + 30 % SpO₂ (92 % → 0, 97 % → 100); HRV only if the watch provides it |
 | Movement | 60 % steps (target 8,000) + 40 % active energy (target 400 kcal), last complete day |
+
+### Body age and body radar (computed in code, never diagnoses)
+
+| | Formula |
+|---|---|
+| Body age | calendar age + years per factor (30 days): VO₂max → ½ × (fitness age − age), fitness age from men 62.5 − 0.42·age / women 50.5 − 0.33·age, ±7.5 · resting HR (bpm − 62) × 0.25 · HRV (age-typical 75 − 0.65·age ms − value) / typical × 8 · sleep 7–9 h −1, shorter +1.5/h · sleep-midpoint SD (min − 45) / 30 · steps (7,500 − steps) / 1,500; at least 3 factors |
+| Body radar | per signal z = (value − median) / (1.4826 × MAD) over days −60…−4, only the strain direction, capped at 4; weighted resting HR 0.4, HRV 0.3, SpO₂ 0.15, sleep 0.15; ≥ 0.8 watch, ≥ 1.5 on two days in a row strained |
 
 ### Early hints (neutral, never diagnoses)
 
@@ -188,6 +210,7 @@ The workflow runs every Monday at 07:00 (Europe/Berlin) and after every import. 
 | GET | `/api/series?from&to` | daily rows and workouts |
 | GET | `/api/report?days=30\|90` | doctor report data |
 | GET | `/api/infographic?period=week\|month\|year` | infographic data |
+| GET | `/api/wrapped?year=` | year-in-review story (newest year with data when omitted) |
 | POST | `/api/import` | import now |
 | GET/PUT | `/api/settings`, POST `/api/settings/secret` | settings, new webhook secret |
 | POST | `/api/calendar/sync`, `/api/calendar/remove` | calendar |

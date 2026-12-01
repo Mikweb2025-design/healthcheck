@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.0
+
+- **Body age** (*Today*, doctor report): an estimate in years from six factors of the last 30 days – VO₂max as fitness
+  age (population norms by age and sex), resting heart rate, HRV against an age-typical value, sleep duration, sleep
+  regularity (spread of the sleep midpoint) and steps. A dial, the factors as "younger / older" bars, a 0–100 score and
+  the monthly history of the last 12 months. Optional birth year and VO₂max reference (women / men / average) in the
+  settings; without a birth year only the score is shown. Never in share links or sent to the AI with the age.
+- **Body radar** (*Today*, doctor report): one daily strain signal from resting heart rate, HRV, night SpO₂ and sleep,
+  each compared with your robust normal (median and MAD of days −60…−4). Only deviations towards strain count; levels
+  calm / watch / strained (two days in a row), 21-day strip, spider chart of today's deviations, the signals that
+  deviate and the strained periods of the last year. The weekly AI report receives level and drivers as aggregates.
+- **Your year**: an animated year-in-review story (steps, distance in marathons, sleep and typical bedtime, workouts
+  by sport, resting heart rate and VO₂max change, most active month and weekday, body age change, radar episodes).
+  Tap / arrow keys to navigate, hold to pause, Esc to close. New endpoint `GET /api/wrapped?year=`.
+- **New look**: tab bar with icons (a native-style bottom bar on phones), frosted sticky header, softer cards with
+  staggered entrance, gradient hero card, focus rings, shimmering skeletons while loading, illustrated empty states,
+  consistent colours in dark mode (theme variables instead of fixed blues / ambers), count-up numbers.
+- Demo export (`bin/demo-export.py`): walking distance, cycling and yoga workouts, slow fitness progress and two
+  synthetic strain episodes so body age and radar can be shown with fictional data.
+- New screenshots.
+
 ## 0.5.1
 
 0.5.0 shipped the server part of the four features below without their screens; 0.5.1 completes them.

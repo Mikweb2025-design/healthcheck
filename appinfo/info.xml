@@ -5,9 +5,9 @@
     <name>Health Check</name>
     <name lang="de">Gesundheits-Check</name>
     <name lang="it">Health Check</name>
-    <summary>Sleep, recovery, movement, blood pressure and glucose from Apple Health or Android, with a weekly AI report</summary>
-    <summary lang="de">Schlaf, Erholung, Bewegung, Blutdruck und Blutzucker aus Apple Health oder Android, mit KI-Wochenbericht</summary>
-    <summary lang="it">Sonno, recupero, movimento, pressione e glicemia da Apple Salute o Android, con report settimanale IA</summary>
+    <summary>Body age, early strain radar, sleep, recovery and vitals from Apple Health or Android, with a weekly AI report</summary>
+    <summary lang="de">Körperalter, Belastungs-Radar, Schlaf, Erholung und Vitalwerte aus Apple Health oder Android, mit KI-Wochenbericht</summary>
+    <summary lang="it">Età biologica, radar dello sforzo, sonno, recupero e parametri vitali da Apple Salute o Android, con report settimanale IA</summary>
     <description><![CDATA[Health Check turns the Apple Health export of your iPhone (also data from smart watches that write to Apple Health) or the Health Connect export of an Android phone into a private dashboard inside Nextcloud.
 
 * Drop Export.zip (iPhone), the Health Connect zip (Android) or a CSV into /Health/Import: a background job detects and imports it with a streaming parser (the Apple export can be close to 1 GB)
@@ -15,6 +15,9 @@
 * One row per day: steps, distance, active energy, heart rate, resting heart rate, SpO2, VO2max, weight, body fat, blood pressure, blood glucose, sleep stages
 * Sleep stages per night with a hypnogram and 7/30-day averages against your own normal
 * Blood pressure and glucose: every reading, manual entry, trends, general reference categories (never a diagnosis)
+* Body age: an estimate in years from VO2max, resting heart rate, HRV, sleep duration, sleep regularity and steps, with the factors that make you younger or older and a 12-month history
+* Body radar: combines resting heart rate, HRV, night SpO2 and sleep against your own robust normal into one daily strain signal – the pattern often seen before a cold or after a hard week
+* "Your year": an animated year-in-review story computed from your own data
 * Three transparent rings (sleep, recovery, movement), trend charts, infographic for week, month and year
 * Neutral early hints compared with your own baseline, never diagnoses
 * Doctor report (print or PDF) for 30 or 90 days, and read-only share links that expire (optional password, access log)
@@ -23,7 +26,7 @@
 * Workouts in a private calendar, dashboard widget, installable web app
 
 Data stays per user. Administrators cannot see other people's data in the app.]]></description>
-    <version>0.5.1</version>
+    <version>0.6.0</version>
     <licence>agpl</licence>
     <author>Health Check contributors</author>
     <namespace>HealthCheck</namespace>
@@ -37,10 +40,10 @@ Data stays per user. Administrators cannot see other people's data in the app.]]
     <bugs>https://github.com/Mikweb2025-design/healthcheck/issues</bugs>
     <repository type="git">https://github.com/Mikweb2025-design/healthcheck.git</repository>
     <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/01-today.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/03-agent.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/08-body-age.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/10-body-radar.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/09-year-story.png</screenshot>
     <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/02-trends.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/06-infographic.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/05-doctor-report.png</screenshot>
     <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/07-mobile.png</screenshot>
     <dependencies>
         <php min-version="8.1"/>

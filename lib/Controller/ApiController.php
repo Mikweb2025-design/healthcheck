@@ -101,6 +101,11 @@ class ApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
+	public function wrapped(int $year = 0): JSONResponse {
+		return $this->run(fn ($uid) => $this->data->wrapped($uid, $year));
+	}
+
+	#[NoAdminRequired]
 	public function status(): JSONResponse {
 		return $this->run(fn ($uid) => $this->data->status($uid) + ['imports' => $this->store->imports($uid, 10)]);
 	}

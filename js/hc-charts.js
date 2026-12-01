@@ -434,6 +434,129 @@
     return bar;
   }
 
-  HC.charts = { ring: ring, line: line, bars: bars, sleepWindow: sleepWindow, hypnogram: hypnogram, hypnoSteps: hypnoSteps, bpRange: bpRange, donut: donut, heatmap: heatmap, hbars: hbars, progress: progress, s: s, svg: svg, meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath };
-  if (typeof module === 'object' && module.exports) { module.exports = { meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath, hypnoSteps: hypnoSteps }; }
+
+  /* ---------- 0.6: body age dial, diverging factor bars, radar strip and spider ---------- */
+  function polar(cx, cy, r, deg) { var a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+  function arcPath(cx, cy, r, a0, a1) {
+    var p0 = polar(cx, cy, r, a0), p1 = polar(cx, cy, r, a1);
+    return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1);
+  }
+  /* needle angle for a difference in years (−10 … +10 → −90° … +90°); pure */
+  function dialAngle(diff, range) { range = range || 10; return Math.max(-1, Math.min(1, (diff || 0) / range)) * 90; }
+
+  /* semicircle dial: younger (left, green) … older (right, orange); opts {big, sub, label, diff, score} */
+  function ageDial(opts) {
+    var W = 260, H = 160, cx = 130, cy = 136, r = 104, w = svg(W, H, 'hc-dial', opts.label);
+    var gid = 'd' + Math.random().toString(36).slice(2, 8);
+    w.appendChild(s('defs', {}, [s('linearGradient', { id: gid, x1: 0, y1: 0, x2: 1, y2: 0 }, [
+      s('stop', { offset: '0%', 'stop-color': '#14b8a6' }), s('stop', { offset: '45%', 'stop-color': '#2bb673' }), s('stop', { offset: '62%', 'stop-color': '#f2c94c' }), s('stop', { offset: '100%', 'stop-color': '#f2994a' })])]));
+    w.appendChild(s('path', { d: arcPath(cx, cy, r, -90, 90), fill: 'none', stroke: 'url(#' + gid + ')', 'stroke-width': 16, 'stroke-linecap': 'round', class: 'hc-dial-arc' }));
+    for (var i = -90; i <= 90; i += 18) {
+      var a = polar(cx, cy, r - 16, i), b = polar(cx, cy, r - (i % 90 === 0 || i === 0 ? 26 : 21), i);
+      w.appendChild(s('line', { x1: a[0].toFixed(1), y1: a[1].toFixed(1), x2: b[0].toFixed(1), y2: b[1].toFixed(1), class: 'hc-dial-tick' }));
+    }
+    var ang = opts.diff !== null && opts.diff !== undefined ? dialAngle(opts.diff) : (opts.score !== null && opts.score !== undefined ? (50 - opts.score) / 50 * 90 : null);
+    if (ang !== null) {
+      var needle = s('g', { class: 'hc-dial-needle', style: 'transform-origin:' + cx + 'px ' + cy + 'px;transform:rotate(-90deg)' }, [
+        s('path', { d: 'M' + cx + ' ' + (cy - r + 22) + ' l-7 -12 h14 z', class: 'hc-dial-hand' }),
+        s('circle', { cx: cx, cy: cy - r, r: 11, class: 'hc-dial-hub' })]);
+      w.appendChild(needle);
+      root.requestAnimationFrame(function () { root.requestAnimationFrame(function () { needle.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)'; }); });
+    }
+    w.appendChild(s('text', { x: cx, y: cy - 22, 'text-anchor': 'middle', class: 'hc-dial-big', text: opts.big }));
+    if (opts.sub) { w.appendChild(s('text', { x: cx, y: cy + 2, 'text-anchor': 'middle', class: 'hc-dial-sub', text: opts.sub })); }
+    if (opts.left) { w.appendChild(s('text', { x: 18, y: H - 2, 'text-anchor': 'start', class: 'hc-ax', text: opts.left })); }
+    if (opts.right) { w.appendChild(s('text', { x: W - 18, y: H - 2, 'text-anchor': 'end', class: 'hc-ax', text: opts.right })); }
+    return w;
+  }
+
+  /* diverging bars around 0: items [{label, v, text}] (negative = good, left) */
+  function diverge(items, opts) {
+    opts = opts || {};
+    var W = cw(), rowH = 30, lw = W < 500 ? 118 : 170, H = items.length * rowH + 8, w = svg(W, H, 'hc-diverge', opts.label);
+    var max = Math.max(opts.max || 3, Math.max.apply(null, items.map(function (i) { return Math.abs(i.v || 0); })));
+    var mid = lw + (W - lw - 54) / 2, half = (W - lw - 54) / 2 - 4;
+    w.appendChild(s('line', { x1: mid, x2: mid, y1: 2, y2: H - 2, class: 'hc-grid' }));
+    items.forEach(function (it, i) {
+      var y = 4 + i * rowH, len = Math.max(2, half * Math.abs(it.v || 0) / max), good = (it.v || 0) < 0;
+      w.appendChild(s('text', { x: 0, y: y + 18, class: 'hc-ax hc-ax-l', text: it.label }));
+      w.appendChild(s('rect', { x: lw, y: y + 4, width: W - lw - 54, height: rowH - 10, rx: 6, class: 'hc-lane' }));
+      var r = s('rect', { x: good ? mid - len : mid, y: y + 6, width: len, height: rowH - 14, rx: 5, class: 'hc-dv ' + ((it.v || 0) <= -0.75 ? 'hc-dv-good' : (it.v || 0) >= 0.75 ? 'hc-dv-work' : 'hc-dv-ok') }, [s('title', { text: it.title || '' })]);
+      r.style.transformOrigin = (good ? mid : mid) + 'px 0';
+      r.style.animationDelay = i * 60 + 'ms';
+      w.appendChild(r);
+      w.appendChild(s('text', { x: W - 2, y: y + 18, 'text-anchor': 'end', class: 'hc-val', text: it.text }));
+    });
+    return w;
+  }
+
+  /* 21-day strain strip: days [{day, score|null, level}], thresholds {watch, alert} */
+  function radarStrip(days, th, opts) {
+    opts = opts || {};
+    var W = cw(), H = 150, P = { l: 8, r: 8, t: 12, b: 24 }, w = svg(W, H, 'hc-strip', opts.label);
+    var top = Math.max(3, th.alert * 1.6, 1.12 * Math.max.apply(null, days.map(function (d) { return d.score || 0; }))), n = days.length, bw = (W - P.l - P.r) / Math.max(1, n);
+    var Y = function (v) { return H - P.b - Math.min(top, v) / top * (H - P.t - P.b); };
+    [['calm', 0, th.watch], ['watch', th.watch, th.alert], ['alert', th.alert, top]].forEach(function (z) {
+      w.appendChild(s('rect', { x: P.l, width: W - P.l - P.r, y: Y(z[2]), height: Y(z[1]) - Y(z[2]), class: 'hc-zone hc-zone-' + z[0] }));
+    });
+    var pts = [];
+    days.forEach(function (d, i) {
+      var x = P.l + i * bw + bw / 2;
+      if (d.score === null || d.score === undefined) {
+        w.appendChild(s('circle', { cx: x, cy: H - P.b - 3, r: 1.6, class: 'hc-strip-none' }));
+        return;
+      }
+      var b = s('rect', { x: x - bw * 0.3, y: Y(d.score), width: bw * 0.6, height: Math.max(2, H - P.b - Y(d.score)), rx: Math.min(5, bw * 0.3), class: 'hc-bar hc-lv-' + d.level }, [s('title', { text: HC.day(d.day) + ' · ' + (HC.t ? HC.t('radar_lv_' + d.level) : d.level) + ' · ' + HC.num(d.score, 1) })]);
+      b.style.animationDelay = i * 25 + 'ms';
+      w.appendChild(b);
+      pts.push([x, Y(d.score), d]);
+    });
+    if (pts.length > 1) { w.appendChild(s('path', { d: smoothPath(pts.map(function (p) { return [p[0], p[1]]; })), fill: 'none', class: 'hc-strip-line hc-path', pathLength: 1 })); }
+    if (pts.length) {
+      var l = pts[pts.length - 1];
+      w.appendChild(s('circle', { cx: l[0], cy: l[1], r: 9, class: 'hc-pulse hc-lv-' + l[2].level }));
+      w.appendChild(s('circle', { cx: l[0], cy: l[1], r: 4.5, class: 'hc-last hc-lv-' + l[2].level }));
+    }
+    if (n) {
+      w.appendChild(s('text', { x: P.l, y: H - 6, class: 'hc-ax', text: HC.shortDay(days[0].day) }));
+      w.appendChild(s('text', { x: W - P.r, y: H - 6, 'text-anchor': 'end', class: 'hc-ax', text: HC.shortDay(days[n - 1].day) }));
+    }
+    return w;
+  }
+
+  /* spider chart of deviations: axes [{label, v (0..4)}] */
+  function spider(axes, opts) {
+    opts = opts || {};
+    var W = 320, H = 220, cx = 160, cy = 110, R = 74, w = svg(W, H, 'hc-spider', opts.label), n = axes.length;
+    if (n < 3) { return null; }
+    [1, 2, 3, 4].forEach(function (k) {
+      var ring = axes.map(function (a, i) { var p = polar(cx, cy, R * k / 4, i * 360 / n); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+      w.appendChild(s('polygon', { points: ring, class: k === 2 ? 'hc-spider-grid hc-spider-watch' : 'hc-spider-grid' }));
+    });
+    axes.forEach(function (a, i) {
+      var p = polar(cx, cy, R, i * 360 / n), q = polar(cx, cy, R + 16, i * 360 / n);
+      w.appendChild(s('line', { x1: cx, y1: cy, x2: p[0].toFixed(1), y2: p[1].toFixed(1), class: 'hc-spider-grid' }));
+      w.appendChild(s('text', { x: q[0].toFixed(1), y: (q[1] + 4).toFixed(1), 'text-anchor': Math.abs(q[0] - cx) < 4 ? 'middle' : q[0] < cx ? 'end' : 'start', class: 'hc-ax hc-ax-l', text: a.label }));
+    });
+    var poly = axes.map(function (a, i) { var p = polar(cx, cy, R * Math.max(0.06, Math.min(4, a.v || 0)) / 4, i * 360 / n); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    w.appendChild(s('polygon', { points: poly, class: 'hc-spider-shape ' + (opts.cls || ''), style: 'transform-origin:' + cx + 'px ' + cy + 'px' }));
+    return w;
+  }
+
+  /* tiny sparkline: values [{x, y}] */
+  function spark(pts, color, opts) {
+    opts = opts || {};
+    var W = 160, H = 44, w = svg(W, H, 'hc-spark', opts.label);
+    if (pts.length < 2) { return w; }
+    var ys = pts.map(function (p) { return p.y; }), lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+    if (hi - lo < (opts.minSpan || 1)) { var m = (hi + lo) / 2; lo = m - (opts.minSpan || 1) / 2; hi = m + (opts.minSpan || 1) / 2; }
+    var xy = pts.map(function (p, i) { return [4 + i * (W - 8) / (pts.length - 1), 6 + (opts.invert ? (p.y - lo) : (hi - p.y)) / (hi - lo) * (H - 12)]; });
+    w.appendChild(s('path', { d: smoothPath(xy), fill: 'none', stroke: color, 'stroke-width': 2.4, 'stroke-linecap': 'round', class: 'hc-path', pathLength: 1 }));
+    var l = xy[xy.length - 1];
+    w.appendChild(s('circle', { cx: l[0], cy: l[1], r: 3.5, fill: color, class: 'hc-last' }));
+    return w;
+  }
+
+  HC.charts = { ageDial: ageDial, diverge: diverge, radarStrip: radarStrip, spider: spider, spark: spark, dialAngle: dialAngle, ring: ring, line: line, bars: bars, sleepWindow: sleepWindow, hypnogram: hypnogram, hypnoSteps: hypnoSteps, bpRange: bpRange, donut: donut, heatmap: heatmap, hbars: hbars, progress: progress, s: s, svg: svg, meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath };
+  if (typeof module === 'object' && module.exports) { module.exports = { dialAngle: dialAngle, meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath, hypnoSteps: hypnoSteps }; }
 })(typeof self !== 'undefined' ? self : this);

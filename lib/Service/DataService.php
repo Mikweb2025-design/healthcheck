@@ -9,6 +9,7 @@ namespace OCA\HealthCheck\Service;
 
 use OCA\HealthCheck\Domain\Agent;
 use OCA\HealthCheck\Domain\AiTasks;
+use OCA\HealthCheck\Domain\BodyAge;
 use OCA\HealthCheck\Domain\Correlations;
 use OCA\HealthCheck\Domain\Weight;
 use OCA\HealthCheck\Domain\Chat;
@@ -17,8 +18,10 @@ use OCA\HealthCheck\Domain\Checkins;
 use OCA\HealthCheck\Domain\Infographic;
 use OCA\HealthCheck\Domain\Ingest;
 use OCA\HealthCheck\Domain\Insights;
+use OCA\HealthCheck\Domain\Radar;
 use OCA\HealthCheck\Domain\SleepStages;
 use OCA\HealthCheck\Domain\Vitals;
+use OCA\HealthCheck\Domain\Wrapped;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /** Read models for the UI, the report, the automation and the chat. Everything is scoped to one user. */
@@ -91,6 +94,9 @@ class DataService {
 			'sleep' => SleepStages::summary($rows),
 			'nights' => SleepStages::nights($rows, 7),
 			'correlations' => Correlations::compute($rows, $workouts, 365),
+			'bodyAge' => $this->bodyAge($uid, $rows),
+			'radar' => Radar::compute($rows),
+			'years' => Wrapped::years($rows),
 			'coach' => Coach::compute($rows, $goals, $lastDay, $this->settings->tz($uid)),
 			'aiLatest' => $this->aiLatest($uid),
 			'ai' => $ai === null ? null : $ai + ['planEvaluation' => Agent::evaluatePlan($ai['plan'], $rows, $workouts, $this->settings->tz($uid))],
@@ -134,10 +140,31 @@ class DataService {
 			'measures' => array_slice(array_reverse($this->store->measures($uid, null, $from, $end)), 0, 60),
 			'sleep' => SleepStages::summary($rows, $end),
 			'nights' => SleepStages::nights($rows, 7, $end),
+			'bodyAge' => BodyAge::compute($rows, $this->settings->profile($uid), $end, $this->settings->tz($uid)),
+			'radar' => Radar::compute($rows, $end),
 			'status' => $this->status($uid),
 			'lang' => $this->settings->lang($uid),
 			'reportLang' => $this->settings->reportLang($uid),
 		];
+	}
+
+	/** body age now, plus its monthly history */
+	public function bodyAge(string $uid, array $rows): ?array {
+		$profile = $this->settings->profile($uid);
+		$tz = $this->settings->tz($uid);
+		$now = BodyAge::compute($rows, $profile, null, $tz);
+		return $now === null ? null : $now + ['history' => BodyAge::history($rows, $profile, 12, null, $tz), 'sex' => $profile['sex']];
+	}
+
+	/** the year-in-review story; $year 0 = the newest year with data */
+	public function wrapped(string $uid, int $year): array {
+		$rows = $this->store->days($uid);
+		$years = Wrapped::years($rows);
+		if ($years === []) {
+			return ['years' => [], 'wrapped' => null];
+		}
+		$year = in_array($year, $years, true) ? $year : $years[0];
+		return ['years' => $years, 'wrapped' => Wrapped::build($rows, $this->store->workouts($uid), $this->settings->goals($uid), $year, $this->settings->profile($uid), $this->settings->tz($uid))];
 	}
 
 	public function infographic(string $uid, string $period): array {
@@ -189,8 +216,29 @@ class DataService {
 			'correlations_90d' => Correlations::compute($rows, $workouts, 90),
 			'vitals' => self::compactVitals(Vitals::stats($rows, $this->store->measures($uid, null, Insights::addDays($end, -120), $end), $this->import->today($uid))),
 			'sleep_stages' => self::compactSleep(SleepStages::summary($rows, $end)),
+			'body_age' => self::compactBodyAge(BodyAge::compute($rows, $this->settings->profile($uid), $end, $this->settings->tz($uid))),
+			'body_radar' => self::compactRadar(Radar::compute($rows, $end)),
 			'units_note' => 'blood pressure mmHg, glucose mg/dL (1 mmol/L = 18.0156 mg/dL); categories are general reference labels (ESC/ESH), never a diagnosis',
 		];
+	}
+
+	/** body age for the automation and the AI: the estimate and the factors (years, status), no birth year */
+	public static function compactBodyAge(?array $b): ?array {
+		if ($b === null) {
+			return null;
+		}
+		return ['body_age' => $b['bodyAge'], 'difference_years' => $b['diff'], 'score' => $b['score'],
+			'factors' => array_map(fn ($f) => ['key' => $f['key'], 'value' => $f['value'], 'unit' => $f['unit'], 'years' => $f['years'], 'status' => $f['status']], $b['factors']),
+			'note' => 'estimate compared with population norms, orientation only'];
+	}
+
+	/** body radar for the automation and the AI: level, score and the deviating signals of the newest day */
+	public static function compactRadar(?array $r): ?array {
+		if ($r === null) {
+			return null;
+		}
+		return ['level' => $r['level'], 'day' => $r['day'], 'score' => $r['score'], 'drivers' => array_values(array_filter($r['drivers'], fn ($d) => $d['z'] >= 1)),
+			'episodes_last_year' => $r['episodes']['count'], 'note' => 'combined deviation of resting HR, HRV, SpO2 and sleep from the own normal (z-scores), never a diagnosis'];
 	}
 
 	/** vitals for the automation and the AI: aggregates only, no single readings, no sources */
@@ -233,6 +281,7 @@ class DataService {
 		];
 		if (in_array('report', $scopes, true)) {
 			$rep = $this->report($uid, $days);
+			unset($rep['bodyAge']); // would reveal the age
 			$rep['status'] = ['lastImport' => ['finishedAt' => $rep['status']['lastImport']['finishedAt'] ?? null]];
 			$rep['doctorQuestions'] = $rep['doctorQuestions'] === null ? null : ['result' => $rep['doctorQuestions']['result'] ?? null, 'at' => $rep['doctorQuestions']['at'] ?? null];
 			$out['report'] = $rep;

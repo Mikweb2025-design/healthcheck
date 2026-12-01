@@ -32,6 +32,8 @@ test('i18n: dynamic key families complete', () => {
     sc_: ['overview', 'trends', 'vitals', 'weight', 'sleep', 'report'], sh_st_: ['active', 'expired', 'revoked'], sh_bad_: ['scopes', 'until', 'expiry', 'days', 'password'],
     vt_bad_: ['sys', 'dia', 'pulse', 'value', 'day', 'time'], how_android_: [1, 2, 3, 4], plan_: ['train', 'easy', 'rest'], per_: ['week', 'month', 'year'], info_title_: ['week', 'month', 'year'],
     bucket_: ['week', 'month'], c_workouts_: ['week', 'month'], st_: ['ok', 'error', 'running'], how_: [1, 2, 3, 4, 5],
+    ba_f_: ['vo2max', 'resting_hr', 'hrv', 'sleep_duration', 'sleep_regularity', 'steps'], radar_lv_: ['none', 'calm', 'watch', 'alert'], radar_txt_: ['calm', 'watch', 'alert'],
+    radar_ax_: ['rhr', 'hrv', 'spo2', 'sleep'], radar_d_: ['rhr', 'hrv', 'spo2', 'sleep'],
     import_: ['nothing', 'skipped_failed', 'running', 'error'], err_: ['offline', 'rate_limited', 'ai_not_configured', 'ai_empty', 'not_configured', 'request_failed', 'validation', 'server_error', 'sharing_disabled', 'too_many_shares', 'still_active', 'not_found'] };
   Object.keys(fam).forEach((p) => fam[p].forEach((s) => assert.ok(i18n.dict.en[p + s], p + s)));
   ['months', 'daynames'].forEach((k) => ['de', 'en', 'it'].forEach((l) => assert.strictEqual(i18n.dict[l][k].split(',').length, k === 'months' ? 12 : 7)));
@@ -90,6 +92,31 @@ test('share page and share management exist in the app', () => {
   assert.ok(/page === 'share'/.test(app) && /function sharePage/.test(app) && /\/s\/' \+ encodeURIComponent\(token\) \+ '\/data'/.test(app));
   assert.ok(/'\/api\/shares'/.test(app) && /\/revoke'/.test(app));
   assert.ok(/C\.hypnogram\(/.test(app) && /C\.bpRange\(/.test(app) && /'\/api\/measures'/.test(app));
+});
+test('0.6: body age, radar and year story are wired into the app and the server', () => {
+  assert.ok(/bodyAgeCard\(ov\.bodyAge\)/.test(app) && /radarCard\(ov\.radar\)/.test(app) && /'\/api\/wrapped'/.test(app) && /reportExtras\(r\)/.test(app));
+  const routes = fs.readFileSync(path.join(__dirname, '../../appinfo/routes.php'), 'utf8');
+  assert.ok(routes.includes("'api#wrapped', 'url' => '/api/wrapped'"));
+  const radar = fs.readFileSync(path.join(__dirname, '../../lib/Domain/Radar.php'), 'utf8');
+  assert.ok(/WATCH = 0\.8;/.test(radar) && /ALERT = 1\.5;/.test(radar), 'the "how" text names the server thresholds');
+  assert.ok(i18n.dict.en.radar_how.includes('0.8') && i18n.dict.en.radar_how.includes('1.5'));
+});
+test('0.6: dial angle is clamped and symmetric', () => {
+  assert.strictEqual(charts.dialAngle(0), 0); assert.strictEqual(charts.dialAngle(-5), -45); assert.strictEqual(charts.dialAngle(5), 45);
+  assert.strictEqual(charts.dialAngle(-30), -90); assert.strictEqual(charts.dialAngle(30), 90); assert.strictEqual(charts.dialAngle(null), 0);
+});
+test('0.6: year story slides from a year summary (pure)', () => {
+  global.document = { readyState: 'complete', getElementById: () => null };
+  require('../../js/hc-app.js');
+  const HC = global.HC; i18n.setLang('en');
+  const w = { year: 2026, daysWithData: 300, steps: { total: 2700000, avg: 9000, goalDays: 200, goal: 8000, best: { day: '2026-05-01', steps: 25000 }, streak: 12 },
+    distance: { km: 1800, marathons: 42.7 }, sleep: { nights: 290, avg: 445, hours: 2150, bedtime: 210, regularity: 28, goalNights: 120, best: null },
+    workouts: { count: 0, hours: 0, days: 0, top: [] }, heart: { resting: { start: 58, end: 55, change: -3 }, lowest: null, vo2max: null, hrv: null },
+    months: [{ month: 1, steps: 8000, sleep: 440 }, { month: 2, steps: 9500, sleep: 450 }, { month: 3, steps: 9000, sleep: 445 }], bestMonth: { month: 2, steps: 9500 }, topWeekday: 5, kcal: 1, bodyAge: null, radar: { episodes: 0 } };
+  const sl = HC.wrappedSlides(w);
+  assert.deepStrictEqual(sl.map((x) => x.cls), ['intro', 'steps', 'distance', 'sleep', 'heart', 'months', 'outro'], 'no workout slide without workouts, no body age slide without history');
+  assert.ok(sl[1].lines.every((l) => l && !/\{/.test(l)), 'all placeholders filled');
+  assert.strictEqual(sl[5].big, 'Feb'); assert.strictEqual(HC.bedClock(210), '23:30'); assert.strictEqual(HC.bedClock(300), '01:00');
 });
 console.log((failed ? 'FAILED' : 'OK') + ': ' + n + ' tests, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
