@@ -11,7 +11,8 @@
     <description><![CDATA[Health Check turns the Apple Health export of your iPhone (also data from smart watches that write to Apple Health) or the Health Connect export of an Android phone into a private dashboard inside Nextcloud.
 
 * Drop Export.zip (iPhone), the Health Connect zip (Android) or a CSV into /Health/Import: a background job detects and imports it with a streaming parser (the Apple export can be close to 1 GB)
-* Daily push from the phone with a personal token (Apple Shortcuts, Tasker, HTTP Shortcuts)
+* Automatic Android sync with the companion app Health Check Sync (QR pairing, status, freshness per metric, stale alert); daily push from the iPhone (Apple Shortcuts) or any automation app with a personal token
+* Habit Lab (what moves your sleep, HRV and resting heart rate), Sleep Coach (need, debt, chronotype, bedtime), training load and readiness, optional Home Assistant output
 * One row per day: steps, distance, active energy, heart rate, resting heart rate, SpO2, VO2max, weight, body fat, blood pressure, blood glucose, sleep stages
 * Sleep stages per night with a hypnogram and 7/30-day averages against your own normal
 * Blood pressure and glucose: every reading, manual entry, trends, general reference categories (never a diagnosis)
@@ -39,12 +40,11 @@ Data stays per user. Administrators cannot see other people's data in the app.]]
     <website>https://github.com/Mikweb2025-design/healthcheck</website>
     <bugs>https://github.com/Mikweb2025-design/healthcheck/issues</bugs>
     <repository type="git">https://github.com/Mikweb2025-design/healthcheck.git</repository>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/01-today.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/08-body-age.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/10-body-radar.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/09-year-story.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/02-trends.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/07-mobile.png</screenshot>
+    <screenshot small-thumbnail="https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/11-lab-readiness.png">https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/11-lab-readiness.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/14-android-sync-qr.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/13-habit-impact-map.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/12-sleep-coach-moon.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/15-lab-mobile-dark.png</screenshot>
     <dependencies>
         <php min-version="8.1"/>
         <nextcloud min-version="31" max-version="35"/>

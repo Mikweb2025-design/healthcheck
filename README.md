@@ -29,6 +29,10 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 |---|---|---|---|
 | ![Ask your data chat](docs/screenshots/04-ask.png) | ![Printable doctor report](docs/screenshots/05-doctor-report.png) | ![Weekly infographic](docs/screenshots/06-infographic.png) | ![Mobile view](docs/screenshots/07-mobile.png) |
 
+| Lab: readiness | Sleep coach | Habit Lab | Android sync (QR) | Lab on a phone |
+|---|---|---|---|---|
+| ![Readiness dial, fitness-fatigue-form, ACWR](docs/screenshots/11-lab-readiness.png) | ![Sleep coach moon dial](docs/screenshots/12-sleep-coach-moon.png) | ![Habit Lab impact map](docs/screenshots/13-habit-impact-map.png) | ![Android sync panel with pairing QR code](docs/screenshots/14-android-sync-qr.png) | ![Lab, dark, phone](docs/screenshots/15-lab-mobile-dark.png) |
+
 ## Features
 
 - **Automatic Android sync** *(new in 0.7)*: the companion app *Health Check Sync* reads Health Connect and pushes to your

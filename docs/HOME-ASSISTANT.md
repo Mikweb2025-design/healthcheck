@@ -55,6 +55,8 @@ on (in your time zone) and only when there is fresh data, Health Check POSTs:
 {"event":"daily","user":"alice","ts":1796328000,"nonce":"…","payload":"","data":{ …the summary above… }}
 ```
 
+**Note:** Nextcloud only calls `https` addresses (or `http` on localhost) and refuses private LAN addresses by default. Home Assistant on your LAN needs `occ config:system:set allow_local_remote_servers --value=true --type=boolean`, or publish the webhook through a reverse proxy with HTTPS. The REST sensor (way 1) has no such limit.
+
 with the header `X-HC-Signature: sha256=HMAC_SHA256(secret, "<ts>.<event>.<user>.<nonce>.<payload>")`. A Home Assistant
 webhook trigger cannot check HMAC itself, so use a long random webhook id, or let n8n / a small proxy verify the signature
 (the same as for the weekly report). Automation for the webhook id `healthcheck-daily-<random>`:
