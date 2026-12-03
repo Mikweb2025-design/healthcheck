@@ -31,6 +31,14 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 ## Features
 
+- **Automatic Android sync** *(new in 0.7)*: the companion app *Health Check Sync* reads Health Connect and pushes to your
+  Nextcloud every 6 hours. Pair with a QR code, see the status and the freshness of every metric, get warned when the phone
+  goes quiet ([guide](docs/ANDROID.md), [contract](docs/android-sync-contract.md)).
+- **Habit Lab** *(new in 0.7)*: tag your day in two taps (alcohol, late caffeine, stress, sauna, your own …) and see what
+  moves your sleep, HRV, resting heart rate and steps the next day – with effect size, confidence and honest minimum sample sizes. Observational, never causal.
+- **Sleep Coach** *(new in 0.7)*: personal sleep need, 14-day sleep debt, chronotype, social jet lag and tonight's bedtime on a moon dial.
+- **Training load and readiness** *(new in 0.7)*: ACWR, fitness–fatigue–form and a daily readiness score with a "go hard / steady / easy / rest" suggestion.
+- **Home Assistant and webhook** *(new in 0.7)*: signed daily summary and a read-only REST sensor ([docs](docs/HOME-ASSISTANT.md)).
 - **Body age** *(new in 0.6)*: how old your body behaves, estimated from six transparent factors of the last 30 days –
   VO₂max as fitness age (population norms by age and sex), resting heart rate, HRV against an age-typical value, sleep
   duration, sleep regularity and steps. A dial, "younger / older" bars per factor, a 0–100 score and a 12-month
@@ -213,6 +221,7 @@ The workflow runs every Monday at 07:00 (Europe/Berlin) and after every import. 
 | GET | `/api/wrapped?year=` | year-in-review story (newest year with data when omitted) |
 | POST | `/api/import` | import now |
 | GET/PUT | `/api/settings`, POST `/api/settings/secret` | settings, new webhook secret |
+| GET | `/api/android`, `/api/lab`, GET/PUT `/api/habits` | Android sync status, Habit Lab / Sleep Coach / readiness, lifestyle tags (see [docs/API.md](docs/API.md)) |
 | POST | `/api/calendar/sync`, `/api/calendar/remove` | calendar |
 | GET/POST | `/api/chat` | ask your data |
 | POST | `/api/ai/request` | trigger the automation now |

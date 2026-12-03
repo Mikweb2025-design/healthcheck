@@ -336,3 +336,28 @@ i.hc-lv-calm { background: var(--calm); } i.hc-lv-watch { background: var(--watc
 .hc-story .hc-empty-state { color: #fff; } .hc-story .hc-empty-state .hc-muted { color: rgba(255, 255, 255, .8); }
 .hc-profile { margin-top: 4px; }
 @media print { .hc-wrapped-btn, .hc-story, .hc-skel { display: none !important; } .hc-tabs { display: none !important; } }
+
+/* 0.7: Android sync panel */
+.hc-banner-danger { border-color: var(--alert); background: color-mix(in srgb, var(--alert) 12%, var(--card)); }
+.hc-banner-danger strong { color: var(--alert); }
+.hc-and-status { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); margin: 10px 0; }
+.hc-and-status.hc-lvl-ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--card)); }
+.hc-and-status.hc-lvl-bad { border-color: var(--alert); background: color-mix(in srgb, var(--alert) 9%, var(--card)); }
+.hc-and-status.hc-lvl-watch { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--card)); }
+.hc-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--mu); flex: none; margin-top: 5px; }
+.hc-and-fresh .hc-dot { margin-top: 0; }
+.hc-lvl-ok .hc-dot, .hc-dot.hc-lvl-ok { background: var(--ok); } .hc-lvl-watch .hc-dot, .hc-dot.hc-lvl-watch { background: var(--warn); }
+.hc-lvl-bad .hc-dot, .hc-dot.hc-lvl-bad { background: var(--alert); }
+.hc-and-err { color: var(--alert); }
+.hc-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 8px 0; }
+.hc-qr-svg { background: #fff; padding: 6px; border-radius: 14px; box-shadow: var(--shadow-hi); line-height: 0; }
+.hc-qr-svg svg { width: min(260px, 70vw); height: auto; display: block; }
+.hc-inline { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .hc-qr-svg * { animation: none !important; } }
+
+/* 0.7: Lab tab */
+.hc-chip-on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.hc-chip-link { text-decoration: none; display: inline-block; }
+.hc-habit-box .hc-chips { margin: 8px 0; }
+.hc-habit-findings { padding-left: 18px; }
+.hc-lab-sugg-text { font-weight: 700; margin: 10px 0 4px; }

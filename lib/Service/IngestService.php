@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\HealthCheck\Service;
 
 use OCA\HealthCheck\AppInfo\Application;
+use OCA\HealthCheck\Domain\AndroidSync;
 use OCA\HealthCheck\Domain\Aggregator;
 use OCA\HealthCheck\Domain\Ingest;
 use OCA\HealthCheck\Domain\Insights;
@@ -31,6 +32,7 @@ class IngestService {
 		private ImportService $import,
 		private ISecureRandom $random,
 		private ITimeFactory $time,
+		private AndroidStatus $android,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -45,6 +47,27 @@ class IngestService {
 	public function revoke(string $uid): void {
 		$this->settings->del($uid, 'ingest_token_hash');
 		$this->settings->del($uid, 'ingest_token_created');
+		$this->android->unpair($uid);
+	}
+
+	/** read-only token for the Home Assistant REST sensor: can only read the daily summary */
+	public function newSummaryToken(string $uid): string {
+		$token = 'hcr_' . $this->random->generate(45, ISecureRandom::CHAR_ALPHANUMERIC);
+		$this->settings->set($uid, 'summary_token_hash', Ingest::tokenHash($token));
+		return $token;
+	}
+
+	public function revokeSummaryToken(string $uid): void {
+		$this->settings->del($uid, 'summary_token_hash');
+	}
+
+	public function summaryUserOf(string $token): ?string {
+		$token = trim($token);
+		if (!preg_match('/^hcr_[A-Za-z0-9]{45}$/', $token)) {
+			return null;
+		}
+		$users = $this->config->getUsersForUserValue(Application::APP_ID, 'summary_token_hash', Ingest::tokenHash($token));
+		return count($users) === 1 ? (string)$users[0] : null;
 	}
 
 	/** user of a token, or null */
@@ -72,12 +95,24 @@ class IngestService {
 	public function ingest(string $uid, array $payload): array {
 		$tzName = $this->settings->tz($uid);
 		$tz = new \DateTimeZone($tzName);
-		$p = Ingest::parse($payload, $tz);
 		$now = $this->time->getTime();
-		// only plausible times: not in the future, at most 30 days back (older data comes with the zip export)
+		$android = AndroidSync::isPayload($payload);
+		$device = null;
+		$maxAge = 30;
+		if ($android) {
+			$n = AndroidSync::normalize($payload, $tz);
+			$device = $n['device'];
+			$maxAge = AndroidSync::MAX_AGE_DAYS;
+			$p = Ingest::parse(['samples' => $n['raw']], $tz);
+			$p['workouts'] = $n['workouts'];
+			$p['rejected'] += $n['rejected'];
+		} else {
+			$p = Ingest::parse($payload, $tz);
+		}
+		// only plausible times: not in the future, at most 30 days back (older data comes with the zip export), 45 for the Android app
 		$samples = [];
 		foreach ($p['samples'] as $s) {
-			if ($s['start'] > $now + 3600 || $s['start'] < $now - 30 * 86400) {
+			if ($s['start'] > $now + 3600 || $s['start'] < $now - $maxAge * 86400) {
 				$p['rejected']++;
 				continue;
 			}
@@ -117,7 +152,8 @@ class IngestService {
 		}
 		$workouts = [];
 		foreach ($p['workouts'] as $w) {
-			if ($w['start_ts'] > $now + 3600 || $w['start_ts'] < $now - 30 * 86400) {
+			if ($w['start_ts'] > $now + 3600 || $w['start_ts'] < $now - $maxAge * 86400) {
+				$p['rejected']++;
 				continue;
 			}
 			$w['wkey'] = sha1($w['source'] . '|' . $w['start_ts'] . '|' . $w['activity']);
@@ -127,7 +163,7 @@ class IngestService {
 		$added = $this->store->addWorkouts($uid, $workouts);
 		$lastDay = $days === [] ? null : array_key_last($days);
 		// the shortcut posts one request per type: pushes within 5 minutes count as one run
-		$sameRun = (int)$this->settings->get($uid, 'ingest_last', '0') > $now - 300;
+		$sameRun = !$android && (int)$this->settings->get($uid, 'ingest_last', '0') > $now - 300;
 		$types = $sameRun ? (json_decode($this->settings->get($uid, 'ingest_last_types', '{}'), true) ?: []) : [];
 		foreach ($samples as $s) {
 			$types[$s['type']] = ($types[$s['type']] ?? 0) + 1;
@@ -150,7 +186,12 @@ class IngestService {
 		if ($days !== [] && $this->settings->get($uid, 'nudges', '1') === '1') {
 			$this->import->nudge($uid, $this->store->days($uid, Insights::addDays((string)$lastDay, -120)));
 		}
-		return ['ok' => true, 'received' => count($p['samples']), 'stored_new' => $new, 'rejected' => $p['rejected'], 'days' => array_keys($days),
+		$res = ['ok' => true, 'received' => count($p['samples']) + count($p['workouts']), 'stored_new' => $new, 'rejected' => $p['rejected'], 'days' => array_keys($days),
 			'merge' => $merge, 'workouts_added' => count($added)];
+		if ($android) {
+			$this->android->pushed($uid, $device, $samples, $workouts, $res, $now);
+			$res += ['v' => AndroidSync::VERSION, 'server_time' => gmdate('c', $now), 'next_sync_hint_s' => AndroidSync::SYNC_HINT_SECONDS];
+		}
+		return $res;
 	}
 }

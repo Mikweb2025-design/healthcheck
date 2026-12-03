@@ -34,6 +34,7 @@ class DataService {
 		private Calendar $calendar,
 		private Outbound $outbound,
 		private Notify $notify,
+		private AndroidStatus $android,
 		private ITimeFactory $time,
 	) {
 	}
@@ -64,9 +65,16 @@ class DataService {
 			'ageDays' => $age,
 			'stale' => $age !== null && $age > ImportService::STALE_DAYS,
 			'staleAfterDays' => ImportService::STALE_DAYS,
+			'android' => $this->androidBrief($uid),
 			'pending' => $this->files->pendingInfo($uid),
 			'running' => $this->import->running($uid),
 		];
+	}
+
+	/** the part of the Android status the banner needs */
+	private function androidBrief(string $uid): array {
+		$a = $this->android->status($uid);
+		return ['paired' => $a['paired'], 'stale' => $a['stale'], 'lastAt' => $a['lastAt'], 'hoursSince' => $a['hoursSince'], 'staleHours' => $a['staleHours'], 'error' => $a['error']];
 	}
 
 	public function overview(string $uid): array {
@@ -550,6 +558,7 @@ class DataService {
 		foreach (['import_lock', 'failed', 'stale_notified'] as $k) {
 			$this->settings->del($uid, $k);
 		}
+		$this->android->unpair($uid);
 		return $out;
 	}
 }

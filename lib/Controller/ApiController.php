@@ -9,9 +9,12 @@ namespace OCA\HealthCheck\Controller;
 
 use OCA\HealthCheck\AppInfo\Application;
 use OCA\HealthCheck\Domain\Vitals;
+use OCA\HealthCheck\Domain\AndroidSync;
+use OCA\HealthCheck\Service\AndroidStatus;
 use OCA\HealthCheck\Service\Calendar;
 use OCA\HealthCheck\Service\DataService;
 use OCA\HealthCheck\Service\ImportService;
+use OCA\HealthCheck\Service\LabService;
 use OCA\HealthCheck\Service\IngestService;
 use OCA\HealthCheck\Service\Outbound;
 use OCA\HealthCheck\Service\Settings;
@@ -25,6 +28,7 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
@@ -44,6 +48,9 @@ class ApiController extends Controller {
 		private Outbound $outbound,
 		private IngestService $ingest,
 		private ShareService $shares,
+		private AndroidStatus $android,
+		private LabService $lab,
+		private IURLGenerator $urls,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct(Application::APP_ID, $request);
@@ -129,7 +136,7 @@ class ApiController extends Controller {
 	public function updateSettings(): JSONResponse {
 		return $this->run(function ($uid) {
 			$before = $this->settings->lang($uid);
-			$bad = $this->settings->update($uid, $this->request->getParams());
+			$bad = array_merge($this->settings->update($uid, $this->request->getParams()), $this->android->update($uid, $this->request->getParams()));
 			if ($bad !== []) {
 				throw new \InvalidArgumentException(implode(',', $bad));
 			}
@@ -197,7 +204,58 @@ class ApiController extends Controller {
 	/** creates (or rotates) the personal ingest token; shown only in this answer */
 	#[NoAdminRequired]
 	public function ingestToken(): JSONResponse {
-		return $this->run(fn ($uid) => ['token' => $this->ingest->newToken($uid)] + $this->ingest->info($uid));
+		return $this->run(function ($uid) {
+			$token = $this->ingest->newToken($uid);
+			$server = rtrim($this->urls->getBaseUrl(), '/');
+			return ['token' => $token, 'server' => $server, 'pairUrl' => AndroidSync::pairUrl($server, $token)] + $this->ingest->info($uid);
+		});
+	}
+
+	/** Habit Lab, Sleep Coach, training load and readiness (computed on request) */
+	#[NoAdminRequired]
+	public function lab(): JSONResponse {
+		return $this->run(fn ($uid) => $this->lab->lab($uid));
+	}
+
+	#[NoAdminRequired]
+	public function habits(): JSONResponse {
+		return $this->run(fn ($uid) => $this->lab->habits($uid));
+	}
+
+	#[NoAdminRequired]
+	public function setHabits(): JSONResponse {
+		return $this->run(fn ($uid) => $this->lab->setHabits($uid, $this->request->getParams()));
+	}
+
+	/** read-only token of the Home Assistant sensor (shown once) */
+	#[NoAdminRequired]
+	public function summaryToken(): JSONResponse {
+		return $this->run(function ($uid) {
+			if (!$this->settings->adminBool('allow_webhooks')) {
+				throw new \RuntimeException('not_configured');
+			}
+			return ['token' => $this->ingest->newSummaryToken($uid), 'url' => rtrim($this->urls->getBaseUrl(), '/') . '/index.php/apps/healthcheck/api/summary/daily'];
+		});
+	}
+
+	#[NoAdminRequired]
+	public function summaryRevoke(): JSONResponse {
+		return $this->run(function ($uid) {
+			$this->ingest->revokeSummaryToken($uid);
+			return ['ok' => true];
+		});
+	}
+
+	/** sends the daily summary to the signed webhook right now (test) */
+	#[NoAdminRequired]
+	public function webhookDaily(): JSONResponse {
+		return $this->run(fn ($uid) => $this->outbound->webhook($uid, 'daily', $this->lab->daily($uid)));
+	}
+
+	/** state of the Android companion: last pushes, error, freshness per metric, stale alert */
+	#[NoAdminRequired]
+	public function android(): JSONResponse {
+		return $this->run(fn ($uid) => $this->android->status($uid) + ['server' => rtrim($this->urls->getBaseUrl(), '/')]);
 	}
 
 	#[NoAdminRequired]

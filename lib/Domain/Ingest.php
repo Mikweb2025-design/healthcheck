@@ -296,6 +296,9 @@ final class Ingest {
 			}
 			$sample = ['type' => $key, 'hk' => self::TYPES[$key], 'value' => (string)$val, 'unit' => $unit, 'start' => $start, 'end' => max($start, $end),
 				'source' => mb_substr(trim((string)($s['source'] ?? '')), 0, 64) ?: 'Shortcuts'];
+			if (!empty($s['upsert'])) {
+				$sample['upsert'] = true;
+			}
 			if ($key === 'blood_glucose') {
 				$ctx = self::glucoseContext((string)($s['context'] ?? ($s['relation_to_meal'] ?? ($s['meal'] ?? ''))));
 				if ($ctx !== null) {
@@ -371,10 +374,10 @@ final class Ingest {
 		};
 	}
 
-	private const ACTIVITY = ['cycling' => 'Cycling', 'ciclismo' => 'Cycling', 'radfahren' => 'Cycling', 'bici' => 'Cycling', 'running' => 'Running', 'corsa' => 'Running',
+	private const ACTIVITY = ['cycling' => 'Cycling', 'biking' => 'Cycling', 'ciclismo' => 'Cycling', 'radfahren' => 'Cycling', 'bici' => 'Cycling', 'running' => 'Running', 'corsa' => 'Running',
 		'laufen' => 'Running', 'walking' => 'Walking', 'camminata' => 'Walking', 'gehen' => 'Walking', 'hiking' => 'Hiking', 'escursion' => 'Hiking', 'wandern' => 'Hiking',
 		'swimming' => 'Swimming', 'nuoto' => 'Swimming', 'schwimmen' => 'Swimming', 'yoga' => 'Yoga', 'strength' => 'TraditionalStrengthTraining', 'forza' => 'TraditionalStrengthTraining',
-		'kraft' => 'TraditionalStrengthTraining'];
+		'kraft' => 'TraditionalStrengthTraining', 'weightlifting' => 'TraditionalStrengthTraining', 'hiit' => 'HighIntensityIntervalTraining', 'high_intensity' => 'HighIntensityIntervalTraining'];
 
 	public static function activity(string $t): string {
 		$t = (string)preg_replace('/^HKWorkoutActivityType/', '', trim($t));
@@ -432,6 +435,10 @@ final class Ingest {
 
 	/** stable hash of one sample (idempotent upsert) */
 	public static function hash(array $s): string {
+		// "upsert" samples (hourly buckets and day values of the Android companion) are one value per slot: the hash leaves the value out
+		if (!empty($s['upsert'])) {
+			return sha1('u|' . $s['type'] . '|' . $s['start'] . '|' . $s['end'] . '|' . $s['source']);
+		}
 		return sha1($s['type'] . '|' . $s['start'] . '|' . $s['end'] . '|' . $s['value'] . '|' . $s['source']);
 	}
 

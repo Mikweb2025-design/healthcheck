@@ -507,6 +507,32 @@ class Store {
 		return $q->delete('hc_checkin')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->andWhere($q->expr()->eq('day', $q->createNamedParameter($day)))->executeStatement();
 	}
 
+	// ---- Habit Lab: lifestyle tags per day -------------------------------------------------------------------------
+	/** @return array<string,list<string>> day => tags, for days from $from on */
+	public function habits(string $uid, ?string $from = null): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('day', 'tag')->from('hc_habit')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->orderBy('day', 'ASC')->addOrderBy('tag', 'ASC');
+		if ($from !== null) {
+			$q->andWhere($q->expr()->gte('day', $q->createNamedParameter($from)));
+		}
+		$out = [];
+		foreach ($q->executeQuery()->fetchAll() as $r) {
+			$out[(string)$r['day']][] = (string)$r['tag'];
+		}
+		return $out;
+	}
+
+	/** replaces the tags of one day (an empty list removes them all) */
+	public function setHabits(string $uid, string $day, array $tags, int $now): void {
+		$d = $this->db->getQueryBuilder();
+		$d->delete('hc_habit')->where($d->expr()->eq('uid', $d->createNamedParameter($uid)))->andWhere($d->expr()->eq('day', $d->createNamedParameter($day)))->executeStatement();
+		foreach (array_values(array_unique($tags)) as $tag) {
+			$q = $this->db->getQueryBuilder();
+			$q->insert('hc_habit')->values(['uid' => $q->createNamedParameter($uid), 'day' => $q->createNamedParameter($day), 'tag' => $q->createNamedParameter((string)$tag),
+				'created_at' => $q->createNamedParameter($now, IQueryBuilder::PARAM_INT)])->executeStatement();
+		}
+	}
+
 	/** number of AI calls (chat and tasks) of all users since a time; counts only */
 	public function chatCountSince(int $since): int {
 		$q = $this->db->getQueryBuilder();
@@ -541,10 +567,10 @@ class Store {
 		$have = [];
 		foreach (array_chunk($hashes, 500) as $chunk) {
 			$q = $this->db->getQueryBuilder();
-			$q->select('hash')->from('hc_raw')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+			$q->select('hash', 'value')->from('hc_raw')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
 				->andWhere($q->expr()->in('hash', $q->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
-			foreach ($q->executeQuery()->fetchAll(\PDO::FETCH_COLUMN) as $h) {
-				$have[$h] = true;
+			foreach ($q->executeQuery()->fetchAll() as $h) {
+				$have[$h['hash']] = (string)$h['value'];
 			}
 		}
 		$n = 0;
@@ -552,9 +578,17 @@ class Store {
 		try {
 			foreach ($samples as $s) {
 				if (isset($have[$s['hash']])) {
+					// one value per slot (Android hourly buckets, day values): a changed value replaces the stored one
+					if (!empty($s['upsert']) && $have[$s['hash']] !== mb_substr($s['value'], 0, 64)) {
+						$u = $this->db->getQueryBuilder();
+						$u->update('hc_raw')->set('value', $u->createNamedParameter(mb_substr($s['value'], 0, 64)))->set('created_at', $u->createNamedParameter($now, IQueryBuilder::PARAM_INT))
+							->where($u->expr()->eq('uid', $u->createNamedParameter($uid)))->andWhere($u->expr()->eq('hash', $u->createNamedParameter($s['hash'])))->executeStatement();
+						$have[$s['hash']] = mb_substr($s['value'], 0, 64);
+						$n++;
+					}
 					continue;
 				}
-				$have[$s['hash']] = true;
+				$have[$s['hash']] = mb_substr($s['value'], 0, 64);
 				$q = $this->db->getQueryBuilder();
 				$q->insert('hc_raw')->values([
 					'uid' => $q->createNamedParameter($uid), 'hash' => $q->createNamedParameter($s['hash']), 'type' => $q->createNamedParameter($s['hk']),
@@ -646,7 +680,7 @@ class Store {
 				'duration_min' => $i->createNamedParameter((string)$w['duration_min']),
 				'distance_m' => $i->createNamedParameter($w['distance_m'] === null ? null : (int)$w['distance_m'], $w['distance_m'] === null ? IQueryBuilder::PARAM_NULL : IQueryBuilder::PARAM_INT),
 				'kcal' => $i->createNamedParameter($w['kcal'] === null ? null : (int)$w['kcal'], $w['kcal'] === null ? IQueryBuilder::PARAM_NULL : IQueryBuilder::PARAM_INT),
-				'hr_avg' => $i->createNamedParameter(null, IQueryBuilder::PARAM_NULL),
+				'hr_avg' => $i->createNamedParameter(isset($w['hr_avg']) ? (int)$w['hr_avg'] : null, isset($w['hr_avg']) ? IQueryBuilder::PARAM_INT : IQueryBuilder::PARAM_NULL),
 			])->executeStatement();
 			$added[] = $w;
 		}
@@ -745,7 +779,7 @@ class Store {
 
 	public function deleteAll(string $uid): array {
 		$out = [];
-		foreach (['hc_day', 'hc_workout', 'hc_import', 'hc_ai', 'hc_chat', 'hc_weight', 'hc_raw', 'hc_checkin', 'hc_measure', 'hc_share', 'hc_share_log'] as $t) {
+		foreach (['hc_day', 'hc_workout', 'hc_import', 'hc_ai', 'hc_chat', 'hc_weight', 'hc_raw', 'hc_checkin', 'hc_habit', 'hc_measure', 'hc_share', 'hc_share_log'] as $t) {
 			$q = $this->db->getQueryBuilder();
 			$out[$t] = $q->delete($t)->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->executeStatement();
 		}

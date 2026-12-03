@@ -88,11 +88,11 @@ final class StandalonePage {
 
 	/** @return list<string> */
 	public static function scripts(): array {
-		return ['hc-i18n', 'hc-core', 'hc-charts', 'hc-app'];
+		return ['hc-i18n', 'hc-core', 'hc-charts', 'hc-qr', 'hc-moon', 'hc-impact', 'hc-load', 'hc-lab', 'hc-android', 'hc-ha', 'hc-app'];
 	}
 
 	/** @return list<string> */
 	public static function styles(): array {
-		return ['hc'];
+		return ['hc', 'hc-lab'];
 	}
 }

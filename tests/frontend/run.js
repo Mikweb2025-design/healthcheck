@@ -6,7 +6,7 @@ const i18n = require('../../js/hc-i18n.js'), core = require('../../js/hc-core.js
 let n = 0, failed = 0;
 function test(name, fn) { n++; try { fn(); } catch (e) { failed++; console.log('FAIL ' + name + '\n  ' + (e && e.message)); } }
 const JS = path.join(__dirname, '../../js');
-const app = fs.readFileSync(path.join(JS, 'hc-app.js'), 'utf8') + fs.readFileSync(path.join(JS, 'hc-charts.js'), 'utf8');
+const app = ['hc-app.js', 'hc-charts.js', 'hc-android.js', 'hc-ha.js', 'hc-lab.js', 'hc-moon.js', 'hc-impact.js', 'hc-load.js'].map((f) => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
 
 test('i18n: de/en/it have the same keys', () => {
   const k = (l) => Object.keys(i18n.dict[l]).sort();
@@ -25,7 +25,7 @@ test('i18n: every literal key used in the code exists', () => {
   assert.deepStrictEqual(missing, []);
 });
 test('i18n: dynamic key families complete', () => {
-  const fam = { tab_: ['today', 'trends', 'agent', 'ask', 'more'], ring_: ['sleep', 'recovery', 'movement'], ring_how_: ['sleep', 'recovery', 'movement'], ring_none_: ['sleep', 'recovery', 'movement'],
+  const fam = { tab_: ['today', 'trends', 'lab', 'agent', 'ask', 'more'], ring_: ['sleep', 'recovery', 'movement'], ring_how_: ['sleep', 'recovery', 'movement'], ring_none_: ['sleep', 'recovery', 'movement'],
     part_: ['duration', 'deep', 'rem', 'awake', 'rhr', 'spo2', 'hrv', 'steps', 'kcal'], warn_: ['rhr_up', 'spo2_drop', 'deep_drop', 'sleep_short', 'steps_drop', 'weight_change', 'bp_up', 'glucose_up'],
     stage_: ['deep', 'core', 'rem', 'awake', 'other', 'asleep'],
     bpc_: ['optimal', 'normal', 'high_normal', 'grade1', 'grade2', 'grade3'], glc_: ['low', 'normal', 'elevated', 'high'], ctx_: ['fasting', 'before_meal', 'after_meal', 'random'],
@@ -117,6 +117,50 @@ test('0.6: year story slides from a year summary (pure)', () => {
   assert.deepStrictEqual(sl.map((x) => x.cls), ['intro', 'steps', 'distance', 'sleep', 'heart', 'months', 'outro'], 'no workout slide without workouts, no body age slide without history');
   assert.ok(sl[1].lines.every((l) => l && !/\{/.test(l)), 'all placeholders filled');
   assert.strictEqual(sl[5].big, 'Feb'); assert.strictEqual(HC.bedClock(210), '23:30'); assert.strictEqual(HC.bedClock(300), '01:00');
+});
+test('i18n: lab, android and analytics key families complete in de/en/it', () => {
+  const need = ['habit.clear.better', 'habit.clear.worse', 'habit.likely.better', 'habit.likely.worse', 'habit.unclear.neutral', 'habit.suppressed', 'sleepcoach.need', 'sleepcoach.need.prior',
+    'sleepcoach.debt.none', 'sleepcoach.debt.some', 'sleepcoach.debt.high', 'sleepcoach.tonight', 'sleepcoach.tonight.stepped', 'readiness.suggestion.go_hard', 'readiness.suggestion.steady',
+    'readiness.suggestion.easy', 'readiness.suggestion.rest', 'trainingload.confidence.low'];
+  ['early', 'intermediate', 'late', 'irregular', 'sparse'].forEach((k) => need.push('sleepcoach.chrono.' + k));
+  ['low', 'mild', 'moderate', 'high'].forEach((k) => need.push('sleepcoach.sjl.' + k));
+  ['regular', 'moderate', 'irregular'].forEach((k) => need.push('sleepcoach.regularity.' + k));
+  ['form', 'sleep', 'rhr', 'hrv'].forEach((k) => ['good', 'bad'].forEach((g) => need.push('readiness.driver.' + k + '.' + g)));
+  ['elevated', 'high'].forEach((k) => need.push('readiness.driver.acwr.' + k));
+  ['sleep', 'deep', 'rem', 'hrv', 'rhr', 'energy', 'steps', 'steps_same_day'].forEach((o) => need.push('habit.outcome.' + o));
+  ['alcohol', 'late_caffeine', 'late_meal', 'screen_late', 'stress', 'medication', 'travel', 'illness', 'hard_workout', 'nap', 'sauna_cold', 'none'].forEach((k) => need.push('tag_' + k));
+  ['short_history', 'few_workouts', 'few_heart_rate', 'max_hr_default'].forEach((k) => need.push('tl_flag_' + k));
+  ['steps', 'distance', 'active_energy', 'flights', 'heart_rate', 'resting_hr', 'hrv', 'spo2', 'vo2max', 'sleep', 'weight', 'body_fat', 'blood_pressure', 'glucose', 'workouts'].forEach((k) => need.push('am_' + k));
+  ['unsupported_version', 'invalid_payload', 'bad_json', 'bad_encoding', 'empty', 'too_large', 'too_many_items', 'server_error'].forEach((k) => need.push('and_err_' + k));
+  ['train', 'steady', 'easy', 'rest'].forEach((k) => need.push('load_sugg_' + k));
+  ['low', 'safe', 'caution', 'high'].forEach((k) => need.push('load_acwr_' + k));
+  ['early', 'intermediate', 'late'].forEach((k) => need.push('moon_chrono_' + k));
+  ['clear', 'likely', 'unclear'].forEach((k) => need.push('imp_conf_' + k));
+  ['better', 'worse', 'neutral'].forEach((k) => need.push('imp_dir_' + k));
+  const miss = []; ['de', 'en', 'it'].forEach((l) => need.forEach((k) => { if (!i18n.dict[l][k]) { miss.push(l + ':' + k); } }));
+  assert.deepStrictEqual(miss, []);
+});
+test('lab adapters: TrainingLoad / SleepCoach output -> widget data', () => {
+  global.HC = global.HC || {}; require('../../js/hc-lab.js'); const L = global.HC.lab;
+  const ld = { series: [{ day: '2026-12-01', load: 50, ctl: 30, atl: 40, form: -10 }, { day: '2026-12-02', load: 30, ctl: 31, atl: 38, form: -7 }], acwr: { value: 1.6, band: 'high' },
+    readiness: { score: 41, suggestion: 'go_hard', confidence: 'medium', drivers: [{ key: 'readiness.driver.acwr.high', impact: -25 }] }, confidence: 'low' };
+  const d = L.loadData(ld);
+  assert.strictEqual(d.series[0].fitness, 30); assert.strictEqual(d.series[0].fatigue, 40); assert.strictEqual(d.readiness.suggestion, 'train'); assert.strictEqual(d.readiness.drivers[0].key, 'acwr');
+  assert.strictEqual(d.acwr.band, 'high'); assert.deepStrictEqual(d.weekly, [{ week: '2026-11-30', load: 80 }]); assert.strictEqual(d.confidence, 'medium');
+  assert.strictEqual(L.loadData({ series: [], readiness: null }), null);
+  const m = L.moonData({ need: { minutes: 450 }, debt: { minutes: 90 }, tonight: { windowFrom: '23:30', windowTo: '00:00', windDown: '22:45' }, chronotype: { label: 'late', msf: '06:45', msfsc: '06:13' }, socialJetlag: { minutes: 65 }, regularity: { sdMin: 40 } }, { start: '23:10', end: '06:50', durationMin: 440 });
+  assert.strictEqual(m.bedtimeWindow.from, '23:30'); assert.strictEqual(m.chronotype.key, 'late'); assert.strictEqual(m.lastNight.durationMin, 440); assert.strictEqual(L.moonData(null), null);
+  assert.deepStrictEqual(L.toggle(['none'], 'alcohol'), ['alcohol']); assert.deepStrictEqual(L.toggle(['alcohol', 'stress'], 'none'), ['none']); assert.deepStrictEqual(L.toggle(['alcohol'], 'alcohol'), []);
+  i18n.setLang('en');
+  assert.strictEqual(L.tagLabel('late_caffeine'), 'Late caffeine'); assert.strictEqual(L.tagLabel('c:Evening yoga'), 'Evening yoga');
+  const f = { tag: 'alcohol', outcome: 'sleep', delta: -41.75, nTag: 45, nOther: 104, textKey: 'habit.clear.worse', params: { delta: -41.75, unit: 'min' } };
+  assert.ok(/Alcohol|alcohol/.test(L.findingText(f)) && /42 min worse/.test(L.findingText(f)) && /45 vs 104/.test(L.findingText(f)), L.findingText(f));
+});
+test('qr: pairing URL encodes to a valid matrix, no innerHTML path', () => {
+  const QR = require('../../js/hc-qr.js'); const url = 'healthcheck://pair?server=https%3A%2F%2Fcloud.example.org&token=hc_' + 'A'.repeat(45) + '&v=1';
+  const q = QR.encode(url, 'M'); assert.ok(q.size >= 41 && q.size <= 57, 'version ' + q.version); assert.strictEqual(q.modules.length, q.size);
+  assert.deepStrictEqual(QR.encode(url, 'M').modules, q.modules, 'deterministic'); assert.ok(/<svg/.test(QR.toSvg(q)));
+  const sch = QR.schedule(q, 900); assert.ok(sch.length > 300 && sch.every((s) => s[2] >= 0 && s[2] <= 900));
 });
 console.log((failed ? 'FAILED' : 'OK') + ': ' + n + ' tests, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

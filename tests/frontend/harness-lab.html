@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Check - analytics widgets harness</title>
+<link rel="stylesheet" href="../../css/hc.css">
+<link rel="stylesheet" href="../../css/hc-lab.css">
+<style>
+  :root[data-theme="dark"] { --bg: #0b1015; --card: #141b23; --fg: #e8edf2; --mu: #93a0ae; --line: #25303b; color-scheme: dark; }
+  :root[data-theme="light"] { --bg: #f4f6f9; --card: #fff; --fg: #121820; --mu: #5b6672; --line: #e2e7ee; color-scheme: light; }
+  body { padding: 12px 0 40px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; align-items: center; }
+  .bar button { font: inherit; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  h2.sec { font-size: 15px; margin: 18px 0 8px; color: var(--mu); text-transform: uppercase; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<div id="hc-root">
+  <div class="bar">
+    <button id="theme" type="button">Toggle dark</button>
+    <button id="replay" type="button">Replay</button>
+    <button id="empty" type="button">Empty states</button>
+    <button id="full" type="button">Full data</button>
+    <span class="hc-muted hc-small">URL: ?theme=dark|light &amp; ?rm=1 (reduced motion) &amp; ?lang=de</span>
+  </div>
+  <h2 class="sec">HCMoon - sleep dial</h2>
+  <div class="hc-card"><div id="moon"></div></div>
+  <h2 class="sec">HCImpact - habit lab</h2>
+  <div class="hc-card"><div id="impact"></div></div>
+  <h2 class="sec">HCLoad - readiness and load</h2>
+  <div class="hc-card"><div id="load"></div></div>
+</div>
+<script src="../../js/hc-moon.js"></script>
+<script src="../../js/hc-impact.js"></script>
+<script src="../../js/hc-load.js"></script>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), theme = q.get('theme');
+  var DICT = {
+    moon_title: 'Sleep dial', moon_empty_title: 'No sleep data yet', moon_empty_text: 'Wear your watch tonight and the dial fills itself.',
+    moon_debt: 'Sleep debt', moon_surplus: 'Sleep surplus', moon_no_debt: 'No sleep debt', moon_paydown: '{pct} % paid down in {days} days', moon_paydown_up: 'Debt grew over {days} days',
+    moon_bedtime: 'Bedtime window', moon_winddown: 'Wind down', moon_usual: 'Usual midpoint', moon_last: 'Last night', moon_tonight: 'Tonight',
+    moon_chrono_early: 'Early bird', moon_chrono_intermediate: 'In between', moon_chrono_late: 'Night owl', moon_midfree: 'Mid-sleep on free days {time}',
+    moon_sjl: 'Social jet lag', moon_sjl_low: 'low', moon_sjl_mid: 'moderate', moon_sjl_high: 'high', moon_reg: 'Regularity',
+    moon_sr_window: 'Recommended bedtime between {from} and {to}', moon_sr_winddown: 'Start winding down at {time}', moon_sr_usual: 'Your usual sleep midpoint is {time}', moon_sr_last: 'Last night you slept {from} to {to}, {dur}',
+    imp_title: 'What moves my numbers', imp_o_sleep: 'Sleep', imp_o_deep: 'Deep', imp_o_hrv: 'HRV', imp_o_rhr: 'RHR', imp_o_steps: 'Steps', imp_o_energy: 'Energy',
+    imp_ol_sleep: 'sleep duration', imp_ol_deep: 'deep sleep', imp_ol_hrv: 'HRV', imp_ol_rhr: 'resting heart rate', imp_ol_steps: 'steps', imp_ol_energy: 'energy',
+    imp_dir_better: 'Better: {delta} {pct}', imp_dir_worse: 'Worse: {delta} {pct}', imp_dir_neutral: 'No clear change: {delta} {pct}',
+    imp_conf_clear: 'Clear signal', imp_conf_likely: 'Likely, not certain', imp_conf_unclear: 'Unclear, too noisy to tell',
+    imp_tip_title: '{tag} and {outcome}', imp_tip_days: '{nTag} days with vs {nOther} days without', imp_tip_ci: 'Plausible range {lo} to {hi}', imp_tip_obs: 'Observational, not causal.',
+    imp_legend_better: 'Better', imp_legend_worse: 'Worse', imp_legend_unclear: 'Hatched = unclear', imp_legend_size: 'Bigger = larger effect',
+    imp_empty_title: 'Not enough days yet', imp_empty_text: 'Tag a few days (coffee late, alcohol, long walk) and the lab shows what really moves your numbers.',
+    imp_more: 'Show all {n} habits', imp_less: 'Show fewer', imp_expand_aria: 'Show details for {tag}', imp_n: '{n} days', imp_strip_title: 'Days with and without {tag}', imp_strip_with: 'with', imp_strip_without: 'without',
+    load_title: 'Readiness and load', load_readiness: 'Readiness', load_band_low: 'Low', load_band_moderate: 'Moderate', load_band_good: 'Good', load_band_peak: 'Peak',
+    load_sugg_train: 'Good day to train', load_sugg_easy: 'Keep it easy', load_sugg_rest: 'Rest day',
+    load_drv_hrv: 'HRV', load_drv_rhr: 'Resting HR', load_drv_sleep: 'Sleep', load_drv_load: 'Recent load', load_drv_aria: '{label} {delta}',
+    load_fff: 'Fitness, fatigue and form', load_fitness: 'Fitness', load_fatigue: 'Fatigue', load_form: 'Form', load_load: 'Load', load_today: 'Today',
+    load_days: '{n} d', load_range_group: 'Visible period', load_range_aria: 'Show the last {n} days', load_brush_aria: 'Visible window, use arrow keys to move', load_brush_hint: 'Drag the frame to move, drag its edges to zoom.', load_chart_kb: 'Use left and right arrow keys to read single days.',
+    load_form_fresh: 'fresh', load_form_tired: 'tired', load_form_neutral: 'neutral',
+    load_acwr: 'Load balance (ACWR)', load_acwr_low: 'Below usual', load_acwr_safe: 'Safe zone', load_acwr_caution: 'Caution', load_acwr_high: 'High',
+    load_weekly: 'Weekly load', load_conf: 'Confidence', load_conf_low: 'low', load_conf_medium: 'medium', load_conf_high: 'high', load_note: 'Estimates from your watch data, not medical advice.',
+    load_empty_title: 'Not enough training data', load_empty_text: 'After a couple of weeks of workouts the load chart appears.'
+  };
+  function t(k, p) { var s = DICT[k] === undefined ? k : DICT[k]; if (p) { Object.keys(p).forEach(function (x) { s = s.split('{' + x + '}').join(p[x]); }); } return s; }
+  if (theme) { document.documentElement.setAttribute('data-theme', theme); document.getElementById('hc-root').className = 'hc-lab-' + theme; }
+  var rm = q.get('rm') === '1' ? true : undefined;
+  var base = { t: t, reducedMotion: rm, locale: 'en' };
+
+  /* ---------- fake data (deterministic) ---------- */
+  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
+  var rnd = rng(7);
+  var moonData = { needMin: 450, debtMin: 80, debtHistory: [], bedtimeWindow: { from: 22 * 60 + 40, to: 23 * 60 + 20 }, windDown: 21 * 60 + 45, usualMidpoint: 3 * 60 + 15,
+    lastNight: { start: '2026-12-02T23:48:00+01:00', end: '2026-12-03T06:35:00+01:00', durationMin: 407 }, chronotype: { key: 'intermediate', midSleepFree: 4 * 60 + 5 }, socialJetlagMin: 52, regularitySdMin: 38 };
+  var debt = 250; for (var i = 13; i >= 0; i--) { moonData.debtHistory.push({ date: '2026-11-' + (30 - i > 0 ? ('0' + (30 - i)).slice(-2) : '01'), debtMin: Math.round(debt) }); debt = Math.max(60, debt - 14 - rnd() * 18 + (i % 4 === 0 ? 24 : 0)); }
+  moonData.debtHistory[13].debtMin = 80;
+  var tags = ['alcohol', 'late_coffee', 'long_walk', 'meditation', 'late_meal', 'screen_late', 'sauna', 'travel', 'stress', 'cold_shower'];
+  var outs = ['sleep', 'deep', 'hrv', 'rhr', 'steps', 'energy'];
+  var impact = [];
+  var preset = { alcohol: [['sleep', -34, -9.1, 'worse', 'clear'], ['deep', -18, -22, 'worse', 'clear'], ['hrv', -6.2, -13, 'worse', 'clear'], ['rhr', 3.8, 6.5, 'worse', 'likely']],
+    late_coffee: [['sleep', -21, -5, 'worse', 'likely'], ['deep', -9, -11, 'worse', 'likely'], ['rhr', 1.6, 2.6, 'worse', 'unclear']],
+    long_walk: [['sleep', 17, 4.1, 'better', 'likely'], ['hrv', 3.1, 7, 'better', 'clear'], ['steps', 5200, 62, 'better', 'clear'], ['energy', 0.9, 14, 'better', 'likely']],
+    meditation: [['hrv', 4.4, 10, 'better', 'clear'], ['rhr', -2.1, -3.4, 'better', 'likely'], ['energy', 0.6, 9, 'better', 'unclear']],
+    late_meal: [['sleep', -12, -3, 'worse', 'unclear'], ['deep', -7, -9, 'worse', 'likely']],
+    screen_late: [['sleep', -15, -3.6, 'worse', 'unclear'], ['deep', -4, -5, 'neutral', 'unclear']],
+    sauna: [['deep', 11, 13, 'better', 'likely'], ['sleep', 9, 2.1, 'better', 'unclear'], ['hrv', 1.2, 3, 'better', 'unclear']],
+    travel: [['sleep', -28, -6.7, 'worse', 'likely'], ['steps', 3100, 38, 'better', 'likely'], ['energy', -0.8, -12, 'worse', 'unclear']],
+    stress: [['hrv', -5.1, -11, 'worse', 'clear'], ['sleep', -19, -4.4, 'worse', 'likely'], ['rhr', 2.9, 4.8, 'worse', 'likely'], ['energy', -1.1, -16, 'worse', 'clear']],
+    cold_shower: [['energy', 0.4, 6, 'better', 'unclear']] };
+  tags.forEach(function (tag) { (preset[tag] || []).forEach(function (r) {
+    var half = Math.abs(r[1]) * (r[4] === 'clear' ? 0.35 : r[4] === 'likely' ? 0.6 : 1.5);
+    impact.push({ tag: tag, outcome: r[0], nTag: 9 + Math.floor(rnd() * 30), nOther: 80 + Math.floor(rnd() * 80), delta: r[1], deltaPct: r[2], ci: [r[1] - half, r[1] + half], p: r[4] === 'clear' ? 0.004 : 0.04, q: r[4] === 'clear' ? 0.02 : 0.2, strength: r[4], direction: r[3] });
+  }); });
+  function strip(n, tagged, mu, sd) { var out = []; for (var k = 0; k < n; k++) { var on = rnd() < 0.3; out.push({ date: '2026-10-' + ('0' + (1 + k % 28)).slice(-2), value: (on ? tagged : mu) + (rnd() - .5) * sd * 2, tagged: on }); } return out; }
+  var series = [], fit = 38, fat = 42, today = new Date(Date.UTC(2026, 11, 3));
+  for (var d = 119; d >= 0; d--) {
+    var dt = new Date(today.getTime() - d * 864e5), load = (d % 7 === 0 ? 0 : 35 + rnd() * 70 + (d < 30 ? 14 : 0) + Math.sin(d / 9) * 18);
+    fit += (load - fit) / 42; fat += (load - fat) / 7;
+    series.push({ date: dt.toISOString().slice(0, 10), load: Math.round(load), fitness: +fit.toFixed(1), fatigue: +fat.toFixed(1), form: +(fit - fat).toFixed(1) });
+  }
+  var weekly = []; for (var w = 11; w >= 0; w--) { weekly.push({ week: new Date(today.getTime() - w * 7 * 864e5 - 2 * 864e5).toISOString().slice(0, 10), load: Math.round(300 + rnd() * 260 + (w < 3 ? 80 : 0)) }); }
+  var loadData = { readiness: { score: 78, suggestion: 'train', drivers: [{ key: 'hrv', delta: 9 }, { key: 'sleep', delta: -4 }, { key: 'load', delta: 3 }] }, series: series, acwr: { value: 1.12, band: 'safe' }, weekly: weekly, confidence: 0.72 };
+
+  var moon = HCMoon.mount(document.getElementById('moon'), base);
+  var impactW = HCImpact.mount(document.getElementById('impact'), Object.assign({ tagLabel: function (x) { return x.replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); },
+    onSelect: function (tag, ctx) { var f = ctx.findings[0]; if (f) { ctx.setSeries(f.outcome, strip(40, f.direction === 'worse' ? 380 : 470, f.direction === 'worse' ? 430 : 400, 28)); } } }, base));
+  var load = HCLoad.mount(document.getElementById('load'), base);
+  function full() { moon.set(moonData); impactW.set(impact); load.set(loadData); }
+  function empty() { moon.set(null); impactW.set([]); load.set(null); }
+  document.getElementById('replay').onclick = full; document.getElementById('full').onclick = full; document.getElementById('empty').onclick = empty;
+  document.getElementById('theme').onclick = function () { var r = document.documentElement, dk = r.getAttribute('data-theme') !== 'dark'; r.setAttribute('data-theme', dk ? 'dark' : 'light'); document.getElementById('hc-root').className = dk ? 'hc-lab-dark' : 'hc-lab-light'; };
+  window.__lab = { moon: moon, impact: impactW, load: load, full: full, empty: empty, data: { moonData: moonData, impact: impact, loadData: loadData } };
+  if (q.get('empty') === '1') { empty(); } else { full(); }
+})();
+</script>
+</body>
+</html>

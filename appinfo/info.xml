@@ -26,7 +26,7 @@
 * Workouts in a private calendar, dashboard widget, installable web app
 
 Data stays per user. Administrators cannot see other people's data in the app.]]></description>
-    <version>0.6.0</version>
+    <version>0.7.0</version>
     <licence>agpl</licence>
     <author>Health Check contributors</author>
     <namespace>HealthCheck</namespace>
@@ -52,6 +52,8 @@ Data stays per user. Administrators cannot see other people's data in the app.]]
     <background-jobs>
         <job>OCA\HealthCheck\Cron\ImportJob</job>
         <job>OCA\HealthCheck\Cron\WeeklyReportJob</job>
+        <job>OCA\HealthCheck\Cron\AndroidStaleJob</job>
+        <job>OCA\HealthCheck\Cron\DailySummaryJob</job>
     </background-jobs>
     <settings>
         <admin>OCA\HealthCheck\Settings\Admin</admin>

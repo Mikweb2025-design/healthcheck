@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.7.0
+
+- **Automatic Android sync.** The new companion app **Health Check Sync** reads Health Connect with the official API and
+  pushes to your Nextcloud every 6 hours (first run: 30 days back). Pairing by **QR code** in *Data → Android sync*, no
+  typing of tokens. The panel shows the connection status, device, rows received, the last error, a log of the recent
+  pushes and the **freshness of every metric** (steps, heart rate, sleep, blood pressure …). If nothing arrives for 48 hours
+  (6 hours to 30 days, or off) there is a red banner on *Today* and a Nextcloud notification. The token can be rotated or
+  revoked. The push is idempotent (re-sends never duplicate) and merged per hour and source like the zip import. Versioned
+  JSON contract in `docs/android-sync-contract.md`; `/api/ingest` also accepts gzip, answers with documented error codes and
+  has a `GET /api/ingest/ping`. Workouts pushed by the phone now keep their average heart rate.
+- **Habit Lab** (new tab *Lab*): log lifestyle tags in two taps (alcohol, late caffeine, late meal, screen late, stress,
+  medication, travel, illness, hard workout, nap, sauna/cold, and your own). The app compares the next day's sleep, deep and
+  REM sleep, HRV, resting heart rate, steps and energy on tag days with your other days (permutation test, bootstrap
+  interval, false discovery control, minimum sample sizes, weekday adjustment, illness and travel days left out) and shows an
+  animated impact map. Observational: it shows patterns in your own data, never causes.
+- **Sleep Coach**: your estimated sleep need, sleep debt of the last 14 nights with a pay-back plan, chronotype from your
+  free days, social jet lag, regularity, tonight's bedtime window and wind-down time on an animated moon dial.
+- **Training load and readiness**: acute/chronic load ratio, fitness-fatigue-form curves from your workouts (heart rate when
+  known, else an estimate), a daily readiness score from load, sleep, resting heart rate and HRV against your own normal, and
+  a suggestion (go hard / steady / easy / rest) with the reasons and a confidence flag.
+- **Home Assistant and webhook**: optional signed daily summary (readiness, sleep score, radar level, steps) to your
+  webhook, and a read-only token for a Home Assistant REST sensor; ready configuration in `docs/HOME-ASSISTANT.md`.
+- New API documentation `docs/API.md`; `bin/simulate-android-push.py` behaves like the app for tests; `bin/demo-habits.py`
+  adds synthetic tags to the demo data.
+
 ## 0.6.0
 
 - **Body age** (*Today*, doctor report): an estimate in years from six factors of the last 30 days – VO₂max as fitness

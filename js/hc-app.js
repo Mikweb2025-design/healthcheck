@@ -50,7 +50,7 @@
 
   /* ======================================================= main page ======================================================= */
   var state = { ov: null, tab: 'today', range: 30 };
-  var TABS = ['today', 'trends', 'agent', 'ask', 'more'];
+  var TABS = ['today', 'trends', 'lab', 'agent', 'ask', 'more'];
 
   function mainPage(rootEl) {
     var header = h('header', { class: 'hc-head' }, [
@@ -84,6 +84,7 @@
   var TAB_ICON = {
     today: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 11a1 1 0 1 0 1 1',
     trends: 'M3 17l5-6 4 4 8-9M14 6h6v6',
+    lab: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M8 15h8',
     agent: 'M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 15.6 6.6 18.5l1.2-6L3.3 8.3l6.1-.7z',
     ask: 'M4 5h16v11H9l-5 4z',
     more: 'M5 12h.01M12 12h.01M19 12h.01'
@@ -114,7 +115,8 @@
     Array.prototype.forEach.call(doc.querySelectorAll('.hc-tab'), function (a) { a.setAttribute('aria-selected', a.getAttribute('data-tab') === tab ? 'true' : 'false'); });
     var main = HC.clear(doc.getElementById('hc-main'));
     if (!state.ov) { return; }
-    ({ today: viewToday, trends: viewTrends, agent: viewAgent, ask: viewAsk, more: viewMore })[tab](main);
+    if (HC.lab) { HC.lab.destroy(); }
+    ({ today: viewToday, trends: viewTrends, lab: function (m) { HC.lab.view(m, HC.ui); }, agent: viewAgent, ask: viewAsk, more: viewMore })[tab](main);
     if (hash === 'ai' || hash === 'hints') { var el = doc.getElementById('hc-' + hash); if (el) { el.scrollIntoView(); } }
   }
 
@@ -147,6 +149,7 @@
 
   function viewToday(main) {
     var ov = state.ov, st = ov.status;
+    var ab = HC.android && HC.android.banner(st, function () { root.location.hash = '#more'; }); if (ab) { main.appendChild(ab); }
     var b = statusBanner(st); if (b) { main.appendChild(b); }
     if (!ov.hasData) { main.appendChild(installHint()); return; }
     var rings = h('div', { class: 'hc-rings' });
@@ -160,6 +163,7 @@
     main.appendChild(card(t('today_title'), [rings, explain], { cls: 'hc-hero' }));
     var wb = wrappedButton(ov.years); if (wb) { main.appendChild(wb); }
     var rc = radarCard(ov.radar); if (rc) { main.appendChild(rc); }
+    main.appendChild(h('div', { class: 'hc-row' }, [HC.lab.chip()]));
 
     // early warning
     var ws = ov.warnings || [];
@@ -624,7 +628,8 @@
         return h('tr', {}, [h('td', { text: HC.dateTime(i.startedAt) }), h('td', { text: t('st_' + i.status) }), h('td', { text: i.days !== null ? t('import_row', { d: i.days, w: i.workouts }) : (i.message || '') }), h('td', { class: 'hc-num', text: i.durationMs !== null ? HC.num(i.durationMs / 1000, 1) + ' s' : '' })]);
       }))])]), main.children[1] || null);
     });
-    if (featIntegration('ingest')) { main.appendChild(pushCard(st)); }
+    if (featIntegration('ingest')) { main.appendChild(HC.android.card(HC.ui)); main.appendChild(pushCard(st)); }
+    if (featIntegration('webhooks')) { main.appendChild(HC.ha.card(HC.ui, se)); }
     if (featIntegration('sharing')) { main.appendChild(shareCard()); }
     var exBase = HC.rootEl().getAttribute('data-base');
     main.appendChild(card(t('export_title'), [h('p', { class: 'hc-muted', text: t('export_hint') }), h('div', { class: 'hc-row' }, [
@@ -1464,6 +1469,8 @@
     if (!yrs || !yrs.length) { return null; }
     return h('button', { type: 'button', class: 'hc-wrapped-btn', onclick: function () { openWrapped(yrs[0]); } }, [h('span', { class: 'hc-wrapped-spark', 'aria-hidden': 'true', text: '✦' }), h('span', {}, [h('strong', { text: t('wr_title', { year: yrs[0] }) }), h('small', { text: t('wr_teaser') })]), h('span', { 'aria-hidden': 'true', text: '›' })]);
   }
+
+  HC.ui = { card: card, stat: stat, btn: btn, toast: toast, errText: errText, reload: function () { return load().then(route); }, state: function () { return state; } };
 
   function boot() {
     var el = HC.rootEl();

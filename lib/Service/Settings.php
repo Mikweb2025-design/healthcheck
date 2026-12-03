@@ -10,6 +10,7 @@ namespace OCA\HealthCheck\Service;
 use OCA\HealthCheck\AppInfo\Application;
 use OCA\HealthCheck\Domain\AdminConfig;
 use OCA\HealthCheck\Domain\Agent;
+use OCA\HealthCheck\Domain\DailyHook;
 use OCA\HealthCheck\Domain\BodyAge;
 use OCA\HealthCheck\Domain\Messages;
 use OCA\HealthCheck\Domain\Signature;
@@ -100,6 +101,11 @@ class Settings {
 			'calendarDaily' => $this->get($uid, 'calendar_daily', '0') === '1',
 			'webhookUrl' => $this->get($uid, 'webhook_url'),
 			'webhookSecretSet' => $this->get($uid, 'webhook_secret') !== '',
+			'webhookDaily' => $this->get($uid, 'webhook_daily') === '1',
+			'webhookDailyHour' => DailyHook::hour($this->get($uid, 'webhook_daily_hour', (string)DailyHook::DEFAULT_HOUR)) ?? DailyHook::DEFAULT_HOUR,
+			'webhookDailyLast' => $this->get($uid, 'webhook_daily_last') ?: null,
+			'webhookDailyStatus' => $this->get($uid, 'webhook_daily_status') ?: null,
+			'summaryTokenSet' => $this->get($uid, 'summary_token_hash') !== '',
 			'notifyImport' => $this->get($uid, 'notify_import', '1') === '1',
 			'nudges' => $this->get($uid, 'nudges', '1') === '1',
 			'goals' => $this->goals($uid),
@@ -152,6 +158,13 @@ class Settings {
 		if (array_key_exists('webhookSecret', $in) && (string)$in['webhookSecret'] !== '') {
 			$s = (string)$in['webhookSecret'];
 			strlen($s) >= 16 && strlen($s) <= 200 ? $this->set($uid, 'webhook_secret', $s) : $bad[] = 'webhookSecret';
+		}
+		if (array_key_exists('webhookDaily', $in)) {
+			$this->set($uid, 'webhook_daily', filter_var($in['webhookDaily'], FILTER_VALIDATE_BOOLEAN) ? '1' : '0');
+		}
+		if (array_key_exists('webhookDailyHour', $in)) {
+			$h = DailyHook::hour($in['webhookDailyHour']);
+			$h === null ? $bad[] = 'webhookDailyHour' : $this->set($uid, 'webhook_daily_hour', (string)$h);
 		}
 		if (array_key_exists('goals', $in) && is_array($in['goals'])) {
 			$this->set($uid, 'goals', (string)json_encode(Agent::goals($in['goals'])));

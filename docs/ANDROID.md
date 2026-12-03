@@ -1,4 +1,25 @@
-# Android, Health Connect and CSV
+# Android: automatic sync, Health Connect and CSV
+
+## 0. Automatic sync with the companion app (recommended, since 0.7)
+
+Health Connect's own "scheduled export" can only write to Google Drive or Dropbox and its file format is undocumented, so
+it cannot fill your Nextcloud by itself. The small companion app **Health Check Sync**
+([repository](https://github.com/Mikweb2025-design/healthcheck-sync), signed APK in the releases) reads Health Connect with
+the official API and pushes to your server every 6 hours with your personal token. No Google account, no third-party cloud.
+
+1. In Health Check open *Data → Android sync* and press **Pair a phone**. A QR code appears (shown for 5 minutes; it
+   contains your token: do not show or photograph it).
+2. On the phone install the APK (allow installing from this source), open **Health Check Sync**, tap *Scan QR code*.
+3. Allow the Health Connect permissions, including *in the background* and *past data*.
+4. The first run backfills 30 days, then it syncs every 6 hours (and on demand). The panel shows each run, the device,
+   rows received, the last error and the **freshness per metric**. If nothing arrives for 48 hours (configurable, 6 hours to
+   30 days, or off) you get a red banner and a Nextcloud notification.
+
+The token is revocable (*End pairing*) and rotating it ends the pairing of the iPhone shortcut too (one token per person).
+Re-sending is always safe. Technical contract: [android-sync-contract.md](android-sync-contract.md); a script that
+behaves like the app, for tests: `bin/simulate-android-push.py --server https://… --token hc_… --check`.
+
+The other ways below still work and are useful for history older than 45 days.
 
 Health Check started with Apple Health. Since 0.5 it also reads data from Android phones and from any app that can
 write a table. Everything ends up in the same daily table: the rings, trends, hints, doctor report and share links work
