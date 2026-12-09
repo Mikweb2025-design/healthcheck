@@ -49,12 +49,18 @@ Success: `200 {"ok":true,"received":n,"stored_new":n,"rejected":n,"days":[…],"
 | GET | `/api/overview`, `/api/series`, `/api/report`, `/api/infographic`, `/api/wrapped`, `/api/status` | dashboards |
 | GET | `/api/android` | Android sync status: last push, device, error, freshness per metric, stale alert, log |
 | POST / DELETE | `/api/ingest/token` | create or rotate / revoke the personal ingest token (returns `token`, `pairUrl` once) |
+| GET | `/api/labs` | lab results: evaluated values (status, delta, scale), panels, changes, due panels, wearable averages, catalogue, preferences |
+| POST / PUT / DELETE | `/api/labs/reports`, `/api/labs/reports/{id}` | add / replace / delete a lab report `{day, lab?, note?, results:[{analyte, value, unit, refLow?, refHigh?}]}`; answers with the new `/api/labs` document, errors `validation` with `fields:["value:ldl"]` |
+| POST | `/api/labs/parse` `{text}` | pasted table → entry rows (nothing is stored) |
+| POST | `/api/labs/import` `{csv}` | CSV import, see [LABS.md](LABS.md#csv-format): `{imported, reports, errors:[{line,error}]}` |
+| PUT | `/api/labs/settings` | `units` conv\|si, `intervals` {panel: 0\|3\|6\|12\|24}, `remind`, `pins`, `ai` |
+| POST | `/api/bedtime/snooze` `{days: 1\|7\|0}` | pause the Sleep Coach evening reminder (0 resumes) |
 | GET | `/api/lab` | Habit Lab findings, Sleep Coach, training load and readiness |
 | GET / PUT | `/api/habits` | today's lifestyle tags / set the tags of a day `{day?, tags:[…]}` |
 | GET / PUT | `/api/settings` | settings (`androidStaleHours` 0 or 6–720, `androidStaleNotify`, `webhookDaily`, `webhookDailyHour`, …) |
 | POST / DELETE | `/api/summary/token` | create / revoke the read-only token of the Home Assistant sensor |
 | POST | `/api/webhook/daily` | send the daily summary to the signed webhook now |
-| GET | `/api/export` | everything as JSON/CSV |
+| GET | `/api/export?format=json\|csv\|measures\|labs` | everything as JSON, or CSV (daily table, readings, lab results) |
 
 ## Daily summary (read-only token)
 

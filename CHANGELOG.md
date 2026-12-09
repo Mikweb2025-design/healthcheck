@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.8.0
+
+- **Blood work (new tab *Blood*).** Keep the results of your lab reports next to your wearable data. Add a report by date (and lab):
+  type the values, paste a table from the report, or import a CSV. A catalogue of about 40 common values (cholesterol, LDL, HDL,
+  triglycerides, glucose, HbA1c, thyroid, liver, kidney, blood count, iron, vitamins, CRP, electrolytes, hormones …) plus your own values;
+  units convert (mg/dL ↔ mmol/L, ng/mL ↔ nmol/L, % ↔ mmol/mol …) and you choose conventional or SI display.
+  Every value shows a range bar with a marker, a status (in range / slightly / clearly outside, as a share of the range width), and the
+  change since the previous test. Your lab's own range always wins; otherwise a general adult reference is used (sex and age aware where
+  usual, clearly labelled, never a diagnosis). Also: trend per value with the range band, "what changed since the last test", the share in
+  range per group, and the **wearable averages (resting heart rate, HRV, sleep, weight) around each test date** (observational only).
+- **Lab results in the doctor report** (values outside their range, trends you picked); share links show them only with the new scope
+  "Lab results". Optional **reminder for the next test** per group (Nextcloud notification and a card on *Today*, off by default).
+  The AI (weekly report, chat) sees lab results only as aggregates and only if the administrator **and** you allow it (both off by default).
+  CSV import and export are documented in `docs/LABS.md`; lab results are part of the JSON export and are deleted with your data.
+- **Evening sleep reminder** (promised in 0.7): switch it on in the Sleep Coach card of the *Lab* tab. One Nextcloud notification per
+  evening at your wind-down time (in your own time zone) with tonight's bedtime window; skip tonight, pause for 7 days or switch off at any time.
+- **Android sync checked against a real Nextcloud 35** with the app on an emulator (pairing, sync, idempotent re-sync, rotated and
+  revoked token, stale alert). Fixes: the "Android is no longer sending data" notification now disappears as soon as data arrives again,
+  and a push refused because the administrator switched pushes off is now shown in the Android panel. The download link in the guide
+  always points to the latest app release.
+- Polish: 7 tabs fit on phones, the doctor report follows the report language for lab names, panel in-range bars animate (respecting
+  reduced motion), new screenshots. Tested on Nextcloud 32 and 35, upgrade from 0.7.0 keeps all data.
+
 ## 0.7.0
 
 - **Automatic Android sync.** The new companion app **Health Check Sync** reads Health Connect with the official API and

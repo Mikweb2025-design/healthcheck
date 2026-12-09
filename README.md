@@ -29,12 +29,22 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 |---|---|---|---|
 | ![Ask your data chat](docs/screenshots/04-ask.png) | ![Printable doctor report](docs/screenshots/05-doctor-report.png) | ![Weekly infographic](docs/screenshots/06-infographic.png) | ![Mobile view](docs/screenshots/07-mobile.png) |
 
+| Blood work | Blood trend | Blood work on a phone | Entry | Lab results in the doctor report |
+|---|---|---|---|---|
+| ![Blood work: latest values with range bars](docs/screenshots/v8-labs.png) | ![Trend with the range band](docs/screenshots/v8-labs-trend.png) | ![Blood work, dark, phone](docs/screenshots/v8-labs-mobile-dark.png) | ![Entry with a pasted table](docs/screenshots/v8-labs-entry.png) | ![Doctor report with lab results](docs/screenshots/v8-doctor-labs.png) |
+
 | Lab: readiness | Sleep coach | Habit Lab | Android sync (QR) | Lab on a phone |
 |---|---|---|---|---|
 | ![Readiness dial, fitness-fatigue-form, ACWR](docs/screenshots/11-lab-readiness.png) | ![Sleep coach moon dial](docs/screenshots/12-sleep-coach-moon.png) | ![Habit Lab impact map](docs/screenshots/13-habit-impact-map.png) | ![Android sync panel with pairing QR code](docs/screenshots/14-android-sync-qr.png) | ![Lab, dark, phone](docs/screenshots/15-lab-mobile-dark.png) |
 
 ## Features
 
+- **Blood work (lab results)** *(new in 0.8)*: enter the results of your lab reports (type, paste a table or import a CSV), see every
+  value against your lab's range or a general adult reference, with status, change since the last test, a trend with the range band,
+  the share in range per group, the wearable averages around each test, reminders for the next test and a section in the doctor report
+  (share links only with their own scope). Units convert (mg/dL ↔ mmol/L, ng/mL ↔ nmol/L …). Orientation only, never a diagnosis
+  ([guide](docs/LABS.md)).
+- **Evening sleep reminder** *(new in 0.8)*: optional Nextcloud notification at your wind-down time with tonight's bedtime window; snooze or switch off any time.
 - **Automatic Android sync** *(new in 0.7)*: the companion app *Health Check Sync* reads Health Connect and pushes to your
   Nextcloud every 6 hours. Pair with a QR code, see the status and the freshness of every metric, get warned when the phone
   goes quiet ([guide](docs/ANDROID.md), [contract](docs/android-sync-contract.md)).
@@ -232,7 +242,8 @@ The workflow runs every Monday at 07:00 (Europe/Berlin) and after every import. 
 | DELETE | `/api/data` | delete all own data (and the calendar) |
 | GET/POST | `/api/measures`, DELETE `/api/measures/{id}` | blood pressure / glucose readings, manual entry (`kind` bp: `sys`, `dia`, `pulse`; glucose: `value`, `unit`, `context`; `day`, `time`) |
 | GET/POST | `/api/shares`, POST `/api/shares/{id}/revoke`, DELETE `/api/shares/{id}` | share links (the token is returned once on create) |
-| GET | `/api/export?format=json\|csv\|measures` | own data as JSON, daily table or readings as CSV |
+| GET | `/api/export?format=json\|csv\|measures\|labs` | own data as JSON, daily table, readings or lab results as CSV |
+| GET/POST/PUT/DELETE | `/api/labs`, `/api/labs/reports[/{id}]`, POST `/api/labs/parse`, `/api/labs/import`, PUT `/api/labs/settings` | lab results (see [docs/LABS.md](docs/LABS.md)) |
 | POST | `/api/ingest` (token) | daily push from a phone (`Authorization: Bearer <token>` or `X-HC-Token`) |
 | GET | `/api/automation/summary` | aggregates for the automation |
 | POST | `/api/automation/report` | result of the automation |
@@ -243,14 +254,14 @@ The workflow runs every Monday at 07:00 (Europe/Berlin) and after every import. 
 * The AI only receives aggregates; the chat is rate limited; answers must quote numbers from the context.
 * The calendar "Sport & Gesundheit" is a personal calendar of the user and not shared.
 * Share links are read-only, expire, can be revoked, store only a hash of the token and never show names or devices.
-* *Delete all my data* removes days, workouts, readings, share links, imports, AI reports, chats and the calendar. Files in `/Health` stay.
+* *Delete all my data* removes days, workouts, readings, lab results, share links, imports, AI reports, chats and the calendar. Files in `/Health` stay.
 * Retention is unlimited by default. Deleting a Nextcloud user deletes their data.
 
 ## Tests
 
 ```bash
 php tests/run.php            # parser (synthetic fixture), aggregation, scores, hints, agent, infographic, chat, ICS
-node tests/frontend/run.js   # i18n completeness, formatting, aggregation, service worker, no innerHTML
+node tests/frontend/run.js   # i18n completeness, blood work widgets, formatting, aggregation, service worker, no innerHTML
 ```
 
 The fixtures (`tests/fixtures/*.xml`, the Health Connect database built inside `HealthConnectTest`) are synthetic.

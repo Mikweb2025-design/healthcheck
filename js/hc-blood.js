@@ -149,17 +149,18 @@
     toggle.addEventListener('click', function () {
       var on = detail.hidden; openCards[a.key] = on;
       if (on && !detail.firstChild) { fill(); }
-      detail.hidden = !on; toggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+      detail.hidden = !on; toggle.setAttribute('aria-expanded', on ? 'true' : 'false'); art.classList.toggle('hc-bl-open', on);
     });
     if (open) { fill(); detail.hidden = false; }
     var note = p.state === 'slight' || p.state === 'out' ? t('bl_dist', { p: HC.num(p.distancePct, 1) }) : '';
-    return h('article', { class: 'hc-bl-card ' + m.cls, 'data-key': a.key }, [
+    var art = h('article', { class: 'hc-bl-card ' + m.cls + (open ? ' hc-bl-open' : ''), 'data-key': a.key }, [
       h('header', { class: 'hc-bl-head' }, [h('h3', { text: a.name }), h('span', { class: 'hc-bl-chip ' + m.cls, title: note }, [h('b', { 'aria-hidden': 'true', text: m.icon }), ' ' + t(m.key)])]),
       h('div', { class: 'hc-bl-val' }, [big, h('span', { class: 'hc-bl-unit', text: ' ' + a.unit })]),
       rangeBar(a),
       h('div', { class: 'hc-bl-range hc-small hc-muted', text: (B.rangeText(p.low, p.high, a.unit, a.decimals) || t('bl_st_unknown')) + (note ? ' · ' + note : '') }),
       h('div', { class: 'hc-bl-delta hc-small', text: B.deltaText(a) }),
       toggle, detail]);
+    return art;
   }
 
   /* ---------- summary, changes, panels ---------- */
@@ -327,6 +328,7 @@
         });
         pasteMsg.textContent = r.rows.length ? t('bl_paste_result', { n: ok + unk, u: unk }) : t('bl_paste_empty');
         count();
+        if (r.rows.length) { pasteBox.open = false; }
       }, function (e) { ui.toast(ui.errText(e), true); }).then(function () { readBtn.disabled = false; });
     }, 'hc-btn-small');
     var sysSeg = h('div', { class: 'hc-seg', role: 'group', 'aria-label': t('bl_unit_system') }, [['conv', 'bl_u_conv'], ['si', 'bl_u_si']].map(function (u) {
@@ -356,7 +358,8 @@
     }, 'hc-btn-danger') : null;
     form.appendChild(h('div', { class: 'hc-vital-form' }, [h('label', { class: 'hc-field' }, [h('span', { text: t('bl_date') }), dayIn]), h('label', { class: 'hc-field' }, [h('span', { text: t('bl_lab') }), labIn])]));
     form.appendChild(h('label', { class: 'hc-field' }, [h('span', { text: t('bl_note') }), noteIn]));
-    form.appendChild(h('details', { class: 'hc-bl-pastebox' }, [h('summary', { text: t('bl_paste') }), h('p', { class: 'hc-muted hc-small', text: t('bl_paste_hint') }), paste, h('div', { class: 'hc-row' }, [readBtn, pasteMsg])]));
+    var pasteBox = h('details', { class: 'hc-bl-pastebox' }, [h('summary', { text: t('bl_paste') }), h('p', { class: 'hc-muted hc-small', text: t('bl_paste_hint') }), paste, h('div', { class: 'hc-row' }, [readBtn])]);
+    form.appendChild(pasteBox); form.appendChild(pasteMsg);
     form.appendChild(h('div', { class: 'hc-field' }, [h('span', { text: t('bl_unit_system') }), sysSeg]));
     form.appendChild(own);
     groups.forEach(function (g) { form.appendChild(g); });

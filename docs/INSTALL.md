@@ -72,7 +72,7 @@ Settings → Administration → **Health Check** (en/de/it). Everything below ca
 | --- | --- |
 | Access → groups | Limit the app to groups. Nothing ticked = every user. (Nextcloud's own "enable for specific groups" in Apps works as well.) |
 | AI | Master switch, provider preset, endpoint, model, API key (write-only, stored as a sensitive value), **Test connection** |
-| AI features | Separate switches for the chat and for the check-up / explanations / doctor questions |
+| AI features | Separate switches for the chat, for the check-up / explanations / doctor questions and for **lab result aggregates** (off by default; every user must also opt in; only per-group counts and statuses, never values or reports) |
 | Limits | Requests per user per hour and day, maximum answer length, timeout |
 | Weekly report | **An automation** (the user's n8n webhook, see below) or **this server** with the AI above, Monday morning in the user's time zone |
 | Integrations | Allow the daily phone push (iPhone Shortcuts, Android automation apps); allow a user webhook; allow share links |
@@ -102,6 +102,6 @@ iPhone: see [SHORTCUT.md](SHORTCUT.md). Android: see [ANDROID.md](ANDROID.md#3-d
 
 ## Uninstall / delete data
 
-Each user can press **Delete all my data** (days, workouts, readings, share links, imports, AI reports, chats and the calendar; files in
+Each user can press **Delete all my data** (days, workouts, readings, lab results, share links, imports, AI reports, chats and the calendar; files in
 `/Health` stay). Disabling and removing the app keeps the database tables until you remove them; deleting a Nextcloud
 user deletes their data.
