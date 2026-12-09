@@ -78,4 +78,13 @@ class ShareTest extends TestCase {
 		$this->assertSame(['sys' => 120.0], $s['vitals']['bp']['readings'][0]);
 		$this->assertStringNotContainsString('Anna', (string)json_encode($s));
 	}
+
+	public function testLabsScopeIsSeparateAndFiltered(): void {
+		$c = Share::clean(['scopes' => ['overview', 'labs'], 'expiry' => '7'], self::NOW, 'Europe/Berlin');
+		$this->assertSame(['overview', 'labs'], $c['scopes']);
+		$data = ['period' => ['days' => 30], 'rings' => [1], 'labs' => ['outside' => []], 'report' => ['x' => 1]];
+		$this->assertTrue(array_key_exists('labs', Share::filter($data, ['labs'])));
+		$this->assertFalse(array_key_exists('labs', Share::filter($data, ['overview', 'report'])), 'labs only with its own scope');
+		$this->assertFalse(array_key_exists('labs', Share::filter($data, ['overview'])));
+	}
 }

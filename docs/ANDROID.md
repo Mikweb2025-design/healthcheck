@@ -4,7 +4,7 @@
 
 Health Connect's own "scheduled export" can only write to Google Drive or Dropbox and its file format is undocumented, so
 it cannot fill your Nextcloud by itself. The small companion app **Health Check Sync**
-([repository](https://github.com/Mikweb2025-design/healthcheck-sync), signed APK in the releases) reads Health Connect with
+([repository](https://github.com/Mikweb2025-design/healthcheck-sync), signed APK: [latest release](https://github.com/Mikweb2025-design/healthcheck-sync/releases/latest)) reads Health Connect with
 the official API and pushes to your server every 6 hours with your personal token. No Google account, no third-party cloud.
 
 1. In Health Check open *Data → Android sync* and press **Pair a phone**. A QR code appears (shown for 5 minutes; it

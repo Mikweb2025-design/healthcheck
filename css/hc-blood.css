@@ -1,0 +1,60 @@
+/* Health Check – Blood tab (lab results). Colours come from the app theme variables; status is always shown with a text label and a glyph, not by colour alone. */
+.hc-bl-hero h2 { margin-bottom: 4px; }
+:root { --bl-in: #1f8a5b; --bl-slight: #b7791f; --bl-out: #c8372d; --bl-unk: #7d8996; }
+@media (prefers-color-scheme: dark) { :root { --bl-in: #4cd69a; --bl-slight: #f0b24a; --bl-out: #f46f66; --bl-unk: #93a0ae; } }
+.hc-bl-in { --bl-c: var(--bl-in); } .hc-bl-slight { --bl-c: var(--bl-slight); } .hc-bl-out { --bl-c: var(--bl-out); } .hc-bl-unknown { --bl-c: var(--bl-unk); }
+.hc-bl-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 640px) { .hc-bl-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .hc-bl-grid { grid-template-columns: 1fr 1fr 1fr; } }
+.hc-bl-card { border: 1px solid var(--line); border-left: 4px solid var(--bl-c, var(--line)); border-radius: 14px; padding: 12px; background: var(--bg); display: grid; gap: 6px; align-content: start; animation: hc-up .35s ease both; }
+.hc-bl-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.hc-bl-head h3 { margin: 0; font-size: 14px; line-height: 1.25; }
+.hc-bl-chip { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--bl-c); border: 1px solid color-mix(in srgb, var(--bl-c) 55%, transparent); background: color-mix(in srgb, var(--bl-c) 11%, transparent); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.hc-bl-chip b { font-size: 10px; letter-spacing: -1px; }
+.hc-bl-val { display: flex; align-items: baseline; gap: 2px; }
+.hc-bl-num { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.hc-bl-unit { color: var(--mu); font-size: 13px; }
+.hc-bl-bar { padding: 7px 0 3px; }
+.hc-bl-track { position: relative; height: 8px; border-radius: 6px; background: color-mix(in srgb, var(--mu) 22%, transparent); }
+.hc-bl-zone { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: color-mix(in srgb, var(--bl-in) 45%, transparent); }
+.hc-bl-dot { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--bl-c, var(--fg)); border: 3px solid var(--card); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); transition: left .9s cubic-bezier(.2, .8, .2, 1); }
+.hc-bl-more { justify-self: start; min-height: 32px; margin-top: 2px; }
+.hc-bl-detail { border-top: 1px dashed var(--line); padding-top: 8px; display: grid; gap: 8px; }
+.hc-bl-detail .hc-check input { width: 20px; height: 20px; }
+.hc-bl-band { fill: color-mix(in srgb, var(--bl-in) 20%, transparent); }
+.hc-bl-line { fill: none; stroke: var(--mu); stroke-width: 2; stroke-linejoin: round; }
+.hc-bl-pt { fill: var(--bl-c, var(--fg)); stroke: var(--card); stroke-width: 2; }
+.hc-bl-sum { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.hc-bl-sum-big { white-space: nowrap; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hc-bl-panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.hc-bl-panel { display: grid; gap: 4px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; background: var(--bg); }
+.hc-bl-panel:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 2px; }
+.hc-bl-panel-n { font-weight: 700; font-size: 13px; }
+.hc-bl-panel-bar { height: 6px; border-radius: 4px; background: color-mix(in srgb, var(--mu) 22%, transparent); overflow: hidden; }
+.hc-bl-panel-bar i { display: block; height: 100%; background: var(--ok); border-radius: 4px; animation: hc-bl-grow .9s cubic-bezier(.2, .8, .2, 1) both; transform-origin: left; }
+@keyframes hc-bl-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hc-bl-due-overdue strong { color: var(--accent); } .hc-bl-due-soon strong { color: var(--amber); }
+.hc-bl-ints { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 8px 0 12px; }
+.hc-bl-wtable td, .hc-bl-wtable th { white-space: nowrap; }
+.hc-bl-replist { list-style: none; padding: 0; margin: 0; } .hc-bl-rep { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.hc-bl-empty { text-align: center; }
+/* entry form */
+.hc-bl-form { gap: 12px; }
+.hc-bl-group { border: 1px solid var(--line); border-radius: 12px; padding: 4px 10px 10px; }
+.hc-bl-group summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.hc-bl-pastebox { border: 1px dashed var(--line); border-radius: 12px; padding: 4px 10px 10px; } .hc-bl-pastebox summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.hc-bl-row { display: grid; grid-template-columns: minmax(0, 1fr) 96px 78px; gap: 6px 8px; align-items: center; padding: 3px 0; }
+.hc-bl-row .hc-bl-rl { font-size: 13px; }
+.hc-bl-row input, .hc-bl-row select, .hc-bl-crow input, .hc-bl-form textarea { font: inherit; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); width: 100%; min-width: 0; }
+.hc-bl-row input:focus, .hc-bl-crow input:focus, .hc-bl-row select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); }
+.hc-bl-rr { display: none; gap: 6px; grid-column: 1 / -1; } .hc-bl-own .hc-bl-rr { display: flex; }
+.hc-bl-crow { display: grid; grid-template-columns: 1fr 90px 80px auto; gap: 6px; padding: 3px 0; align-items: center; }
+.hc-bl-crow .hc-bl-rr { grid-column: 1 / -1; }
+.hc-bl-customs { display: grid; gap: 4px; margin-bottom: 6px; }
+.hc-bl-actions { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom)); background: var(--card); padding: 8px 0; margin: 0; border-top: 1px solid var(--line); z-index: 2; }
+@media (min-width: 721px) { .hc-bl-actions { bottom: 0; } }
+.hc-bl-fig { margin: 8px 0; } .hc-bl-fig figcaption { font-weight: 600; font-size: 13px; }
+.hc-rep-labs { break-inside: avoid-page; }
+@media (max-width: 720px) { .hc-tab { font-size: 10.5px; letter-spacing: -.1px; } }
+@media (prefers-reduced-motion: reduce) { .hc-bl-dot, .hc-bl-panel-bar i, .hc-bl-card { transition: none !important; animation: none !important; } }
+@media print { .hc-bl-more, .hc-bl-actions { display: none !important; } .hc-bl-pt { stroke: #fff; } }

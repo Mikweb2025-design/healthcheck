@@ -14,7 +14,10 @@ use OCA\HealthCheck\Service\AndroidStatus;
 use OCA\HealthCheck\Service\Calendar;
 use OCA\HealthCheck\Service\DataService;
 use OCA\HealthCheck\Service\ImportService;
+use OCA\HealthCheck\Service\LabResultsService;
 use OCA\HealthCheck\Service\LabService;
+use OCA\HealthCheck\Domain\BedtimeReminder;
+use OCA\HealthCheck\Domain\Labs;
 use OCA\HealthCheck\Service\IngestService;
 use OCA\HealthCheck\Service\Outbound;
 use OCA\HealthCheck\Service\Settings;
@@ -27,6 +30,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
+use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
@@ -50,6 +54,8 @@ class ApiController extends Controller {
 		private ShareService $shares,
 		private AndroidStatus $android,
 		private LabService $lab,
+		private LabResultsService $labs,
+		private ITimeFactory $time,
 		private IURLGenerator $urls,
 		private LoggerInterface $logger,
 	) {
@@ -98,8 +104,8 @@ class ApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	public function report(int $days = 30): JSONResponse {
-		return $this->run(fn ($uid) => $this->data->report($uid, $days));
+	public function report(int $days = 30, string $lang = ''): JSONResponse {
+		return $this->run(fn ($uid) => $this->data->report($uid, $days, $lang));
 	}
 
 	#[NoAdminRequired]
@@ -225,6 +231,63 @@ class ApiController extends Controller {
 	#[NoAdminRequired]
 	public function setHabits(): JSONResponse {
 		return $this->run(fn ($uid) => $this->lab->setHabits($uid, $this->request->getParams()));
+	}
+
+	// ---- lab results (blood work) ------------------------------------------------------------------------------------
+	#[NoAdminRequired]
+	public function labs(): JSONResponse {
+		return $this->run(fn ($uid) => $this->labs->overview($uid));
+	}
+
+	#[NoAdminRequired]
+	public function labsAdd(): JSONResponse {
+		return $this->run(fn ($uid) => $this->labs->save($uid, null, $this->request->getParams()));
+	}
+
+	#[NoAdminRequired]
+	public function labsUpdate(int $id): JSONResponse {
+		return $this->run(fn ($uid) => $this->labs->save($uid, $id, $this->request->getParams()));
+	}
+
+	#[NoAdminRequired]
+	public function labsDelete(int $id): JSONResponse {
+		return $this->run(fn ($uid) => $this->labs->delete($uid, $id));
+	}
+
+	/** pasted text -> entry rows (nothing is stored) */
+	#[NoAdminRequired]
+	public function labsParse(string $text = ''): JSONResponse {
+		return $this->run(fn ($uid) => $this->labs->parsePaste($text));
+	}
+
+	/** CSV text (read in the browser) -> reports; see docs/LABS.md for the format */
+	#[NoAdminRequired]
+	public function labsImport(string $csv = ''): JSONResponse {
+		return $this->run(fn ($uid) => $this->labs->importCsv($uid, $csv));
+	}
+
+	#[NoAdminRequired]
+	public function labsPrefs(): JSONResponse {
+		return $this->run(function ($uid) {
+			$bad = $this->labs->setPrefs($uid, $this->request->getParams());
+			if ($bad !== []) {
+				throw new \InvalidArgumentException($bad[0]);
+			}
+			return $this->labs->overview($uid);
+		});
+	}
+
+	/** Sleep Coach reminder: pause for 1 or 7 days, 0 = resume */
+	#[NoAdminRequired]
+	public function bedtimeSnooze(): JSONResponse {
+		return $this->run(function ($uid) {
+			$until = BedtimeReminder::snoozeUntil($this->time->getTime(), $this->request->getParam('days'));
+			if ($until === null) {
+				throw new \InvalidArgumentException('days');
+			}
+			$until === 0 ? $this->settings->del($uid, 'bedtime_snooze_until') : $this->settings->set($uid, 'bedtime_snooze_until', (string)$until);
+			return ['snoozeUntil' => $until ?: null];
+		});
 	}
 
 	/** read-only token of the Home Assistant sensor (shown once) */
@@ -353,6 +416,9 @@ class ApiController extends Controller {
 			}
 			rewind($h);
 			return new DataDownloadResponse((string)stream_get_contents($h), 'healthcheck-measures-' . $stamp . '.csv', 'text/csv; charset=utf-8');
+		}
+		if ($format === 'labs') {
+			return new DataDownloadResponse($this->labs->exportCsv($uid), 'healthcheck-labs-' . $stamp . '.csv', 'text/csv; charset=utf-8');
 		}
 		if ($format === 'csv') {
 			$rows = $doc['days'];

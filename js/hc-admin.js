@@ -9,7 +9,7 @@
   var T = {
     en: { title: 'Health Check', intro: 'App-wide settings. Health data stays per user; administrators cannot read it here.', access: 'Access', groups: 'Limit to groups', groups_hint: 'Nobody ticked = every user of this Nextcloud can use the app. (Nextcloud’s own “enable for specific groups” in Apps works too.)',
       ai: 'AI', ai_on: 'Enable AI features', provider: 'Provider', url: 'Endpoint (OpenAI-compatible chat completions)', model: 'Model', key: 'API key', key_set: 'A key is saved. Leave empty to keep it.', key_none: 'No key saved', key_clear: 'Remove saved key', key_hint: 'Stored as a sensitive value. Not needed for a local model such as Ollama.',
-      chat: 'Allow the “Ask your data” chat', tasks: 'Allow AI check-up, explanations and doctor questions', per_hour: 'Requests per user and hour', per_day: 'Requests per user and day', tokens: 'Maximum answer length (tokens)', timeout: 'Timeout (seconds)',
+      chat: 'Allow the “Ask your data” chat', tasks: 'Allow AI check-up, explanations and doctor questions', labs: 'Let people share lab result aggregates with the AI (each person must also switch it on; never raw reports)', per_hour: 'Requests per user and hour', per_day: 'Requests per user and day', tokens: 'Maximum answer length (tokens)', timeout: 'Timeout (seconds)',
       test: 'Test connection', testing: 'Testing…', test_ok: 'Works', test_fail: 'Failed',
       reports: 'Weekly report', mode: 'Who writes the weekly report', m_n8n: 'An automation (n8n webhook of each user)', m_builtin: 'This server, with the AI above (Monday morning, no automation needed)',
       integ: 'Integrations', ingest: 'Allow the daily push from the phone (iPhone Shortcuts, Android automation apps)', webhooks: 'Allow users to set a webhook to an automation', sharing: 'Allow time-limited read-only share links (public pages without login, e.g. for a doctor)',
@@ -17,7 +17,7 @@
       stats: 'Usage', users: 'Users of the app', calls: 'AI requests in the last 24 hours', save: 'Save', saved: 'Saved', err: 'Could not save: ', ai_ready: 'AI is ready', ai_off: 'AI is not usable yet (switched off, or endpoint, model or key missing)', local_hint: 'A local address needs allow_local_remote_servers in config.php.' },
     de: { title: 'Gesundheits-Check', intro: 'App-weite Einstellungen. Gesundheitsdaten bleiben pro Person; Administratoren sehen sie hier nicht.', access: 'Zugriff', groups: 'Auf Gruppen beschränken', groups_hint: 'Nichts angehakt = alle Nutzer dieser Nextcloud dürfen die App nutzen. (Auch „für bestimmte Gruppen aktivieren“ unter Apps funktioniert.)',
       ai: 'KI', ai_on: 'KI-Funktionen aktivieren', provider: 'Anbieter', url: 'Endpunkt (OpenAI-kompatibel, Chat Completions)', model: 'Modell', key: 'API-Schlüssel', key_set: 'Ein Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten.', key_none: 'Kein Schlüssel gespeichert', key_clear: 'Gespeicherten Schlüssel entfernen', key_hint: 'Wird als sensibler Wert gespeichert. Für ein lokales Modell wie Ollama nicht nötig.',
-      chat: 'Chat „Frag deine Daten“ erlauben', tasks: 'KI-Check-up, Erklärungen und Arztfragen erlauben', per_hour: 'Anfragen pro Person und Stunde', per_day: 'Anfragen pro Person und Tag', tokens: 'Maximale Antwortlänge (Tokens)', timeout: 'Zeitlimit (Sekunden)',
+      chat: 'Chat „Frag deine Daten“ erlauben', tasks: 'KI-Check-up, Erklärungen und Arztfragen erlauben', labs: 'Personen dürfen Aggregate ihrer Laborwerte an die KI geben (jede Person muss es zusätzlich einschalten; nie Rohberichte)', per_hour: 'Anfragen pro Person und Stunde', per_day: 'Anfragen pro Person und Tag', tokens: 'Maximale Antwortlänge (Tokens)', timeout: 'Zeitlimit (Sekunden)',
       test: 'Verbindung testen', testing: 'Teste…', test_ok: 'Funktioniert', test_fail: 'Fehlgeschlagen',
       reports: 'Wochenbericht', mode: 'Wer schreibt den Wochenbericht', m_n8n: 'Eine Automatisierung (n8n-Webhook jeder Person)', m_builtin: 'Dieser Server mit der KI oben (Montagmorgen, keine Automatisierung nötig)',
       integ: 'Integrationen', ingest: 'Täglichen Push vom Handy erlauben (iPhone-Kurzbefehle, Android-Automatisierungs-Apps)', webhooks: 'Webhook zu einer Automatisierung erlauben', sharing: 'Zeitlich begrenzte Freigabelinks erlauben (öffentliche Seiten ohne Anmeldung, nur lesen, z. B. für die Ärztin)',
@@ -25,7 +25,7 @@
       stats: 'Nutzung', users: 'Nutzer der App', calls: 'KI-Anfragen in den letzten 24 Stunden', save: 'Speichern', saved: 'Gespeichert', err: 'Speichern fehlgeschlagen: ', ai_ready: 'KI ist bereit', ai_off: 'KI ist noch nicht nutzbar (aus, oder Endpunkt, Modell oder Schlüssel fehlt)', local_hint: 'Eine lokale Adresse braucht allow_local_remote_servers in der config.php.' },
     it: { title: 'Health Check', intro: 'Impostazioni valide per tutta l’app. I dati di salute restano per utente; gli amministratori qui non li vedono.', access: 'Accesso', groups: 'Limita a gruppi', groups_hint: 'Nessuno selezionato = tutti gli utenti di questo Nextcloud possono usare l’app. (Funziona anche «abilita per gruppi specifici» in App.)',
       ai: 'IA', ai_on: 'Attiva le funzioni IA', provider: 'Provider', url: 'Endpoint (compatibile OpenAI, chat completions)', model: 'Modello', key: 'Chiave API', key_set: 'Una chiave è salvata. Lascia vuoto per tenerla.', key_none: 'Nessuna chiave salvata', key_clear: 'Rimuovi la chiave salvata', key_hint: 'Salvata come valore sensibile. Non serve per un modello locale come Ollama.',
-      chat: 'Consenti la chat «Chiedi ai tuoi dati»', tasks: 'Consenti check-up IA, spiegazioni e domande per il medico', per_hour: 'Richieste per utente e ora', per_day: 'Richieste per utente e giorno', tokens: 'Lunghezza massima della risposta (token)', timeout: 'Timeout (secondi)',
+      chat: 'Consenti la chat «Chiedi ai tuoi dati»', tasks: 'Consenti check-up IA, spiegazioni e domande per il medico', labs: 'Consenti di dare all’IA aggregati degli esami del sangue (ogni persona deve attivarlo; mai i referti)', per_hour: 'Richieste per utente e ora', per_day: 'Richieste per utente e giorno', tokens: 'Lunghezza massima della risposta (token)', timeout: 'Timeout (secondi)',
       test: 'Prova la connessione', testing: 'Provo…', test_ok: 'Funziona', test_fail: 'Non riuscito',
       reports: 'Report settimanale', mode: 'Chi scrive il report settimanale', m_n8n: 'Un’automazione (webhook n8n di ogni utente)', m_builtin: 'Questo server, con l’IA sopra (lunedì mattina, nessuna automazione necessaria)',
       integ: 'Integrazioni', ingest: 'Consenti l’invio giornaliero dal telefono (Comandi rapidi iPhone, app di automazione Android)', webhooks: 'Consenti agli utenti un webhook verso un’automazione', sharing: 'Consenti link di condivisione a tempo (pagine pubbliche senza accesso, sola lettura, ad es. per il medico)',
@@ -62,7 +62,7 @@
     d.groups.concat(d.allowed_groups.filter(function (g) { return d.groups.indexOf(g) < 0; })).forEach(function (g) {
       var c = check(g, d.allowed_groups.indexOf(g) >= 0); gIn[g] = c.input; gBox.appendChild(c.el);
     });
-    var aiOn = check(T.ai_on, d.ai_enabled), chat = check(T.chat, d.ai_chat), tasks = check(T.tasks, d.ai_tasks);
+    var aiOn = check(T.ai_on, d.ai_enabled), chat = check(T.chat, d.ai_chat), tasks = check(T.tasks, d.ai_tasks), labsAi = check(T.labs, d.ai_labs);
     var prov = sel(PROV, d.ai_provider), urlI = h('input', { type: 'url' }), modelI = h('input', { type: 'text' }), keyI = h('input', { type: 'password', autocomplete: 'new-password' });
     urlI.value = d.ai_url; modelI.value = d.ai_model; keyI.placeholder = d.ai_key_set ? '••••••••' : '';
     var keyClear = check(T.key_clear, false);
@@ -84,7 +84,7 @@
     f.appendChild(section(T.access, [h('p', { class: 'hc-adm-muted', text: T.groups_hint }), h('strong', { text: T.groups }), gBox]));
     f.appendChild(section(T.ai, [status, aiOn.el, field(T.provider, prov), field(T.url, urlI), field(T.model, modelI),
       field(T.key, keyI, (d.ai_key_set ? T.key_set : T.key_none) + ' ' + T.key_hint), d.ai_key_set ? keyClear.el : null,
-      chat.el, tasks.el, field(T.per_hour, perH), field(T.per_day, perD), field(T.tokens, tokI), field(T.timeout, toI), h('div', { class: 'hc-adm-row' }, [testBtn, ' ', testOut])]));
+      chat.el, tasks.el, labsAi.el, field(T.per_hour, perH), field(T.per_day, perD), field(T.tokens, tokI), field(T.timeout, toI), h('div', { class: 'hc-adm-row' }, [testBtn, ' ', testOut])]));
     f.appendChild(section(T.reports, [field(T.mode, mode)]));
     f.appendChild(section(T.integ, [ingest.el, hooks.el, sharing.el]));
     f.appendChild(section(T.defaults, [field(T.dlang, dl), field(T.rlang, rl)]));
@@ -93,7 +93,7 @@
     f.addEventListener('submit', function (ev) {
       ev.preventDefault(); save.disabled = true; msg.textContent = '';
       var body = {
-        ai_enabled: aiOn.input.checked, ai_chat: chat.input.checked, ai_tasks: tasks.input.checked, ai_provider: prov.value, ai_url: urlI.value, ai_model: modelI.value,
+        ai_enabled: aiOn.input.checked, ai_chat: chat.input.checked, ai_tasks: tasks.input.checked, ai_labs: labsAi.input.checked, ai_provider: prov.value, ai_url: urlI.value, ai_model: modelI.value,
         ai_per_hour: perH.value, ai_per_day: perD.value, ai_max_tokens: tokI.value, ai_timeout: toI.value, report_mode: mode.value, allow_ingest: ingest.input.checked, allow_webhooks: hooks.input.checked, allow_sharing: sharing.input.checked,
         default_lang: dl.value, default_report_lang: rl.value, allowed_groups: Object.keys(gIn).filter(function (g) { return gIn[g].checked; })
       };

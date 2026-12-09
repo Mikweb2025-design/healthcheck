@@ -12,7 +12,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 
 /** What the Android companion did: last pushes, last error, per-metric freshness, stale alert setting. Stored in the user's own settings. */
 class AndroidStatus {
-	public function __construct(private Settings $settings, private ITimeFactory $time) {
+	public function __construct(private Settings $settings, private ITimeFactory $time, private Notify $notify) {
 	}
 
 	private function json(string $uid, string $key, array $default = []): array {
@@ -51,6 +51,11 @@ class AndroidStatus {
 		$this->settings->set($uid, 'android_received', (string)$res['received']);
 		$this->settings->set($uid, 'android_new', (string)$res['stored_new']);
 		$this->settings->del($uid, 'android_error');
+		// data is flowing again: take the "no longer sending" notification away now, not at the next hourly stale check
+		if ($this->settings->get($uid, 'android_stale_notified') !== '') {
+			$this->notify->dismiss($uid, 'android');
+			$this->settings->del($uid, 'android_stale_notified');
+		}
 	}
 
 	/** a rejected push of an Android client: kept for the panel */

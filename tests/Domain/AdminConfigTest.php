@@ -86,4 +86,10 @@ class AdminConfigTest extends TestCase {
 		$this->assertSame('', Chat::anthropicAnswer([]));
 		$this->assertSame('https://api.anthropic.com/v1/messages', AdminConfig::PROVIDERS['anthropic']['url']);
 	}
+
+	public function testAiLabsIsOffByDefaultAndValidated(): void {
+		$this->assertFalse(AdminConfig::DEFAULTS['ai_labs']);
+		$this->assertTrue(AdminConfig::validate(['ai_labs' => 'true'])['clean']['ai_labs']);
+		$this->assertFalse(AdminConfig::validate(['ai_labs' => '0'])['clean']['ai_labs']);
+	}
 }

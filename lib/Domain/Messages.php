@@ -41,6 +41,22 @@ final class Messages {
 		'n_weigh_in_m' => ['de' => 'Letzte Messung vor {days} Tagen ({last} kg). Gewicht in der App eintragen oder die Waage synchronisieren.',
 			'en' => 'Last weigh-in {days} days ago ({last} kg). Enter it in the app or sync the scale.',
 			'it' => 'Ultima pesata {days} giorni fa ({last} kg). Inseriscila nell’app o sincronizza la bilancia.'],
+		'n_labs_due_t' => ['de' => 'Blutwerte: nächste Kontrolle fällig', 'en' => 'Lab results: next test due', 'it' => 'Esami del sangue: controllo in scadenza'],
+		'n_labs_due_m' => ['de' => 'Laut deinem Intervall ist eine Kontrolle fällig: {panels}. Nur eine Erinnerung, kein medizinischer Rat.', 'en' => 'According to your interval a new test is due: {panels}. A reminder only, not medical advice.', 'it' => 'Secondo il tuo intervallo è in scadenza un controllo: {panels}. Solo un promemoria, non un consiglio medico.'],
+		'n_bedtime_t' => ['de' => 'Zeit zum Runterfahren', 'en' => 'Time to wind down', 'it' => 'È ora di rilassarsi'],
+		'n_bedtime_m' => ['de' => 'Dein Schlafcoach empfiehlt heute Nacht Bettzeit zwischen {from} und {to}. Bildschirme weg, Licht dimmen. In der App kannst du die Erinnerung pausieren oder ausschalten.', 'en' => 'Your Sleep Coach suggests going to bed between {from} and {to} tonight. Screens off, lights down. You can pause or turn off this reminder in the app.', 'it' => 'Il coach del sonno consiglia di andare a letto tra le {from} e le {to}. Spegni gli schermi e abbassa le luci. Nell’app puoi sospendere o disattivare il promemoria.'],
+		'lp_lipids' => ['de' => 'Blutfette', 'en' => 'Blood lipids', 'it' => 'Lipidi'],
+		'lp_glucose' => ['de' => 'Zuckerstoffwechsel', 'en' => 'Blood sugar', 'it' => 'Glicemia'],
+		'lp_thyroid' => ['de' => 'Schilddrüse', 'en' => 'Thyroid', 'it' => 'Tiroide'],
+		'lp_liver' => ['de' => 'Leber', 'en' => 'Liver', 'it' => 'Fegato'],
+		'lp_kidney' => ['de' => 'Niere und Harnsäure', 'en' => 'Kidney and uric acid', 'it' => 'Reni e acido urico'],
+		'lp_blood' => ['de' => 'Blutbild', 'en' => 'Blood count', 'it' => 'Emocromo'],
+		'lp_iron' => ['de' => 'Eisen', 'en' => 'Iron', 'it' => 'Ferro'],
+		'lp_vitamins' => ['de' => 'Vitamine', 'en' => 'Vitamins', 'it' => 'Vitamine'],
+		'lp_inflammation' => ['de' => 'Entzündung', 'en' => 'Inflammation', 'it' => 'Infiammazione'],
+		'lp_electrolytes' => ['de' => 'Elektrolyte', 'en' => 'Electrolytes', 'it' => 'Elettroliti'],
+		'lp_hormones' => ['de' => 'Hormone', 'en' => 'Hormones', 'it' => 'Ormoni'],
+		'lp_other' => ['de' => 'Weitere Werte', 'en' => 'Other values', 'it' => 'Altri valori'],
 		'n_android_stale_t' => ['de' => 'Android sendet keine Daten mehr', 'en' => 'Android is no longer sending data', 'it' => 'Android non invia più dati'],
 		'n_android_stale_m' => ['de' => 'Seit {hours} Stunden sind keine Daten vom Handy angekommen (Grenze: {limit} Stunden). Health Check Sync auf dem Handy öffnen und prüfen.',
 			'en' => 'No data has arrived from the phone for {hours} hours (limit: {limit} hours). Open Health Check Sync on the phone and check it.',
@@ -86,6 +102,9 @@ final class Messages {
 	public static function notification(string $subject, array $p, string $lang): ?array {
 		if (!isset(self::T['n_' . $subject . '_t'])) {
 			return null;
+		}
+		if (isset($p['panels'])) {
+			$p['panels'] = implode(', ', array_map(fn ($k) => self::t('lp_' . $k, $lang), array_filter(explode(',', (string)$p['panels']), fn ($k) => isset(self::T['lp_' . $k]))));
 		}
 		if (isset($p['day'])) {
 			$p['day'] = self::day((string)$p['day'], $lang);

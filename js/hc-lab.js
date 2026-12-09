@@ -117,6 +117,34 @@
     return c;
   }
 
+  /* evening reminder of the Sleep Coach: off by default, snooze for tonight or 7 days */
+  function bedtimeBox(ui) {
+    var se = ui.state().ov.settings, box = h('div', { class: 'hc-bedtime' });
+    function draw() {
+      HC.clear(box);
+      var on = !!se.bedtimeRemind;
+      var cb = h('label', { class: 'hc-check' }, [h('input', { type: 'checkbox', checked: on ? true : null }), h('span', { text: t('lab_remind_bed') })]);
+      cb.firstChild.addEventListener('change', function () {
+        HC.api('PUT', '/api/settings', { bedtimeRemind: cb.firstChild.checked }).then(function (s) { se.bedtimeRemind = s.bedtimeRemind; se.bedtimeSnoozeUntil = s.bedtimeSnoozeUntil; ui.toast(t('lab_remind_saved')); draw(); }, function (e) { ui.toast(ui.errText(e), true); });
+      });
+      box.appendChild(cb); box.appendChild(p(t('lab_remind_bed_hint'), 'hc-muted hc-small'));
+      if (on) {
+        var snz = function (days) { return HC.api('POST', '/api/bedtime/snooze', { days: days }).then(function (r) { se.bedtimeSnoozeUntil = r.snoozeUntil; draw(); }, function (e) { ui.toast(ui.errText(e), true); }); };
+        var row = h('div', { class: 'hc-row' }, []);
+        if (se.bedtimeSnoozeUntil) {
+          row.appendChild(h('span', { class: 'hc-small hc-muted', text: t('lab_snoozed', { d: HC.dateTime(se.bedtimeSnoozeUntil) }) }));
+          row.appendChild(ui.btn(t('lab_snooze_off'), function () { snz(0); }, 'hc-btn-small'));
+        } else {
+          row.appendChild(ui.btn(t('lab_snooze_1'), function () { snz(1); }, 'hc-btn-small'));
+          row.appendChild(ui.btn(t('lab_snooze_7'), function () { snz(7); }, 'hc-btn-small'));
+        }
+        box.appendChild(row);
+      }
+    }
+    draw();
+    return box;
+  }
+
   function sleepCard(ui, lab) {
     var sc = lab.sleep, el = h('div', {});
     var c = ui.card(t('lab_sleep_title'), [el], { id: 'hc-sleepcoach' });
@@ -136,6 +164,7 @@
     }
     c.appendChild(h('ul', { class: 'hc-list hc-small' }, lines.map(function (x) { return h('li', { text: x }); })));
     if (sc.score) { c.appendChild(p(t('lab_sleep_score', { v: sc.score.value }) + ' · ' + sc.score.keys.map(function (k) { return t(k); }).join(' '), 'hc-muted hc-small')); }
+    c.appendChild(bedtimeBox(ui));
     c.appendChild(p(t('lab_sleep_note'), 'hc-muted hc-small'));
     return c;
   }

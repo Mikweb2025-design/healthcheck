@@ -533,6 +533,69 @@ class Store {
 		}
 	}
 
+	// ---- lab results ------------------------------------------------------------------------------------------------
+	/** @return list<array{id:int,day:string,lab:?string,note:?string,createdAt:int,updatedAt:int,results:list<array>}> oldest first */
+	public function labReports(string $uid): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('*')->from('hc_lab_report')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->orderBy('day', 'ASC')->addOrderBy('id', 'ASC');
+		$reports = [];
+		foreach ($q->executeQuery()->fetchAll() as $r) {
+			$reports[(int)$r['id']] = ['id' => (int)$r['id'], 'day' => (string)$r['day'], 'lab' => $r['lab'] === null ? null : (string)$r['lab'], 'note' => $r['note'] === null ? null : (string)$r['note'],
+				'createdAt' => (int)$r['created_at'], 'updatedAt' => (int)$r['updated_at'], 'results' => []];
+		}
+		$q = $this->db->getQueryBuilder();
+		$q->select('*')->from('hc_lab_result')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->orderBy('id', 'ASC');
+		foreach ($q->executeQuery()->fetchAll() as $r) {
+			if (isset($reports[(int)$r['report_id']])) {
+				$reports[(int)$r['report_id']]['results'][] = ['id' => (int)$r['id'], 'analyte' => (string)$r['analyte'], 'value' => (float)$r['value'], 'unit' => (string)$r['unit'],
+					'refLow' => $r['ref_low'] === null ? null : (float)$r['ref_low'], 'refHigh' => $r['ref_high'] === null ? null : (float)$r['ref_high']];
+			}
+		}
+		return array_values($reports);
+	}
+
+	public function labReportCount(string $uid): int {
+		$q = $this->db->getQueryBuilder();
+		$q->select($q->func()->count('*', 'n'))->from('hc_lab_report')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)));
+		return (int)$q->executeQuery()->fetchOne();
+	}
+
+	/** inserts (id = null) or replaces a report with its results; returns the id, or null if the id is not the user's */
+	public function saveLabReport(string $uid, ?int $id, array $rep, int $now): ?int {
+		if ($id === null) {
+			$q = $this->db->getQueryBuilder();
+			$q->insert('hc_lab_report')->values(['uid' => $q->createNamedParameter($uid), 'day' => $q->createNamedParameter($rep['day']), 'lab' => $q->createNamedParameter($rep['lab']),
+				'note' => $q->createNamedParameter($rep['note']), 'created_at' => $q->createNamedParameter($now, IQueryBuilder::PARAM_INT), 'updated_at' => $q->createNamedParameter($now, IQueryBuilder::PARAM_INT)])->executeStatement();
+			$id = (int)$q->getLastInsertId();
+		} else {
+			$q = $this->db->getQueryBuilder();
+			$n = $q->update('hc_lab_report')->set('day', $q->createNamedParameter($rep['day']))->set('lab', $q->createNamedParameter($rep['lab']))->set('note', $q->createNamedParameter($rep['note']))
+				->set('updated_at', $q->createNamedParameter($now, IQueryBuilder::PARAM_INT))
+				->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->andWhere($q->expr()->eq('id', $q->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+			if ($n === 0) {
+				return null;
+			}
+			$d = $this->db->getQueryBuilder();
+			$d->delete('hc_lab_result')->where($d->expr()->eq('uid', $d->createNamedParameter($uid)))->andWhere($d->expr()->eq('report_id', $d->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+		}
+		foreach ($rep['results'] as $r) {
+			$q = $this->db->getQueryBuilder();
+			$q->insert('hc_lab_result')->values(['uid' => $q->createNamedParameter($uid), 'report_id' => $q->createNamedParameter($id, IQueryBuilder::PARAM_INT), 'day' => $q->createNamedParameter($rep['day']),
+				'analyte' => $q->createNamedParameter($r['analyte']), 'value' => $q->createNamedParameter((string)(float)$r['value'], IQueryBuilder::PARAM_STR), 'unit' => $q->createNamedParameter($r['unit']),
+				'ref_low' => $q->createNamedParameter($r['refLow'] === null ? null : (string)(float)$r['refLow'], $r['refLow'] === null ? IQueryBuilder::PARAM_NULL : IQueryBuilder::PARAM_STR),
+				'ref_high' => $q->createNamedParameter($r['refHigh'] === null ? null : (string)(float)$r['refHigh'], $r['refHigh'] === null ? IQueryBuilder::PARAM_NULL : IQueryBuilder::PARAM_STR)])->executeStatement();
+		}
+		return $id;
+	}
+
+	public function deleteLabReport(string $uid, int $id): bool {
+		$q = $this->db->getQueryBuilder();
+		$n = $q->delete('hc_lab_report')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->andWhere($q->expr()->eq('id', $q->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+		$d = $this->db->getQueryBuilder();
+		$d->delete('hc_lab_result')->where($d->expr()->eq('uid', $d->createNamedParameter($uid)))->andWhere($d->expr()->eq('report_id', $d->createNamedParameter($id, IQueryBuilder::PARAM_INT)))->executeStatement();
+		return $n > 0;
+	}
+
 	/** number of AI calls (chat and tasks) of all users since a time; counts only */
 	public function chatCountSince(int $since): int {
 		$q = $this->db->getQueryBuilder();
@@ -779,7 +842,7 @@ class Store {
 
 	public function deleteAll(string $uid): array {
 		$out = [];
-		foreach (['hc_day', 'hc_workout', 'hc_import', 'hc_ai', 'hc_chat', 'hc_weight', 'hc_raw', 'hc_checkin', 'hc_habit', 'hc_measure', 'hc_share', 'hc_share_log'] as $t) {
+		foreach (['hc_day', 'hc_workout', 'hc_import', 'hc_ai', 'hc_chat', 'hc_weight', 'hc_raw', 'hc_checkin', 'hc_habit', 'hc_measure', 'hc_lab_result', 'hc_lab_report', 'hc_share', 'hc_share_log'] as $t) {
 			$q = $this->db->getQueryBuilder();
 			$out[$t] = $q->delete($t)->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))->executeStatement();
 		}

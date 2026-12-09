@@ -6,7 +6,7 @@ const i18n = require('../../js/hc-i18n.js'), core = require('../../js/hc-core.js
 let n = 0, failed = 0;
 function test(name, fn) { n++; try { fn(); } catch (e) { failed++; console.log('FAIL ' + name + '\n  ' + (e && e.message)); } }
 const JS = path.join(__dirname, '../../js');
-const app = ['hc-app.js', 'hc-charts.js', 'hc-android.js', 'hc-ha.js', 'hc-lab.js', 'hc-moon.js', 'hc-impact.js', 'hc-load.js'].map((f) => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
+const app = ['hc-app.js', 'hc-charts.js', 'hc-android.js', 'hc-ha.js', 'hc-lab.js', 'hc-blood.js', 'hc-moon.js', 'hc-impact.js', 'hc-load.js'].map((f) => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
 
 test('i18n: de/en/it have the same keys', () => {
   const k = (l) => Object.keys(i18n.dict[l]).sort();
@@ -25,11 +25,11 @@ test('i18n: every literal key used in the code exists', () => {
   assert.deepStrictEqual(missing, []);
 });
 test('i18n: dynamic key families complete', () => {
-  const fam = { tab_: ['today', 'trends', 'lab', 'agent', 'ask', 'more'], ring_: ['sleep', 'recovery', 'movement'], ring_how_: ['sleep', 'recovery', 'movement'], ring_none_: ['sleep', 'recovery', 'movement'],
+  const fam = { tab_: ['today', 'trends', 'lab', 'blood', 'agent', 'ask', 'more'], ring_: ['sleep', 'recovery', 'movement'], ring_how_: ['sleep', 'recovery', 'movement'], ring_none_: ['sleep', 'recovery', 'movement'],
     part_: ['duration', 'deep', 'rem', 'awake', 'rhr', 'spo2', 'hrv', 'steps', 'kcal'], warn_: ['rhr_up', 'spo2_drop', 'deep_drop', 'sleep_short', 'steps_drop', 'weight_change', 'bp_up', 'glucose_up'],
     stage_: ['deep', 'core', 'rem', 'awake', 'other', 'asleep'],
     bpc_: ['optimal', 'normal', 'high_normal', 'grade1', 'grade2', 'grade3'], glc_: ['low', 'normal', 'elevated', 'high'], ctx_: ['fasting', 'before_meal', 'after_meal', 'random'],
-    sc_: ['overview', 'trends', 'vitals', 'weight', 'sleep', 'report'], sh_st_: ['active', 'expired', 'revoked'], sh_bad_: ['scopes', 'until', 'expiry', 'days', 'password'],
+    sc_: ['overview', 'trends', 'vitals', 'weight', 'sleep', 'report', 'labs'], sh_st_: ['active', 'expired', 'revoked'], sh_bad_: ['scopes', 'until', 'expiry', 'days', 'password'],
     vt_bad_: ['sys', 'dia', 'pulse', 'value', 'day', 'time'], how_android_: [1, 2, 3, 4], plan_: ['train', 'easy', 'rest'], per_: ['week', 'month', 'year'], info_title_: ['week', 'month', 'year'],
     bucket_: ['week', 'month'], c_workouts_: ['week', 'month'], st_: ['ok', 'error', 'running'], how_: [1, 2, 3, 4, 5],
     ba_f_: ['vo2max', 'resting_hr', 'hrv', 'sleep_duration', 'sleep_regularity', 'steps'], radar_lv_: ['none', 'calm', 'watch', 'alert'], radar_txt_: ['calm', 'watch', 'alert'],
@@ -162,5 +162,33 @@ test('qr: pairing URL encodes to a valid matrix, no innerHTML path', () => {
   assert.deepStrictEqual(QR.encode(url, 'M').modules, q.modules, 'deterministic'); assert.ok(/<svg/.test(QR.toSvg(q)));
   const sch = QR.schedule(q, 900); assert.ok(sch.length > 300 && sch.every((s) => s[2] >= 0 && s[2] <= 900));
 });
-console.log((failed ? 'FAILED' : 'OK') + ': ' + n + ' tests, ' + failed + ' failed');
+test('0.8 blood: status glyphs, marker position, zone, ranges, matchUnit', () => {
+  const B = require('../../js/hc-blood.js'); i18n.setLang('en');
+  assert.deepStrictEqual([B.statusMeta('in', null).icon, B.statusMeta('slight', 'high').icon, B.statusMeta('out', 'low').icon, B.statusMeta('unknown').icon], ['✓', '▲', '▼▼', '–']);
+  assert.strictEqual(B.statusMeta('slight', 'low').key, 'bl_st_slight_low'); assert.strictEqual(B.statusMeta('out', 'high').cls, 'hc-bl-out');
+  assert.strictEqual(B.markerPos(85, [55, 115]), 0.5); assert.strictEqual(B.markerPos(500, [55, 115]), 0.98); assert.strictEqual(B.markerPos(-5, [55, 115]), 0.02); assert.strictEqual(B.markerPos(1, null), 0.5);
+  assert.deepStrictEqual(B.zone(70, 100, [55, 115]).map((x) => Math.round(x * 100)), [25, 75]); assert.deepStrictEqual(B.zone(null, 130, [0, 195]).map((x) => Math.round(x * 100)), [0, 67]); assert.strictEqual(B.zone(1, 2, null), null);
+  assert.strictEqual(B.rangeText(70, 99, 'mg/dL', 0), '70 – 99 mg/dL'); assert.strictEqual(B.rangeText(null, 200, 'mg/dL', 0), 'up to 200 mg/dL'); assert.strictEqual(B.rangeText(40, null, 'mg/dL', 0), 'from 40 mg/dL'); assert.strictEqual(B.rangeText(null, null, 'x'), '');
+  assert.strictEqual(B.matchUnit(['mg/dL', 'mmol/L'], 'MMOL/l'), 'mmol/L'); assert.strictEqual(B.matchUnit(['µmol/L'], 'umol/l'), 'µmol/L'); assert.strictEqual(B.matchUnit(['mg/dL'], 'kg'), null);
+  const g = B.trendGeometry([{ day: '2026-01-01', value: 10, low: 8, high: 12 }, { day: '2026-03-01', value: 14, low: null, high: null }], 640, 190, { l: 46, r: 14, t: 12, b: 26 });
+  assert.ok(g.lo <= 8 && g.hi >= 14 && g.X(0) === 46 && g.X(1) === 626 && g.Y(g.lo) > g.Y(g.hi));
+  assert.strictEqual(B.trendGeometry([{ day: '2026-01-01', value: 5 }], 640, 190, { l: 46, r: 14, t: 12, b: 26 }).X(0), 336);
+  assert.strictEqual(B.deltaText({ delta: null }), 'First value'); assert.ok(/−16 mg\/dL \(−11\.9 %\) since 2026-05-22 · towards the range/.test(B.deltaText({ delta: { abs: -16, pct: -11.9, dir: 'down', prevDay: '2026-05-22', toward: 'toward' }, decimals: 0, unit: 'mg/dL' })));
+  assert.strictEqual(B.fieldError({ data: { fields: ['value:ldl'] } }, [{ key: 'ldl', name: 'LDL cholesterol' }]), 'Check the value of LDL cholesterol.'); assert.strictEqual(B.fieldError({ code: 'server_error' }, []), null);
+});
+test('0.8 blood: every panel and status has texts, the server catalogue panels match', () => {
+  const php = fs.readFileSync(path.join(__dirname, '../../lib/Domain/Labs.php'), 'utf8');
+  const panels = /PANELS = \[(.*?)\]/.exec(php)[1].match(/'(\w+)'/g).map((x) => x.replace(/'/g, ''));
+  panels.forEach((p) => ['de', 'en', 'it'].forEach((l) => assert.ok(i18n.dict[l]['bl_panel_' + p], l + ' panel ' + p)));
+  ['in', 'slight_low', 'slight_high', 'out_low', 'out_high', 'unknown'].forEach((k) => assert.ok(i18n.dict.en['bl_st_' + k], k));
+  [0, 3, 6, 12, 24].forEach((n) => assert.ok(i18n.dict.en[n === 0 ? 'bl_int_0' : 'bl_int_n']));
+  const msgs = fs.readFileSync(path.join(__dirname, '../../lib/Domain/Messages.php'), 'utf8');
+  panels.forEach((p) => assert.ok(msgs.includes("'lp_" + p + "'"), 'server panel name ' + p));
+});
+test('0.8 blood: wired into the app (tab, today card, report, share scope, export)', () => {
+  assert.ok(/blood: function \(m\) \{ HC\.blood\.view/.test(app) && /todayCard\(ov\.labs/.test(app) && /reportSection\(r\.labs\)/.test(app) && /reportSection\(d\.labs\)/.test(app) && /format=labs/.test(app));
+  const sp = fs.readFileSync(path.join(__dirname, '../../lib/Domain/StandalonePage.php'), 'utf8'); assert.ok(sp.includes("'hc-blood'"));
+  const routes = fs.readFileSync(path.join(__dirname, '../../appinfo/routes.php'), 'utf8'); ['/api/labs', '/api/labs/reports/{id}', '/api/labs/import', '/api/labs/parse', '/api/bedtime/snooze'].forEach((r) => assert.ok(routes.includes(r), r));
+});
+console.log((failed ? 'FAILED: ' : 'OK: ') + n + ' tests, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

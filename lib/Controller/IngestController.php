@@ -50,7 +50,8 @@ class IngestController extends Controller {
 			return $r;
 		}
 		if (!$this->settings->adminBool('allow_ingest') || !$this->settings->userAllowed($uid)) {
-			return new JSONResponse(['error' => 'disabled'], Http::STATUS_FORBIDDEN);
+			// the Android panel shows why the phone gets an error
+			return $this->reject($uid, $this->isAndroid(null), null, 'disabled', Http::STATUS_FORBIDDEN);
 		}
 		return $uid;
 	}

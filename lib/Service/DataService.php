@@ -35,6 +35,7 @@ class DataService {
 		private Outbound $outbound,
 		private Notify $notify,
 		private AndroidStatus $android,
+		private LabResultsService $labs,
 		private ITimeFactory $time,
 	) {
 	}
@@ -106,6 +107,7 @@ class DataService {
 			'radar' => Radar::compute($rows),
 			'years' => Wrapped::years($rows),
 			'coach' => Coach::compute($rows, $goals, $lastDay, $this->settings->tz($uid)),
+			'labs' => $this->labs->brief($uid),
 			'aiLatest' => $this->aiLatest($uid),
 			'ai' => $ai === null ? null : $ai + ['planEvaluation' => Agent::evaluatePlan($ai['plan'], $rows, $workouts, $this->settings->tz($uid))],
 			'settings' => $this->settings->forUser($uid),
@@ -129,7 +131,7 @@ class DataService {
 		return $rows;
 	}
 
-	public function report(string $uid, int $days): array {
+	public function report(string $uid, int $days, string $lang = ''): array {
 		$days = in_array($days, [30, 90], true) ? $days : 30;
 		$rows = $this->store->days($uid);
 		$workouts = $this->store->workouts($uid);
@@ -150,6 +152,7 @@ class DataService {
 			'nights' => SleepStages::nights($rows, 7, $end),
 			'bodyAge' => BodyAge::compute($rows, $this->settings->profile($uid), $end, $this->settings->tz($uid)),
 			'radar' => Radar::compute($rows, $end),
+			'labs' => $this->labs->reportSection($uid, in_array($lang, ['de', 'en', 'it'], true) ? $lang : $this->settings->reportLang($uid)),
 			'status' => $this->status($uid),
 			'lang' => $this->settings->lang($uid),
 			'reportLang' => $this->settings->reportLang($uid),
@@ -226,6 +229,7 @@ class DataService {
 			'sleep_stages' => self::compactSleep(SleepStages::summary($rows, $end)),
 			'body_age' => self::compactBodyAge(BodyAge::compute($rows, $this->settings->profile($uid), $end, $this->settings->tz($uid))),
 			'body_radar' => self::compactRadar(Radar::compute($rows, $end)),
+			'labs' => $this->labs->aiAggregate($uid),
 			'units_note' => 'blood pressure mmHg, glucose mg/dL (1 mmol/L = 18.0156 mg/dL); categories are general reference labels (ESC/ESH), never a diagnosis',
 		];
 	}
@@ -287,9 +291,15 @@ class DataService {
 			'sleep' => SleepStages::summary($rows, $end),
 			'nights' => SleepStages::nights($range, 14, $end),
 		];
+		if (in_array('labs', $scopes, true)) {
+			$out['labs'] = $this->labs->reportSection($uid);
+		}
 		if (in_array('report', $scopes, true)) {
 			$rep = $this->report($uid, $days);
 			unset($rep['bodyAge']); // would reveal the age
+			if (!in_array('labs', $scopes, true)) {
+				unset($rep['labs']); // lab results only with the labs scope
+			}
 			$rep['status'] = ['lastImport' => ['finishedAt' => $rep['status']['lastImport']['finishedAt'] ?? null]];
 			$rep['doctorQuestions'] = $rep['doctorQuestions'] === null ? null : ['result' => $rep['doctorQuestions']['result'] ?? null, 'at' => $rep['doctorQuestions']['at'] ?? null];
 			$out['report'] = $rep;
@@ -348,6 +358,9 @@ class DataService {
 		$rows = $this->store->days($uid);
 		$memory = array_map(fn ($r) => ['period_to' => $r['to'], 'summary' => mb_substr($r['summary'], 0, 800)], $this->store->aiReports($uid, 4));
 		$ctx = Chat::context($rows, $this->store->workouts($uid), $this->settings->goals($uid), $memory);
+		if (($labs = $this->labs->aiAggregate($uid)) !== null) {
+			$ctx['lab_results'] = $labs;
+		}
 		$lang = $this->settings->lang($uid);
 		try {
 			$res = $this->outbound->chat(Chat::messages($q, $ctx, $lang));
@@ -492,6 +505,9 @@ class DataService {
 			$days = (int)($in['days'] ?? 30);
 			$days = in_array($days, [30, 90, 365], true) ? $days : 30;
 			$ctx = AiTasks::periodContext($rows, $workouts, $goals, $days, $today);
+			if (($labs = $this->labs->aiAggregate($uid)) !== null) {
+				$ctx['lab_results'] = $labs; // only aggregates, only with the administrator's and the person's consent
+			}
 			if ($kind === 'doctorq') {
 				$lang = in_array((string)($in['lang'] ?? ''), ['de', 'en', 'it'], true) ? (string)$in['lang'] : $this->settings->reportLang($uid);
 				$messages = AiTasks::doctorMessages($ctx, $lang);
@@ -545,9 +561,9 @@ class DataService {
 
 	/** everything stored for the person as one portable document (no AI chat history, no raw samples) */
 	public function export(string $uid): array {
-		return ['app' => 'healthcheck', 'exported_at' => gmdate('c'), 'units' => ['bp' => 'mmHg', 'glucose' => 'mg/dL', 'sleep' => 'minutes'],
+		return ['app' => 'healthcheck', 'exported_at' => gmdate('c'), 'units' => ['bp' => 'mmHg', 'glucose' => 'mg/dL', 'sleep' => 'minutes', 'lab_reports' => 'canonical unit of each analyte, see docs/LABS.md'],
 			'days' => $this->store->days($uid), 'workouts' => $this->store->workouts($uid),
-			'weights' => $this->store->weights($uid), 'measures' => $this->store->measures($uid), 'checkins' => $this->store->checkins($uid), 'ai_reports' => $this->store->aiReports($uid, 100)];
+			'weights' => $this->store->weights($uid), 'measures' => $this->store->measures($uid), 'checkins' => $this->store->checkins($uid), 'lab_reports' => $this->labs->exportDoc($uid), 'ai_reports' => $this->store->aiReports($uid, 100)];
 	}
 
 	public function deleteAll(string $uid, bool $calendar): array {

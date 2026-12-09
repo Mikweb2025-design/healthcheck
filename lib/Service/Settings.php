@@ -117,6 +117,8 @@ class Settings {
 			'birthYear' => $this->profile($uid)['birthYear'],
 			'sex' => $this->profile($uid)['sex'],
 			'timezone' => $this->tz($uid),
+			'bedtimeRemind' => $this->get($uid, 'bedtime_remind') === '1',
+			'bedtimeSnoozeUntil' => (int)$this->get($uid, 'bedtime_snooze_until', '0') > time() ? (int)$this->get($uid, 'bedtime_snooze_until') : null,
 		];
 	}
 
@@ -165,6 +167,10 @@ class Settings {
 		if (array_key_exists('webhookDailyHour', $in)) {
 			$h = DailyHook::hour($in['webhookDailyHour']);
 			$h === null ? $bad[] = 'webhookDailyHour' : $this->set($uid, 'webhook_daily_hour', (string)$h);
+		}
+		if (array_key_exists('bedtimeRemind', $in)) {
+			$this->set($uid, 'bedtime_remind', filter_var($in['bedtimeRemind'], FILTER_VALIDATE_BOOLEAN) ? '1' : '0');
+			$this->del($uid, 'bedtime_last');
 		}
 		if (array_key_exists('goals', $in) && is_array($in['goals'])) {
 			$this->set($uid, 'goals', (string)json_encode(Agent::goals($in['goals'])));
