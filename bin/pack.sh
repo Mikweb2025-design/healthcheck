@@ -16,6 +16,14 @@ node tests/frontend/run.js >/dev/null
 node tests/frontend/analytics-widgets.test.js >/dev/null
 xmllint --noout appinfo/info.xml 2>/dev/null || true
 
+# the App Store rejects summaries longer than 128 characters
+python3 - <<'PY'
+import re,sys
+s=open('appinfo/info.xml',encoding='utf-8').read()
+bad=[(len(m.group(2)),m.group(1).strip() or 'en') for m in re.finditer(r'<summary([^>]*)>(.*?)</summary>',s,re.S) if len(m.group(2))>128]
+if bad: sys.exit('info.xml summary too long (max 128): %s' % bad)
+PY
+
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 DEST="$STAGE/healthcheck"

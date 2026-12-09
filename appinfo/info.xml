@@ -7,7 +7,7 @@
     <name lang="it">Health Check</name>
     <summary>Body age, strain radar, sleep, vitals and your lab results (blood work) from Apple Health or Android, with a weekly AI report</summary>
     <summary lang="de">Körperalter, Belastungs-Radar, Schlaf, Vitalwerte und Blutwerte aus Apple Health oder Android, mit KI-Wochenbericht</summary>
-    <summary lang="it">Età biologica, radar dello sforzo, sonno, parametri vitali ed esami del sangue da Apple Salute o Android, con report settimanale IA</summary>
+    <summary lang="it">Età biologica, radar dello sforzo, sonno, parametri vitali ed esami del sangue da Apple Salute o Android, con report IA</summary>
     <description><![CDATA[Health Check turns the Apple Health export of your iPhone (also data from smart watches that write to Apple Health) or the Health Connect export of an Android phone into a private dashboard inside Nextcloud.
 
 * Drop Export.zip (iPhone), the Health Connect zip (Android) or a CSV into /Health/Import: a background job detects and imports it with a streaming parser (the Apple export can be close to 1 GB)
@@ -28,7 +28,7 @@
 * Workouts in a private calendar, dashboard widget, installable web app
 
 Data stays per user. Administrators cannot see other people's data in the app.]]></description>
-    <version>0.8.0</version>
+    <version>0.8.1</version>
     <licence>agpl</licence>
     <author>Health Check contributors</author>
     <namespace>HealthCheck</namespace>

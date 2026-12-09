@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+* App Store listing: the Italian summary was too long for the store (max 128 characters); shortened. No functional changes.
+
 ## 0.8.0
 
 - **Blood work (new tab *Blood*).** Keep the results of your lab reports next to your wearable data. Add a report by date (and lab):
