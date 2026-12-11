@@ -5,9 +5,11 @@
     <name>Health Check</name>
     <name lang="de">Gesundheits-Check</name>
     <name lang="it">Health Check</name>
+    <name lang="es">Health Check</name>
     <summary>Body age, strain radar, sleep, vitals and your lab results (blood work) from Apple Health or Android, with a weekly AI report</summary>
     <summary lang="de">Körperalter, Belastungs-Radar, Schlaf, Vitalwerte und Blutwerte aus Apple Health oder Android, mit KI-Wochenbericht</summary>
     <summary lang="it">Età biologica, radar dello sforzo, sonno, parametri vitali ed esami del sangue da Apple Salute o Android, con report IA</summary>
+    <summary lang="es">Edad corporal, radar de sobrecarga, sueño, constantes vitales y análisis de sangre de Apple Salud o Android, con informe de IA</summary>
     <description><![CDATA[Health Check turns the Apple Health export of your iPhone (also data from smart watches that write to Apple Health) or the Health Connect export of an Android phone into a private dashboard inside Nextcloud.
 
 * Drop Export.zip (iPhone), the Health Connect zip (Android) or a CSV into /Health/Import: a background job detects and imports it with a streaming parser (the Apple export can be close to 1 GB)
@@ -18,6 +20,9 @@
 * Blood work: enter lab results (also by pasting a table or CSV), see each value against your lab's range or a general adult reference, trends, what changed since the last test, the wearable averages around each test, reminders for the next test and a section in the doctor report
 * Blood pressure and glucose: every reading, manual entry, trends, general reference categories (never a diagnosis)
 * Body age: an estimate in years from VO2max, resting heart rate, HRV, sleep duration, sleep regularity and steps, with the factors that make you younger or older and a 12-month history
+* Early Warning: notices when several signals drift away from your own last 28 days at once (animated radar, per-signal bands, 30-day timeline, optional notification once per episode); never a diagnosis
+* Medications and supplements: private log with schedules, one-tap taken/skipped, adherence rings and heat map, refill countdown, reminders and a "since I started" comparison; no drug database and no dosing advice
+* Available in English, German, Italian and Spanish
 * Body radar: combines resting heart rate, HRV, night SpO2 and sleep against your own robust normal into one daily strain signal – the pattern often seen before a cold or after a hard week
 * "Your year": an animated year-in-review story computed from your own data
 * Three transparent rings (sleep, recovery, movement), trend charts, infographic for week, month and year
@@ -28,7 +33,7 @@
 * Workouts in a private calendar, dashboard widget, installable web app
 
 Data stays per user. Administrators cannot see other people's data in the app.]]></description>
-    <version>0.8.1</version>
+    <version>0.9.0</version>
     <licence>agpl</licence>
     <author>Health Check contributors</author>
     <namespace>HealthCheck</namespace>
@@ -41,11 +46,11 @@ Data stays per user. Administrators cannot see other people's data in the app.]]
     <website>https://github.com/Mikweb2025-design/healthcheck</website>
     <bugs>https://github.com/Mikweb2025-design/healthcheck/issues</bugs>
     <repository type="git">https://github.com/Mikweb2025-design/healthcheck.git</repository>
-    <screenshot small-thumbnail="https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/v8-labs.png">https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/v8-labs.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/v8-labs-trend.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/v8-labs-mobile-dark.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/v8-labs-entry.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/v8-doctor-labs.png</screenshot>
+    <screenshot small-thumbnail="https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/warn-1.png">https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/warn-1.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/meds-1.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/meds-2.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/meds-3.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/v8-labs.png</screenshot>
     <dependencies>
         <php min-version="8.1"/>
         <nextcloud min-version="31" max-version="35"/>
@@ -57,6 +62,8 @@ Data stays per user. Administrators cannot see other people's data in the app.]]
         <job>OCA\HealthCheck\Cron\DailySummaryJob</job>
         <job>OCA\HealthCheck\Cron\LabsReminderJob</job>
         <job>OCA\HealthCheck\Cron\BedtimeReminderJob</job>
+        <job>OCA\HealthCheck\Cron\EarlyWarningJob</job>
+        <job>OCA\HealthCheck\Cron\MedsReminderJob</job>
     </background-jobs>
     <settings>
         <admin>OCA\HealthCheck\Settings\Admin</admin>

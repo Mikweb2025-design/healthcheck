@@ -66,7 +66,7 @@ Administrators can switch share links off for everyone (*Integrations*); existin
 
 ## Administration settings
 
-Settings → Administration → **Health Check** (en/de/it). Everything below can also be set there; no `occ` needed.
+Settings → Administration → **Health Check** (en/de/it/es). Everything below can also be set there; no `occ` needed.
 
 | Setting | What it does |
 | --- | --- |

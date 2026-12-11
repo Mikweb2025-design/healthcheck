@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\HealthCheck\Notification;
 
 use OCA\HealthCheck\AppInfo\Application;
+use OCA\HealthCheck\Domain\EarlyWarningMessages;
 use OCA\HealthCheck\Domain\Messages;
 use OCP\IURLGenerator;
 use OCP\Notification\INotification;
@@ -31,6 +32,7 @@ class Notifier implements INotifier {
 			throw new UnknownNotificationException();
 		}
 		$t = Messages::notification($notification->getSubject(), $notification->getSubjectParameters(), Messages::lang($languageCode));
+		$t ??= EarlyWarningMessages::notification($notification->getSubject(), $notification->getSubjectParameters(), Messages::lang($languageCode));
 		if ($t === null) {
 			throw new UnknownNotificationException();
 		}

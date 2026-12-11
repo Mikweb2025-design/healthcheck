@@ -14,6 +14,8 @@ for f in js/*.js; do node --check "$f"; done
 php tests/run.php >/dev/null
 node tests/frontend/run.js >/dev/null
 node tests/frontend/analytics-widgets.test.js >/dev/null
+node tests/frontend/warn.test.js >/dev/null
+node tests/frontend/meds.test.js >/dev/null
 xmllint --noout appinfo/info.xml 2>/dev/null || true
 
 # the App Store rejects summaries longer than 128 characters

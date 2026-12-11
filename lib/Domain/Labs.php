@@ -28,52 +28,52 @@ final class Labs {
 	public const MAX_CSV_BYTES = 1048576;
 
 	/**
-	 * key => panel, names (en, de, it), units (unit => [factor, offset, decimals]; canonical = value * factor + offset), si (SI unit shown
+	 * key => panel, names (en, de, it, es), units (unit => [factor, offset, decimals]; canonical = value * factor + offset), si (SI unit shown
 	 * with the "SI" setting), ref (variants: low, high, sex m|f, age [min,max]; both null = no general reference), aliases (extra spellings).
 	 * Reference values are general adult ranges in the canonical unit.
 	 */
 	private const A = [
-		'chol_total' => ['lipids', ['Total cholesterol', 'Gesamtcholesterin', 'Colesterolo totale'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [38.67, 0, 2]], 'mmol/L', [[null, 200]], ['cholesterol', 'cholesterin', 'colesterolo', 'colesterolemia']],
-		'ldl' => ['lipids', ['LDL cholesterol', 'LDL-Cholesterin', 'Colesterolo LDL'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [38.67, 0, 2]], 'mmol/L', [[null, 130]], ['ldl', 'ldl-c', 'ldl cholesterin']],
-		'hdl' => ['lipids', ['HDL cholesterol', 'HDL-Cholesterin', 'Colesterolo HDL'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [38.67, 0, 2]], 'mmol/L', [[40, null, 'm'], [50, null, 'f']], ['hdl', 'hdl-c', 'hdl cholesterin']],
-		'triglycerides' => ['lipids', ['Triglycerides', 'Triglyceride', 'Trigliceridi'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [88.57, 0, 2]], 'mmol/L', [[null, 150]], ['triglyceriden', 'trigliceridemia', 'tg']],
-		'glucose' => ['glucose', ['Fasting glucose', 'Nüchternglukose', 'Glicemia a digiuno'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [18.016, 0, 1]], 'mmol/L', [[70, 99]], ['glucose', 'glukose', 'blutzucker', 'glicemia', 'glucosio', 'nuchternblutzucker', 'fasting blood glucose']],
-		'hba1c' => ['glucose', ['HbA1c', 'HbA1c', 'Emoglobina glicata (HbA1c)'], ['%' => [1, 0, 1], 'mmol/mol' => [1 / 10.929, 2.15, 0]], 'mmol/mol', [[4.0, 5.6]], ['hba1c', 'a1c', 'glykohamoglobin', 'emoglobina glicata', 'emoglobina glicosilata', 'hemoglobin a1c']],
-		'tsh' => ['thyroid', ['TSH', 'TSH', 'TSH'], ['mIU/L' => [1, 0, 2]], null, [[0.4, 4.0], [0.4, 5.5, null, [70, 120]]], ['thyrotropin', 'tireotropina']],
-		'ft3' => ['thyroid', ['Free T3 (fT3)', 'Freies T3 (fT3)', 'T3 libero (fT3)'], ['pg/mL' => [1, 0, 1], 'pmol/L' => [0.651, 0, 1]], 'pmol/L', [[2.3, 4.2]], ['ft3', 'free t3', 'freies t3', 't3 libero', 'triiodthyronin']],
-		'ft4' => ['thyroid', ['Free T4 (fT4)', 'Freies T4 (fT4)', 'T4 libero (fT4)'], ['ng/dL' => [1, 0, 2], 'pmol/L' => [0.0777, 0, 1]], 'pmol/L', [[0.8, 1.8]], ['ft4', 'free t4', 'freies t4', 't4 libero', 'thyroxin']],
-		'alt' => ['liver', ['ALT (GPT)', 'ALT (GPT)', 'ALT (GPT)'], ['U/L' => [1, 0, 0]], null, [[null, 50, 'm'], [null, 35, 'f']], ['alt', 'gpt', 'alat', 'sgpt', 'alanine aminotransferase', 'alanin aminotransferase', 'alanina aminotransferasi']],
-		'ast' => ['liver', ['AST (GOT)', 'AST (GOT)', 'AST (GOT)'], ['U/L' => [1, 0, 0]], null, [[null, 40, 'm'], [null, 35, 'f']], ['ast', 'got', 'asat', 'sgot', 'aspartate aminotransferase', 'aspartat aminotransferase', 'aspartato aminotransferasi']],
-		'ggt' => ['liver', ['GGT', 'GGT (γ-GT)', 'GGT (gamma-GT)'], ['U/L' => [1, 0, 0]], null, [[null, 60, 'm'], [null, 40, 'f']], ['ggt', 'gamma gt', 'gamma-gt', 'gammagt', 'gamma glutamyl transferase', 'gamma-glutamyltransferase']],
-		'alp' => ['liver', ['Alkaline phosphatase', 'Alkalische Phosphatase', 'Fosfatasi alcalina'], ['U/L' => [1, 0, 0]], null, [[40, 130]], ['alp', 'ap', 'alkalische phosphatase', 'fosfatasi alcalina']],
-		'bilirubin' => ['liver', ['Bilirubin (total)', 'Bilirubin gesamt', 'Bilirubina totale'], ['mg/dL' => [1, 0, 2], 'µmol/L' => [1 / 17.1, 0, 0]], 'µmol/L', [[0.2, 1.2]], ['bilirubin', 'bilirubin gesamt', 'bilirubina']],
-		'creatinine' => ['kidney', ['Creatinine', 'Kreatinin', 'Creatinina'], ['mg/dL' => [1, 0, 2], 'µmol/L' => [1 / 88.4, 0, 0]], 'µmol/L', [[0.7, 1.3, 'm'], [0.5, 1.1, 'f']], ['creatinin', 'creatinina', 'kreatinin serum']],
-		'egfr' => ['kidney', ['eGFR', 'eGFR', 'eGFR (filtrato glomerulare stimato)'], ['mL/min/1.73m²' => [1, 0, 0]], null, [[60, null]], ['egfr', 'gfr', 'glomeruläre filtrationsrate', 'filtrato glomerulare']],
-		'urea' => ['kidney', ['Urea', 'Harnstoff', 'Urea (azotemia)'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [6.006, 0, 1]], 'mmol/L', [[15, 50]], ['urea', 'harnstoff', 'azotemia', 'bun']],
-		'uric_acid' => ['kidney', ['Uric acid', 'Harnsäure', 'Acido urico'], ['mg/dL' => [1, 0, 1], 'µmol/L' => [1 / 59.48, 0, 0]], 'µmol/L', [[3.4, 7.0, 'm'], [2.4, 6.0, 'f']], ['harnsaure', 'acido urico', 'uricemia', 'urate']],
-		'hemoglobin' => ['blood', ['Hemoglobin', 'Hämoglobin', 'Emoglobina'], ['g/dL' => [1, 0, 1], 'g/L' => [0.1, 0, 0]], 'g/L', [[13.5, 17.5, 'm'], [12.0, 15.5, 'f']], ['hemoglobin', 'haemoglobin', 'hamoglobin', 'hb', 'hgb', 'emoglobina']],
-		'hematocrit' => ['blood', ['Hematocrit', 'Hämatokrit', 'Ematocrito'], ['%' => [1, 0, 1]], null, [[41, 53, 'm'], [36, 46, 'f']], ['hct', 'hamatokrit', 'haematokrit', 'ematocrito']],
-		'rbc' => ['blood', ['Red blood cells', 'Erythrozyten', 'Globuli rossi'], ['10¹²/L' => [1, 0, 2]], null, [[4.5, 5.9, 'm'], [4.1, 5.1, 'f']], ['rbc', 'erythrozyten', 'globuli rossi', 'eritrociti', 'red cells']],
-		'wbc' => ['blood', ['White blood cells', 'Leukozyten', 'Globuli bianchi'], ['10⁹/L' => [1, 0, 1]], null, [[4.0, 10.0]], ['wbc', 'leukozyten', 'globuli bianchi', 'leucociti', 'white cells']],
-		'platelets' => ['blood', ['Platelets', 'Thrombozyten', 'Piastrine'], ['10⁹/L' => [1, 0, 0]], null, [[150, 400]], ['plt', 'thrombozyten', 'piastrine', 'plättchen']],
-		'mcv' => ['blood', ['MCV', 'MCV', 'MCV'], ['fL' => [1, 0, 0]], null, [[80, 100]], ['mean corpuscular volume']],
-		'ferritin' => ['iron', ['Ferritin', 'Ferritin', 'Ferritina'], ['ng/mL' => [1, 0, 0], 'µg/L' => [1, 0, 0]], null, [[30, 300, 'm'], [15, 150, 'f'], [20, 250, 'f', [50, 120]]], ['ferritin', 'ferritina']],
-		'iron' => ['iron', ['Iron', 'Eisen', 'Sideremia (ferro)'], ['µg/dL' => [1, 0, 0], 'µmol/L' => [5.585, 0, 1]], 'µmol/L', [[60, 170]], ['eisen', 'ferro', 'sideremia', 'serum iron']],
-		'transferrin_sat' => ['iron', ['Transferrin saturation', 'Transferrinsättigung', 'Saturazione della transferrina'], ['%' => [1, 0, 0]], null, [[20, 45]], ['transferrinsattigung', 'saturazione transferrina', 'tsat', 'tfs']],
-		'transferrin' => ['iron', ['Transferrin', 'Transferrin', 'Transferrina'], ['mg/dL' => [1, 0, 0], 'g/L' => [100, 0, 2]], 'g/L', [[200, 360]], ['transferrina']],
-		'vit_d' => ['vitamins', ['Vitamin D (25-OH)', 'Vitamin D (25-OH)', 'Vitamina D (25-OH)'], ['ng/mL' => [1, 0, 0], 'nmol/L' => [1 / 2.496, 0, 0]], 'nmol/L', [[30, 100]], ['vitamin d', 'vitamin d3', '25 oh vitamin d', '25-oh-vitamin d', '25-oh vitamin d', '25(oh)d', 'vitamina d', '25 idrossivitamina d', '25-oh vitamina d', '25 oh d']],
-		'b12' => ['vitamins', ['Vitamin B12', 'Vitamin B12', 'Vitamina B12'], ['pg/mL' => [1, 0, 0], 'pmol/L' => [1.355, 0, 0]], 'pmol/L', [[200, 900]], ['vitamin b12', 'b12', 'cobalamin', 'cobalamina', 'vitamina b12']],
-		'folate' => ['vitamins', ['Folate', 'Folsäure', 'Folati (acido folico)'], ['ng/mL' => [1, 0, 1], 'nmol/L' => [0.4413, 0, 1]], 'nmol/L', [[4.0, 20.0]], ['folsaure', 'acido folico', 'folati', 'folic acid']],
-		'crp' => ['inflammation', ['CRP', 'CRP', 'PCR (proteina C reattiva)'], ['mg/L' => [1, 0, 1], 'mg/dL' => [10, 0, 2]], null, [[null, 5.0]], ['crp', 'c reactive protein', 'c-reaktives protein', 'pcr', 'proteina c reattiva', 'hs-crp', 'hscrp']],
-		'sodium' => ['electrolytes', ['Sodium', 'Natrium', 'Sodio'], ['mmol/L' => [1, 0, 0]], null, [[136, 145]], ['natrium', 'sodio', 'na']],
-		'potassium' => ['electrolytes', ['Potassium', 'Kalium', 'Potassio'], ['mmol/L' => [1, 0, 1]], null, [[3.5, 5.1]], ['kalium', 'potassio', 'k']],
-		'calcium' => ['electrolytes', ['Calcium', 'Calcium', 'Calcio'], ['mg/dL' => [1, 0, 1], 'mmol/L' => [4.008, 0, 2]], 'mmol/L', [[8.6, 10.2]], ['calcium', 'kalzium', 'calcio', 'ca']],
-		'magnesium' => ['electrolytes', ['Magnesium', 'Magnesium', 'Magnesio'], ['mg/dL' => [1, 0, 1], 'mmol/L' => [2.431, 0, 2]], 'mmol/L', [[1.7, 2.2]], ['magnesium', 'magnesio', 'mg']],
-		'testosterone' => ['hormones', ['Testosterone (total)', 'Testosteron (gesamt)', 'Testosterone totale'], ['ng/dL' => [1, 0, 0], 'nmol/L' => [28.84, 0, 1], 'ng/mL' => [100, 0, 2]], 'nmol/L', [[300, 1000, 'm'], [15, 70, 'f']], ['testosteron', 'testosterone', 'testosterone total', 'testosterone totale']],
-		'estradiol' => ['hormones', ['Estradiol', 'Östradiol', 'Estradiolo'], ['pg/mL' => [1, 0, 0], 'pmol/L' => [0.2724, 0, 0]], 'pmol/L', [[10, 40, 'm'], [null, null, 'f']], ['oestradiol', 'ostradiol', 'estradiol', 'estradiolo', 'e2']],
+		'chol_total' => ['lipids', ['Total cholesterol', 'Gesamtcholesterin', 'Colesterolo totale', 'Colesterol total'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [38.67, 0, 2]], 'mmol/L', [[null, 200]], ['cholesterol', 'cholesterin', 'colesterolo', 'colesterolemia', 'colesterol', 'colesterol total']],
+		'ldl' => ['lipids', ['LDL cholesterol', 'LDL-Cholesterin', 'Colesterolo LDL', 'Colesterol LDL'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [38.67, 0, 2]], 'mmol/L', [[null, 130]], ['ldl', 'ldl-c', 'ldl cholesterin', 'colesterol ldl', 'ldl colesterol']],
+		'hdl' => ['lipids', ['HDL cholesterol', 'HDL-Cholesterin', 'Colesterolo HDL', 'Colesterol HDL'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [38.67, 0, 2]], 'mmol/L', [[40, null, 'm'], [50, null, 'f']], ['hdl', 'hdl-c', 'hdl cholesterin', 'colesterol hdl', 'hdl colesterol']],
+		'triglycerides' => ['lipids', ['Triglycerides', 'Triglyceride', 'Trigliceridi', 'Triglicéridos'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [88.57, 0, 2]], 'mmol/L', [[null, 150]], ['triglyceriden', 'trigliceridemia', 'tg', 'trigliceridos']],
+		'glucose' => ['glucose', ['Fasting glucose', 'Nüchternglukose', 'Glicemia a digiuno', 'Glucosa en ayunas'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [18.016, 0, 1]], 'mmol/L', [[70, 99]], ['glucose', 'glukose', 'blutzucker', 'glicemia', 'glucosio', 'nuchternblutzucker', 'fasting blood glucose', 'glucosa', 'glucemia', 'glucemia en ayunas', 'glucosa basal', 'glucosa en sangre']],
+		'hba1c' => ['glucose', ['HbA1c', 'HbA1c', 'Emoglobina glicata (HbA1c)', 'Hemoglobina glicosilada (HbA1c)'], ['%' => [1, 0, 1], 'mmol/mol' => [1 / 10.929, 2.15, 0]], 'mmol/mol', [[4.0, 5.6]], ['hba1c', 'a1c', 'glykohamoglobin', 'emoglobina glicata', 'emoglobina glicosilata', 'hemoglobin a1c', 'hemoglobina glicosilada', 'hemoglobina glucosilada', 'hemoglobina glicada']],
+		'tsh' => ['thyroid', ['TSH', 'TSH', 'TSH', 'TSH'], ['mIU/L' => [1, 0, 2]], null, [[0.4, 4.0], [0.4, 5.5, null, [70, 120]]], ['thyrotropin', 'tireotropina', 'tirotropina', 'hormona estimulante de la tiroides']],
+		'ft3' => ['thyroid', ['Free T3 (fT3)', 'Freies T3 (fT3)', 'T3 libero (fT3)', 'T3 libre (fT3)'], ['pg/mL' => [1, 0, 1], 'pmol/L' => [0.651, 0, 1]], 'pmol/L', [[2.3, 4.2]], ['ft3', 'free t3', 'freies t3', 't3 libero', 'triiodthyronin', 't3 libre', 'triyodotironina libre']],
+		'ft4' => ['thyroid', ['Free T4 (fT4)', 'Freies T4 (fT4)', 'T4 libero (fT4)', 'T4 libre (fT4)'], ['ng/dL' => [1, 0, 2], 'pmol/L' => [0.0777, 0, 1]], 'pmol/L', [[0.8, 1.8]], ['ft4', 'free t4', 'freies t4', 't4 libero', 'thyroxin', 't4 libre', 'tiroxina libre']],
+		'alt' => ['liver', ['ALT (GPT)', 'ALT (GPT)', 'ALT (GPT)', 'ALT (GPT)'], ['U/L' => [1, 0, 0]], null, [[null, 50, 'm'], [null, 35, 'f']], ['alt', 'gpt', 'alat', 'sgpt', 'alanine aminotransferase', 'alanin aminotransferase', 'alanina aminotransferasi', 'alanina aminotransferasa', 'tgp']],
+		'ast' => ['liver', ['AST (GOT)', 'AST (GOT)', 'AST (GOT)', 'AST (GOT)'], ['U/L' => [1, 0, 0]], null, [[null, 40, 'm'], [null, 35, 'f']], ['ast', 'got', 'asat', 'sgot', 'aspartate aminotransferase', 'aspartat aminotransferase', 'aspartato aminotransferasi', 'aspartato aminotransferasa', 'tgo']],
+		'ggt' => ['liver', ['GGT', 'GGT (γ-GT)', 'GGT (gamma-GT)', 'GGT (gamma-GT)'], ['U/L' => [1, 0, 0]], null, [[null, 60, 'm'], [null, 40, 'f']], ['ggt', 'gamma gt', 'gamma-gt', 'gammagt', 'gamma glutamyl transferase', 'gamma-glutamyltransferase', 'gamma glutamil transferasa', 'gamma-glutamil transferasa', 'gamma glutamiltransferasa']],
+		'alp' => ['liver', ['Alkaline phosphatase', 'Alkalische Phosphatase', 'Fosfatasi alcalina', 'Fosfatasa alcalina'], ['U/L' => [1, 0, 0]], null, [[40, 130]], ['alp', 'ap', 'alkalische phosphatase', 'fosfatasi alcalina', 'fosfatasa alcalina']],
+		'bilirubin' => ['liver', ['Bilirubin (total)', 'Bilirubin gesamt', 'Bilirubina totale', 'Bilirrubina total'], ['mg/dL' => [1, 0, 2], 'µmol/L' => [1 / 17.1, 0, 0]], 'µmol/L', [[0.2, 1.2]], ['bilirubin', 'bilirubin gesamt', 'bilirubina', 'bilirrubina', 'bilirrubina total']],
+		'creatinine' => ['kidney', ['Creatinine', 'Kreatinin', 'Creatinina', 'Creatinina'], ['mg/dL' => [1, 0, 2], 'µmol/L' => [1 / 88.4, 0, 0]], 'µmol/L', [[0.7, 1.3, 'm'], [0.5, 1.1, 'f']], ['creatinin', 'creatinina', 'kreatinin serum']],
+		'egfr' => ['kidney', ['eGFR', 'eGFR', 'eGFR (filtrato glomerulare stimato)', 'eGFR (filtrado glomerular estimado)'], ['mL/min/1.73m²' => [1, 0, 0]], null, [[60, null]], ['egfr', 'gfr', 'glomeruläre filtrationsrate', 'filtrato glomerulare', 'filtrado glomerular', 'filtrado glomerular estimado', 'tfg']],
+		'urea' => ['kidney', ['Urea', 'Harnstoff', 'Urea (azotemia)', 'Urea'], ['mg/dL' => [1, 0, 0], 'mmol/L' => [6.006, 0, 1]], 'mmol/L', [[15, 50]], ['urea', 'harnstoff', 'azotemia', 'bun']],
+		'uric_acid' => ['kidney', ['Uric acid', 'Harnsäure', 'Acido urico', 'Ácido úrico'], ['mg/dL' => [1, 0, 1], 'µmol/L' => [1 / 59.48, 0, 0]], 'µmol/L', [[3.4, 7.0, 'm'], [2.4, 6.0, 'f']], ['harnsaure', 'acido urico', 'uricemia', 'urate']],
+		'hemoglobin' => ['blood', ['Hemoglobin', 'Hämoglobin', 'Emoglobina', 'Hemoglobina'], ['g/dL' => [1, 0, 1], 'g/L' => [0.1, 0, 0]], 'g/L', [[13.5, 17.5, 'm'], [12.0, 15.5, 'f']], ['hemoglobin', 'haemoglobin', 'hamoglobin', 'hb', 'hgb', 'emoglobina', 'hemoglobina']],
+		'hematocrit' => ['blood', ['Hematocrit', 'Hämatokrit', 'Ematocrito', 'Hematocrito'], ['%' => [1, 0, 1]], null, [[41, 53, 'm'], [36, 46, 'f']], ['hct', 'hamatokrit', 'haematokrit', 'ematocrito', 'hematocrito']],
+		'rbc' => ['blood', ['Red blood cells', 'Erythrozyten', 'Globuli rossi', 'Hematíes (glóbulos rojos)'], ['10¹²/L' => [1, 0, 2]], null, [[4.5, 5.9, 'm'], [4.1, 5.1, 'f']], ['rbc', 'erythrozyten', 'globuli rossi', 'eritrociti', 'red cells', 'hematies', 'globulos rojos', 'eritrocitos']],
+		'wbc' => ['blood', ['White blood cells', 'Leukozyten', 'Globuli bianchi', 'Leucocitos (glóbulos blancos)'], ['10⁹/L' => [1, 0, 1]], null, [[4.0, 10.0]], ['wbc', 'leukozyten', 'globuli bianchi', 'leucociti', 'white cells', 'leucocitos', 'globulos blancos']],
+		'platelets' => ['blood', ['Platelets', 'Thrombozyten', 'Piastrine', 'Plaquetas'], ['10⁹/L' => [1, 0, 0]], null, [[150, 400]], ['plt', 'thrombozyten', 'piastrine', 'plättchen', 'plaquetas']],
+		'mcv' => ['blood', ['MCV', 'MCV', 'MCV', 'VCM (MCV)'], ['fL' => [1, 0, 0]], null, [[80, 100]], ['mean corpuscular volume', 'vcm', 'volumen corpuscular medio']],
+		'ferritin' => ['iron', ['Ferritin', 'Ferritin', 'Ferritina', 'Ferritina'], ['ng/mL' => [1, 0, 0], 'µg/L' => [1, 0, 0]], null, [[30, 300, 'm'], [15, 150, 'f'], [20, 250, 'f', [50, 120]]], ['ferritin', 'ferritina']],
+		'iron' => ['iron', ['Iron', 'Eisen', 'Sideremia (ferro)', 'Hierro'], ['µg/dL' => [1, 0, 0], 'µmol/L' => [5.585, 0, 1]], 'µmol/L', [[60, 170]], ['eisen', 'ferro', 'sideremia', 'serum iron', 'hierro', 'hierro serico']],
+		'transferrin_sat' => ['iron', ['Transferrin saturation', 'Transferrinsättigung', 'Saturazione della transferrina', 'Saturación de transferrina'], ['%' => [1, 0, 0]], null, [[20, 45]], ['transferrinsattigung', 'saturazione transferrina', 'tsat', 'tfs', 'saturacion de transferrina', 'indice de saturacion de transferrina']],
+		'transferrin' => ['iron', ['Transferrin', 'Transferrin', 'Transferrina', 'Transferrina'], ['mg/dL' => [1, 0, 0], 'g/L' => [100, 0, 2]], 'g/L', [[200, 360]], ['transferrina']],
+		'vit_d' => ['vitamins', ['Vitamin D (25-OH)', 'Vitamin D (25-OH)', 'Vitamina D (25-OH)', 'Vitamina D (25-OH)'], ['ng/mL' => [1, 0, 0], 'nmol/L' => [1 / 2.496, 0, 0]], 'nmol/L', [[30, 100]], ['vitamin d', 'vitamin d3', '25 oh vitamin d', '25-oh-vitamin d', '25-oh vitamin d', '25(oh)d', 'vitamina d', '25 idrossivitamina d', '25-oh vitamina d', '25 oh d', 'vitamina d3', '25 hidroxivitamina d', '25-hidroxivitamina d']],
+		'b12' => ['vitamins', ['Vitamin B12', 'Vitamin B12', 'Vitamina B12', 'Vitamina B12'], ['pg/mL' => [1, 0, 0], 'pmol/L' => [1.355, 0, 0]], 'pmol/L', [[200, 900]], ['vitamin b12', 'b12', 'cobalamin', 'cobalamina', 'vitamina b12']],
+		'folate' => ['vitamins', ['Folate', 'Folsäure', 'Folati (acido folico)', 'Folato (ácido fólico)'], ['ng/mL' => [1, 0, 1], 'nmol/L' => [0.4413, 0, 1]], 'nmol/L', [[4.0, 20.0]], ['folsaure', 'acido folico', 'folati', 'folic acid', 'folato', 'folatos']],
+		'crp' => ['inflammation', ['CRP', 'CRP', 'PCR (proteina C reattiva)', 'PCR (proteína C reactiva)'], ['mg/L' => [1, 0, 1], 'mg/dL' => [10, 0, 2]], null, [[null, 5.0]], ['crp', 'c reactive protein', 'c-reaktives protein', 'pcr', 'proteina c reattiva', 'hs-crp', 'hscrp', 'proteina c reactiva']],
+		'sodium' => ['electrolytes', ['Sodium', 'Natrium', 'Sodio', 'Sodio'], ['mmol/L' => [1, 0, 0]], null, [[136, 145]], ['natrium', 'sodio', 'na']],
+		'potassium' => ['electrolytes', ['Potassium', 'Kalium', 'Potassio', 'Potasio'], ['mmol/L' => [1, 0, 1]], null, [[3.5, 5.1]], ['kalium', 'potassio', 'k', 'potasio']],
+		'calcium' => ['electrolytes', ['Calcium', 'Calcium', 'Calcio', 'Calcio'], ['mg/dL' => [1, 0, 1], 'mmol/L' => [4.008, 0, 2]], 'mmol/L', [[8.6, 10.2]], ['calcium', 'kalzium', 'calcio', 'ca']],
+		'magnesium' => ['electrolytes', ['Magnesium', 'Magnesium', 'Magnesio', 'Magnesio'], ['mg/dL' => [1, 0, 1], 'mmol/L' => [2.431, 0, 2]], 'mmol/L', [[1.7, 2.2]], ['magnesium', 'magnesio', 'mg']],
+		'testosterone' => ['hormones', ['Testosterone (total)', 'Testosteron (gesamt)', 'Testosterone totale', 'Testosterona total'], ['ng/dL' => [1, 0, 0], 'nmol/L' => [28.84, 0, 1], 'ng/mL' => [100, 0, 2]], 'nmol/L', [[300, 1000, 'm'], [15, 70, 'f']], ['testosteron', 'testosterone', 'testosterone total', 'testosterone totale', 'testosterona', 'testosterona total']],
+		'estradiol' => ['hormones', ['Estradiol', 'Östradiol', 'Estradiolo', 'Estradiol'], ['pg/mL' => [1, 0, 0], 'pmol/L' => [0.2724, 0, 0]], 'pmol/L', [[10, 40, 'm'], [null, null, 'f']], ['oestradiol', 'ostradiol', 'estradiol', 'estradiolo', 'e2']],
 	];
 
-	/** @return array<string,array{key:string,panel:string,names:array{0:string,1:string,2:string},units:array<string,array{0:float,1:float,2:int}>,canonical:string,si:string,ref:list<array>,aliases:list<string>}> */
+	/** @return array<string,array{key:string,panel:string,names:array{0:string,1:string,2:string,3:string},units:array<string,array{0:float,1:float,2:int}>,canonical:string,si:string,ref:list<array>,aliases:list<string>}> */
 	public static function catalogue(): array {
 		static $c = null;
 		if ($c !== null) {
@@ -100,7 +100,7 @@ final class Labs {
 		if ($a === null) {
 			return self::isCustom($key) ? substr($key, 2) : $key;
 		}
-		return $a['names'][['en' => 0, 'de' => 1, 'it' => 2][Messages::lang($lang)]];
+		return $a['names'][['en' => 0, 'de' => 1, 'it' => 2, 'es' => 3][Messages::lang($lang)]];
 	}
 
 	/** the catalogue as the entry form needs it (no reference values: they come with the evaluated results) */
@@ -633,7 +633,7 @@ final class Labs {
 	/** lower case, no accents, only letters and digits and single spaces */
 	public static function norm(string $s): string {
 		$s = mb_strtolower(trim($s));
-		$s = strtr($s, ['ä' => 'a', 'ö' => 'o', 'ü' => 'u', 'ß' => 'ss', 'à' => 'a', 'è' => 'e', 'é' => 'e', 'ì' => 'i', 'ò' => 'o', 'ù' => 'u', 'γ' => 'gamma', 'µ' => 'u', 'ç' => 'c']);
+		$s = strtr($s, ['ä' => 'a', 'ö' => 'o', 'ü' => 'u', 'ß' => 'ss', 'à' => 'a', 'á' => 'a', 'è' => 'e', 'é' => 'e', 'ì' => 'i', 'í' => 'i', 'ò' => 'o', 'ó' => 'o', 'ù' => 'u', 'ú' => 'u', 'ñ' => 'n', 'γ' => 'gamma', 'µ' => 'u', 'ç' => 'c']);
 		$s = (string)preg_replace('/[^a-z0-9]+/', ' ', $s);
 		return trim($s);
 	}
@@ -656,7 +656,7 @@ final class Labs {
 		return $idx;
 	}
 
-	/** the catalogue key for a typed name or abbreviation in any of the three languages */
+	/** the catalogue key for a typed name or abbreviation in any of the four languages */
 	public static function find(string $name): ?string {
 		return self::index()[self::norm($name)] ?? null;
 	}

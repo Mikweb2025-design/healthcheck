@@ -74,7 +74,7 @@ final class Chat {
 	}
 
 	public static function systemPrompt(string $lang): string {
-		$language = ['de' => 'German', 'it' => 'Italian', 'en' => 'English'][Messages::lang($lang)];
+		$language = ['de' => 'German', 'it' => 'Italian', 'es' => 'Spanish', 'en' => 'English'][Messages::lang($lang)];
 		return "You are a careful personal health data assistant inside a self-hosted app. Answer in the language of the question (if unclear: {$language}).\n"
 			. "Rules:\n"
 			. "- Quote numbers exactly as given (same decimals, no rounding).\n"

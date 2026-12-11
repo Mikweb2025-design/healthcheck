@@ -54,7 +54,16 @@ Success: `200 {"ok":true,"received":n,"stored_new":n,"rejected":n,"days":[…],"
 | POST | `/api/labs/parse` `{text}` | pasted table → entry rows (nothing is stored) |
 | POST | `/api/labs/import` `{csv}` | CSV import, see [LABS.md](LABS.md#csv-format): `{imported, reports, errors:[{line,error}]}` |
 | PUT | `/api/labs/settings` | `units` conv\|si, `intervals` {panel: 0\|3\|6\|12\|24}, `remind`, `pins`, `ai` |
+| GET | `/api/meds` | medications and supplements: items (with refill countdown, 30/90 day adherence, heat map, streak), today's slots with status, earlier missed doses, as-needed items, today's counts, overall adherence, preferences, enums. Own items only |
+| POST / PUT / DELETE | `/api/meds`, `/api/meds/{id}` | add / replace / delete an item `{name, kind: med\|supp, dose?, unit, schedule: daily\|weekdays\|prn, times:[\"08:00\"], weekdays:[1..7], startDay?, endDay?, notes?, color, icon, stock?, perDose?, refillDays?, remind?, refillAlert?}`; answers with the new `/api/meds` document, `400 validation` with `fields:[\"name\"]`, `404 not_found` for an id that is not yours |
+| POST | `/api/meds/{id}/log` `{day?, slot?, status: taken\|skipped\|later, minutes?}` | log a dose (as-needed items: `{status:\"taken\"}` creates a slot); `later` takes 15, 30, 60 or 120 minutes; days up to 3 days back; the stock goes down with every taken dose |
+| POST | `/api/meds/{id}/undo` `{day, slot}` | remove the log of a slot (restores the stock). A POST because DELETE bodies are not parsed by Nextcloud |
+| PUT | `/api/meds/{id}/stock` `{stock}` | set the stock after a refill |
+| GET | `/api/meds/{id}/impact` | "since I started": own values before and after the start day, see [MEDICATIONS.md](MEDICATIONS.md) |
+| PUT | `/api/meds/settings` | `report` (doctor report section), `ai` (AI opt-in), `names` (item names in notifications), `quiet` `{on, from, to}` |
 | POST | `/api/bedtime/snooze` `{days: 1\|7\|0}` | pause the Sleep Coach evening reminder (0 resumes) |
+| GET | `/api/warn` | Early Warning for the signed-in user: `level` (none/calm/watch/alert), `signals` (value, median, spread, z, direction), `contributors`, 30-day `days`, `episodes`, `prefs`; see docs/EARLY-WARNING.md |
+| PUT | `/api/warn/settings` `{sensitivity: low, normal or high; notify; webhook; quietFrom; quietTo}` | change the Early Warning settings (any subset); returns the new `/api/warn` document. The user is always the session user |
 | GET | `/api/lab` | Habit Lab findings, Sleep Coach, training load and readiness |
 | GET / PUT | `/api/habits` | today's lifestyle tags / set the tags of a day `{day?, tags:[…]}` |
 | GET / PUT | `/api/settings` | settings (`androidStaleHours` 0 or 6–720, `androidStaleNotify`, `webhookDaily`, `webhookDailyHour`, …) |

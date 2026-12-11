@@ -39,6 +39,7 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 ## Features
 
+- **Medications and supplements** *(new in 0.9)*: a private log of what you take and when, with one-tap Taken / Skipped / Later, adherence rings and a heat map, streaks, optional reminders with quiet hours, a refill countdown and a "since I started" view of your own numbers (observation, not causation). No drug database, no interaction check, no dosing advice. Off the doctor report, share links and the AI unless you choose otherwise. See [docs/MEDICATIONS.md](docs/MEDICATIONS.md).
 - **Blood work (lab results)** *(new in 0.8)*: enter the results of your lab reports (type, paste a table or import a CSV), see every
   value against your lab's range or a general adult reference, with status, change since the last test, a trend with the range band,
   the share in range per group, the wearable averages around each test, reminders for the next test and a section in the doctor report
@@ -93,7 +94,7 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 - **Weekly AI report**: written by your n8n automation (any OpenAI-compatible model, saved as files in `/Health/Reports`) or, without n8n, by the server with the AI the administrator configured. A notification arrives either way.
 - **For everyone on the server**: an administration page (AI provider and model, limits, groups, defaults) and per-user data.
 - **Private calendar** "Sport & Gesundheit" with one event per workout, dashboard widget, installable **PWA**.
-- Languages: English, German, Italian.
+- Languages: English, German, Italian, Spanish (UI, reports, notifications and lab names; a language per person, plus a separate one for the doctor report).
 
 ## Quick start
 
@@ -204,7 +205,7 @@ occ app:enable healthcheck
 
 ### Administration settings
 
-Settings → Administration → **Health Check** (en/de/it): AI on/off, provider (IONOS, OpenAI, Claude, OpenCode Zen, Mistral, OpenRouter,
+Settings → Administration → **Health Check** (en/de/it/es): AI on/off, provider (IONOS, OpenAI, Claude, OpenCode Zen, Mistral, OpenRouter,
 Ollama or any OpenAI-compatible endpoint), model, write-only API key, connection test, per-feature switches, rate
 limits, who writes the weekly report (your n8n automation, or this server with the configured AI), access by group,
 phone push and webhook switches, default languages. See [docs/INSTALL.md](docs/INSTALL.md#administration-settings).

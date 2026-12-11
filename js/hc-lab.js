@@ -59,7 +59,7 @@
   /* ---------- views ---------- */
   L.destroy = function () { widgets.forEach(function (w) { try { w.destroy(); } catch (e) { /* gone */ } }); widgets = []; };
   function mountW(W, el, opts, data) {
-    var w = W.mount(el, Object.assign({ t: t, locale: HC.i18n.lang() }, opts || {}));
+    var w = W.mount(el, Object.assign({ t: t, locale: HC.i18n.locale() }, opts || {}));
     widgets.push(w); w.set(data); return w;
   }
   function p(text, cls) { return h('p', { class: cls || '', text: text }); }

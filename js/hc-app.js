@@ -50,7 +50,7 @@
 
   /* ======================================================= main page ======================================================= */
   var state = { ov: null, tab: 'today', range: 30 };
-  var TABS = ['today', 'trends', 'lab', 'blood', 'agent', 'ask', 'more'];
+  var TABS = ['today', 'trends', 'lab', 'blood', 'meds', 'warn', 'agent', 'ask', 'more'];
 
   function mainPage(rootEl) {
     var header = h('header', { class: 'hc-head' }, [
@@ -86,6 +86,8 @@
     trends: 'M3 17l5-6 4 4 8-9M14 6h6v6',
     lab: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M8 15h8',
     blood: 'M12 3c3.2 4 6 7.2 6 10.4a6 6 0 0 1-12 0C6 10.2 8.8 7 12 3zM9.5 14a2.5 2.5 0 0 0 2 2.4',
+    meds: 'M7.4 16.6a4 4 0 0 1 0-5.7l3.5-3.5a4 4 0 0 1 5.7 5.7l-3.5 3.5a4 4 0 0 1-5.7 0zM9.5 9.5l5 5',
+    warn: 'M3 12h4l2.5-6 4 12 2.5-6H21',
     agent: 'M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 15.6 6.6 18.5l1.2-6L3.3 8.3l6.1-.7z',
     ask: 'M4 5h16v11H9l-5 4z',
     more: 'M5 12h.01M12 12h.01M19 12h.01'
@@ -119,7 +121,7 @@
     var main = HC.clear(doc.getElementById('hc-main'));
     if (!state.ov) { return; }
     if (HC.lab) { HC.lab.destroy(); }
-    ({ today: viewToday, trends: viewTrends, lab: function (m) { HC.lab.view(m, HC.ui); }, blood: function (m) { HC.blood.view(m, HC.ui); }, agent: viewAgent, ask: viewAsk, more: viewMore })[tab](main);
+    ({ today: viewToday, trends: viewTrends, lab: function (m) { HC.lab.view(m, HC.ui); }, blood: function (m) { HC.blood.view(m, HC.ui); }, meds: function (m) { HC.meds.view(m, HC.ui); }, warn: function (m) { HC.warn.view(m, HC.ui); }, agent: viewAgent, ask: viewAsk, more: viewMore })[tab](main);
     if (hash === 'ai' || hash === 'hints') { var el = doc.getElementById('hc-' + hash); if (el) { el.scrollIntoView(); } }
   }
 
@@ -165,8 +167,10 @@
     var explain = h('div', { class: 'hc-explain' }, [h('p', { class: 'hc-muted', text: t('ring_tap') })]);
     main.appendChild(card(t('today_title'), [rings, explain], { cls: 'hc-hero' }));
     var wb = wrappedButton(ov.years); if (wb) { main.appendChild(wb); }
+    var ew = HC.warn && HC.warn.todayCard(HC.ui); if (ew) { main.appendChild(ew); }
     var rc = radarCard(ov.radar); if (rc) { main.appendChild(rc); }
     var bd = HC.blood && HC.blood.todayCard(ov.labs, HC.ui); if (bd) { main.appendChild(bd); }
+    var mc = HC.meds && HC.meds.todayCard(HC.ui); if (mc) { main.appendChild(mc); }
     main.appendChild(h('div', { class: 'hc-row' }, [HC.lab.chip()]));
 
     // early warning
@@ -294,7 +298,7 @@
         h('div', { class: 'hc-chips-row' }, [7, 30, 90].map(function (d) { var c = w.change[d]; return h('span', { class: 'hc-pill' + (c && c.kg < 0 ? ' hc-pill-down' : c && c.kg > 0 ? ' hc-pill-up' : '') }, [h('small', { text: t('w_change_d', { n: d }) }), h('b', { text: chg(d) })]); }))
       ]));
       var meta = [];
-      if (w.bmi) { meta.push(h('span', { class: 'hc-pill', style: 'border-color:' + BMI_COL[w.bmi.category] }, [h('small', { text: 'BMI' }), h('b', { text: HC.num(w.bmi.value, 1) + ' · ' + t('bmi_' + w.bmi.category) })])); }
+      if (w.bmi) { meta.push(h('span', { class: 'hc-pill', style: 'border-color:' + BMI_COL[w.bmi.category] }, [h('small', { text: t('bmi') }), h('b', { text: HC.num(w.bmi.value, 1) + ' · ' + t('bmi_' + w.bmi.category) })])); }
       if (w.bodyfat) { meta.push(h('span', { class: 'hc-pill' }, [h('small', { text: t('m_bodyfat') }), h('b', { text: HC.num(w.bodyfat.pct, 1) + ' %' })])); }
       if (w.rate_kg_week !== null) { meta.push(h('span', { class: 'hc-pill' }, [h('small', { text: t('w_rate') }), h('b', { text: HC.signed(w.rate_kg_week, 2, 'kg/' + t('u_week')) })])); }
       body.push(h('div', { class: 'hc-chips-row' }, meta));
@@ -645,9 +649,9 @@
     // settings
     var f = h('form', { class: 'hc-form' });
     var check = function (name, label, on) { return h('label', { class: 'hc-check' }, [h('input', { type: 'checkbox', name: name, checked: on ? true : null }), h('span', { text: label })]); };
-    var langSel = h('select', { name: 'lang' }, [['', t('lang_auto')], ['de', 'Deutsch'], ['en', 'English'], ['it', 'Italiano']].map(function (o) { return h('option', { value: o[0], selected: se.lang === o[0] ? true : null, text: o[1] }); }));
+    var langSel = h('select', { name: 'lang' }, [['', t('lang_auto')], ['de', 'Deutsch'], ['en', 'English'], ['it', 'Italiano'], ['es', 'Español']].map(function (o) { return h('option', { value: o[0], selected: se.lang === o[0] ? true : null, text: o[1] }); }));
     f.appendChild(h('label', { class: 'hc-field' }, [h('span', { text: t('set_lang') }), langSel]));
-    var repSel = h('select', { name: 'reportLang' }, [['', t('lang_same')], ['de', 'Deutsch'], ['en', 'English'], ['it', 'Italiano']].map(function (o) { return h('option', { value: o[0], selected: se.reportLang === o[0] ? true : null, text: o[1] }); }));
+    var repSel = h('select', { name: 'reportLang' }, [['', t('lang_same')], ['de', 'Deutsch'], ['en', 'English'], ['it', 'Italiano'], ['es', 'Español']].map(function (o) { return h('option', { value: o[0], selected: se.reportLang === o[0] ? true : null, text: o[1] }); }));
     f.appendChild(h('label', { class: 'hc-field' }, [h('span', { text: t('set_report_lang') }), repSel]));
     var gluSel = h('select', { name: 'glucoseUnit' }, [['mgdl', 'mg/dL'], ['mmol', 'mmol/L']].map(function (o) { return h('option', { value: o[0], selected: gluUnit() === o[0] ? true : null, text: o[1] }); }));
     f.appendChild(h('label', { class: 'hc-field' }, [h('span', { text: t('set_glucose_unit') }), gluSel]));
@@ -920,7 +924,7 @@
   }
 
   /* More: time-limited read-only share links */
-  var SCOPES = ['overview', 'trends', 'vitals', 'weight', 'sleep', 'report', 'labs'];
+  var SCOPES = ['overview', 'trends', 'vitals', 'weight', 'sleep', 'report', 'labs', 'meds'];
   function shareCard() {
     var c = card(t('sh_title'), [h('p', { class: 'hc-muted', text: t('loading') })], { id: 'hc-share' });
     var out = h('div', { class: 'hc-share-out', 'aria-live': 'polite' });
@@ -1038,6 +1042,7 @@
         renderTrends(box, { days: d.days, workouts: [] }, P.days || 30, { goals: {}, vitals: d.vitals });
       }
       if (sc.indexOf('labs') >= 0 && d.labs) { var lb = HC.blood.reportSection(d.labs); if (lb) { main.appendChild(h('article', { class: 'hc-report hc-card' }, [lb])); } }
+      if (sc.indexOf('meds') >= 0 && d.meds) { var md = HC.meds.reportSection(d.meds); if (md) { main.appendChild(h('article', { class: 'hc-report hc-card' }, [md])); } }
       if (sc.indexOf('report') >= 0 && d.report) {
         var art = h('article', { class: 'hc-report hc-card' });
         main.appendChild(art);
@@ -1052,11 +1057,11 @@
   function reportPage(rootEl) {
     var days = parseInt((root.location.search.match(/days=(\d+)/) || [])[1] || '30', 10);
     // the doctor report has its own language (setting "report language"), switchable here for printing
-    var rl = (root.location.search.match(/lang=(de|en|it)/) || [])[1] || rootEl.getAttribute('data-report-lang') || HC.i18n.lang();
+    var rl = (root.location.search.match(/lang=(de|en|it|es)/) || [])[1] || rootEl.getAttribute('data-report-lang') || HC.i18n.lang();
     HC.i18n.setLang(rl);
     doc.documentElement.setAttribute('lang', rl);
     var go = function (d, l) { root.location.search = '?days=' + d + '&lang=' + l; };
-    var langs = h('div', { class: 'hc-seg' }, ['it', 'de', 'en'].map(function (l) { return h('button', { type: 'button', class: 'hc-seg-b', 'aria-pressed': l === rl ? 'true' : 'false', text: l.toUpperCase(), onclick: function () { go(days, l); } }); }));
+    var langs = h('div', { class: 'hc-seg' }, ['it', 'de', 'en', 'es'].map(function (l) { return h('button', { type: 'button', class: 'hc-seg-b', 'aria-pressed': l === rl ? 'true' : 'false', text: l.toUpperCase(), onclick: function () { go(days, l); } }); }));
     var bar = h('div', { class: 'hc-noprint hc-row hc-reportbar' }, [
       h('a', { class: 'hc-btn', href: rootEl.getAttribute('data-base') + '/', text: '‹ ' + t('app') }),
       h('select', { onchange: function (e) { go(e.target.value, rl); } }, [30, 90].map(function (d) { return h('option', { value: d, selected: d === days ? true : null, text: t('range_d', { n: d }) }); })),
@@ -1093,7 +1098,7 @@
     var W = r.weight;
     if (W && W.has) {
       var wrows = [[t('w_current'), HC.num(W.last.kg, 1) + ' kg (' + HC.day(W.last.day) + ')'], [t('w_change_d', { n: 30 }), W.change[30] ? HC.signed(W.change[30].kg, 1, 'kg') : '–'],
-        [t('w_change_d', { n: 90 }), W.change[90] ? HC.signed(W.change[90].kg, 1, 'kg') : '–'], ['BMI', W.bmi ? HC.num(W.bmi.value, 1) + ' (' + t('bmi_' + W.bmi.category) + ', ' + HC.day(W.bmi.day) + ')' : '–'],
+        [t('w_change_d', { n: 90 }), W.change[90] ? HC.signed(W.change[90].kg, 1, 'kg') : '–'], [t('bmi'), W.bmi ? HC.num(W.bmi.value, 1) + ' (' + t('bmi_' + W.bmi.category) + ', ' + HC.day(W.bmi.day) + ')' : '–'],
         [t('m_bodyfat'), W.bodyfat ? HC.num(W.bodyfat.pct, 1) + ' % (' + HC.day(W.bodyfat.day) + ')' : '–'], [t('w_rate'), W.rate_kg_week === null ? '–' : HC.signed(W.rate_kg_week, 2, 'kg/' + t('u_week')) + ' (n=' + W.rate_n + ')']];
       page.appendChild(h('section', { class: 'hc-rep-weight' }, [h('h2', { text: t('w_title') }), h('table', { class: 'hc-table hc-small' }, [h('tbody', {}, wrows.map(function (x) { return h('tr', {}, [h('td', { text: x[0] }), h('td', { class: 'hc-num', text: x[1] })]); }))]),
         C.line((r.weightTrend || []).map(function (p) { return { x: p.day, y: p.weight }; }), { color: COL.weight, dots: true, ma: (r.weightTrend || []).length >= 10 ? 7 : 0, fmt: function (v) { return HC.num(v, 1); }, unit: 'kg', empty: t('no_data') }),
@@ -1363,6 +1368,7 @@
         h('p', { class: 'hc-muted hc-small', text: rd.episodes.count ? t('radar_episodes', { n: rd.episodes.count, day: HC.day(rd.episodes.last) }) : t('radar_episodes_none') })]));
     }
     var bl = HC.blood && HC.blood.reportSection(r.labs); if (bl) { out.push(bl); }
+    var md = HC.meds && HC.meds.reportSection(r.meds); if (md) { out.push(md); }
     return out;
   }
 

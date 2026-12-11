@@ -76,3 +76,9 @@ automation:
 ```
 
 Not medical advice. The readiness and sleep numbers compare you with your own past.
+
+## Early Warning event
+
+With *Warning -> Settings -> Send the event early_warning to my Home Assistant webhook* (and the administrator allowing webhooks) the app sends one extra signed
+event per Early Warning episode, in the same format as above: `{"event":"early_warning", ... "data":{"level":"alert","day":"2026-12-10","score":..,"deviating":[..],"streak":..,"sensitivity":"normal","episode_start":"2026-12-08"}}`.
+The daily summary also contains `early_warning_level` (`calm`, `watch`, `alert` or `null`).

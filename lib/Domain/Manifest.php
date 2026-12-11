@@ -9,12 +9,13 @@ namespace OCA\HealthCheck\Domain;
 
 /** The web app manifest (installable PWA). Pure: URLs are passed in. */
 final class Manifest {
-	public const NAME = ['de' => 'Gesundheits-Check', 'en' => 'Health Check', 'it' => 'Health Check'];
-	public const SHORT = ['de' => 'Gesundheit', 'en' => 'Health', 'it' => 'Salute'];
+	public const NAME = ['de' => 'Gesundheits-Check', 'en' => 'Health Check', 'it' => 'Health Check', 'es' => 'Health Check'];
+	public const SHORT = ['de' => 'Gesundheit', 'en' => 'Health', 'it' => 'Salute', 'es' => 'Salud'];
 	public const DESCRIPTION = [
 		'de' => 'Schlaf, Erholung und Bewegung aus dem Apple-Health-Export',
 		'en' => 'Sleep, recovery and movement from the Apple Health export',
 		'it' => 'Sonno, recupero e movimento dall’esportazione di Apple Salute',
+		'es' => 'Sueño, recuperación y movimiento a partir de la exportación de Apple Salud',
 	];
 
 	public static function name(string $lang): string {

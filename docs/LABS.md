@@ -14,8 +14,8 @@ thyroid, liver, kidney, blood count, iron, vitamins, inflammation, electrolytes,
   system chosen under *Reminders, units and AI*.
 * **Your lab's range.** Tick *Enter my lab's reference ranges* and type from/to for the values that have one. This range is
   used for that value and that date (one-sided ranges: leave one field empty).
-* **Paste a table.** Paste the lines of a report (`Glucose 5,4 mmol/L (3.9 - 5.6)`); names are recognised in English, German and
-  Italian (also abbreviations such as LDL, GPT, γ-GT, PCR, Ferritina). Unknown names become your own values. Check the rows, then save.
+* **Paste a table.** Paste the lines of a report (`Glucose 5,4 mmol/L (3.9 - 5.6)`); names are recognised in English, German, Italian and
+  Spanish (also abbreviations such as LDL, GPT, γ-GT, PCR, Ferritina). Unknown names become your own values. Check the rows, then save.
 * **Own values.** *Add own value* for anything that is not in the catalogue (name, unit, value and, if you want a status, the range).
 * **Edit / delete.** *Your lab reports* lists every report; *Edit* opens it again, *Delete report* removes it with all its values.
 
@@ -77,8 +77,8 @@ date,lab,analyte,value,unit,ref_low,ref_high,note
 ```
 
 * **date**: `YYYY-MM-DD`, `DD.MM.YYYY` or `DD/MM/YYYY` (day first).
-* **analyte**: a catalogue key (`ldl`, `glucose`, `hba1c`, `tsh`, `vit_d`, …) or a name in English, German or Italian
-  (`LDL-Cholesterin`, `Glicemia a digiuno`); anything else is imported as your own value. An own value written as `c:Name` is explicit.
+* **analyte**: a catalogue key (`ldl`, `glucose`, `hba1c`, `tsh`, `vit_d`, …) or a name in English, German, Italian or Spanish
+  (`LDL-Cholesterin`, `Glicemia a digiuno`, `Colesterol LDL`); anything else is imported as your own value. An own value written as `c:Name` is explicit.
 * **value**: a plain number, decimal point or comma. Values such as `<0.5` are rejected (that line is skipped and reported).
 * **unit**: one of the units of the analyte (`mg/dL`, `mmol/L`, `µmol/L`, `IU/L` = `U/L` …); empty means the canonical unit. Own values take any text.
 * **ref_low / ref_high**: your lab's range, optional, in the same unit as the value.

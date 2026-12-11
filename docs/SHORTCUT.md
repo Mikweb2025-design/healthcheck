@@ -26,7 +26,7 @@ the ones before it. Sparse types (blood oxygen, weight, body fat, VO₂max, HRV,
 shortcut; they come from the weekly export, and the weight also from the manual weigh-in in the app.
 
 The server accepts the formats Shortcuts really produces, including localized dates and sleep stage names
-(English, German, Italian) and decimal commas. Repeated pushes are idempotent, and the weekly export fills gaps and
+(English, German, Italian, Spanish) and decimal commas. Repeated pushes are idempotent, and the weekly export fills gaps and
 corrects values. Manual weigh-ins are never overwritten.
 
 Payload: flat JSON with `<type>_values|_starts|_ends|_units|_sources` (newline separated), or

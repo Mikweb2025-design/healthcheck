@@ -9,6 +9,7 @@ namespace OCA\HealthCheck\AppInfo;
 
 use OCA\HealthCheck\Dashboard\Widget;
 use OCA\HealthCheck\Listener\UserDeletedListener;
+use OCA\HealthCheck\Notification\MedsNotifier;
 use OCA\HealthCheck\Notification\Notifier;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -26,6 +27,7 @@ class Application extends App implements IBootstrap {
 	public function register(IRegistrationContext $context): void {
 		$context->registerDashboardWidget(Widget::class);
 		$context->registerNotifierService(Notifier::class);
+		$context->registerNotifierService(MedsNotifier::class);
 		$context->registerEventListener(UserDeletedEvent::class, UserDeletedListener::class);
 	}
 

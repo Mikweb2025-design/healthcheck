@@ -15,7 +15,7 @@ final class AiTasks {
 	public const KINDS = ['checkup', 'explain', 'doctorq'];
 
 	private static function language(string $lang): string {
-		return ['de' => 'German', 'it' => 'Italian', 'en' => 'English'][Messages::lang($lang)];
+		return ['de' => 'German', 'it' => 'Italian', 'es' => 'Spanish', 'en' => 'English'][Messages::lang($lang)];
 	}
 
 	private static function rules(): string {
@@ -119,6 +119,7 @@ final class AiTasks {
 		'en' => ['met' => 'goal reached', 'close' => 'almost reached', 'below' => 'below the goal', 'above' => 'above the limit', 'over_target' => 'above the target weight', 'under_target' => 'below the target weight'],
 		'de' => ['met' => 'Ziel erreicht', 'close' => 'fast erreicht', 'below' => 'unter dem Ziel', 'above' => 'über dem Grenzwert', 'over_target' => 'über dem Zielgewicht', 'under_target' => 'unter dem Zielgewicht'],
 		'it' => ['met' => 'obiettivo raggiunto', 'close' => 'quasi raggiunto', 'below' => 'sotto l’obiettivo', 'above' => 'sopra il limite', 'over_target' => 'sopra il peso obiettivo', 'under_target' => 'sotto il peso obiettivo'],
+		'es' => ['met' => 'objetivo alcanzado', 'close' => 'casi alcanzado', 'below' => 'por debajo del objetivo', 'above' => 'por encima del límite', 'over_target' => 'por encima del peso objetivo', 'under_target' => 'por debajo del peso objetivo'],
 	];
 
 	public static function checkupMessages(array $ctx, string $lang): array {

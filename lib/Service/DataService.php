@@ -17,6 +17,7 @@ use OCA\HealthCheck\Domain\Coach;
 use OCA\HealthCheck\Domain\Checkins;
 use OCA\HealthCheck\Domain\Infographic;
 use OCA\HealthCheck\Domain\Ingest;
+use OCA\HealthCheck\Domain\Messages;
 use OCA\HealthCheck\Domain\Insights;
 use OCA\HealthCheck\Domain\Radar;
 use OCA\HealthCheck\Domain\SleepStages;
@@ -36,6 +37,7 @@ class DataService {
 		private Notify $notify,
 		private AndroidStatus $android,
 		private LabResultsService $labs,
+		private MedsService $meds,
 		private ITimeFactory $time,
 	) {
 	}
@@ -152,7 +154,8 @@ class DataService {
 			'nights' => SleepStages::nights($rows, 7, $end),
 			'bodyAge' => BodyAge::compute($rows, $this->settings->profile($uid), $end, $this->settings->tz($uid)),
 			'radar' => Radar::compute($rows, $end),
-			'labs' => $this->labs->reportSection($uid, in_array($lang, ['de', 'en', 'it'], true) ? $lang : $this->settings->reportLang($uid)),
+			'labs' => $this->labs->reportSection($uid, in_array($lang, Messages::LANGS, true) ? $lang : $this->settings->reportLang($uid)),
+			'meds' => $this->meds->reportSection($uid), // only if the person switched this section on
 			'status' => $this->status($uid),
 			'lang' => $this->settings->lang($uid),
 			'reportLang' => $this->settings->reportLang($uid),
@@ -294,12 +297,16 @@ class DataService {
 		if (in_array('labs', $scopes, true)) {
 			$out['labs'] = $this->labs->reportSection($uid);
 		}
+		if (in_array('meds', $scopes, true)) {
+			$out['meds'] = $this->meds->reportSection($uid, true); // the person chose this scope for this link
+		}
 		if (in_array('report', $scopes, true)) {
 			$rep = $this->report($uid, $days);
 			unset($rep['bodyAge']); // would reveal the age
 			if (!in_array('labs', $scopes, true)) {
 				unset($rep['labs']); // lab results only with the labs scope
 			}
+			unset($rep['meds']); // medications only with the meds scope, never as a side effect of the report scope
 			$rep['status'] = ['lastImport' => ['finishedAt' => $rep['status']['lastImport']['finishedAt'] ?? null]];
 			$rep['doctorQuestions'] = $rep['doctorQuestions'] === null ? null : ['result' => $rep['doctorQuestions']['result'] ?? null, 'at' => $rep['doctorQuestions']['at'] ?? null];
 			$out['report'] = $rep;
@@ -332,7 +339,7 @@ class DataService {
 			'summary' => $summary,
 			'tips' => $tips,
 			'doctor' => $clean($in['doctor'] ?? '', 4000),
-			'doctor_lang' => in_array($in['doctor_lang'] ?? '', ['de', 'en', 'it'], true) ? $in['doctor_lang'] : $this->settings->reportLang($uid),
+			'doctor_lang' => in_array($in['doctor_lang'] ?? '', Messages::LANGS, true) ? $in['doctor_lang'] : $this->settings->reportLang($uid),
 			'plan' => Agent::sanitizePlan($in['plan'] ?? null),
 			'evaluation' => $prev === null ? null : Agent::evaluatePlan($prev['plan'], $rows, $workouts, $this->settings->tz($uid)),
 			'report_path' => $clean($in['report_path'] ?? '', 255) ?: null,
@@ -360,6 +367,9 @@ class DataService {
 		$ctx = Chat::context($rows, $this->store->workouts($uid), $this->settings->goals($uid), $memory);
 		if (($labs = $this->labs->aiAggregate($uid)) !== null) {
 			$ctx['lab_results'] = $labs;
+		}
+		if (($meds = $this->meds->aiAggregate($uid)) !== null) {
+			$ctx['medications_and_supplements'] = $meds; // only with the person's own opt-in for this data
 		}
 		$lang = $this->settings->lang($uid);
 		try {
@@ -508,8 +518,11 @@ class DataService {
 			if (($labs = $this->labs->aiAggregate($uid)) !== null) {
 				$ctx['lab_results'] = $labs; // only aggregates, only with the administrator's and the person's consent
 			}
+			if (($meds = $this->meds->aiAggregate($uid)) !== null) {
+				$ctx['medications_and_supplements'] = $meds; // only with the person's own opt-in for this data
+			}
 			if ($kind === 'doctorq') {
-				$lang = in_array((string)($in['lang'] ?? ''), ['de', 'en', 'it'], true) ? (string)$in['lang'] : $this->settings->reportLang($uid);
+				$lang = in_array((string)($in['lang'] ?? ''), Messages::LANGS, true) ? (string)$in['lang'] : $this->settings->reportLang($uid);
 				$messages = AiTasks::doctorMessages($ctx, $lang);
 			} else {
 				$messages = AiTasks::checkupMessages($ctx, $lang);
@@ -563,15 +576,15 @@ class DataService {
 	public function export(string $uid): array {
 		return ['app' => 'healthcheck', 'exported_at' => gmdate('c'), 'units' => ['bp' => 'mmHg', 'glucose' => 'mg/dL', 'sleep' => 'minutes', 'lab_reports' => 'canonical unit of each analyte, see docs/LABS.md'],
 			'days' => $this->store->days($uid), 'workouts' => $this->store->workouts($uid),
-			'weights' => $this->store->weights($uid), 'measures' => $this->store->measures($uid), 'checkins' => $this->store->checkins($uid), 'lab_reports' => $this->labs->exportDoc($uid), 'ai_reports' => $this->store->aiReports($uid, 100)];
+			'weights' => $this->store->weights($uid), 'measures' => $this->store->measures($uid), 'checkins' => $this->store->checkins($uid), 'lab_reports' => $this->labs->exportDoc($uid), 'medications' => $this->meds->exportDoc($uid), 'ai_reports' => $this->store->aiReports($uid, 100)];
 	}
 
 	public function deleteAll(string $uid, bool $calendar): array {
-		$out = $this->store->deleteAll($uid);
+		$out = $this->store->deleteAll($uid) + $this->meds->deleteAll($uid);
 		if ($calendar) {
 			$out['calendar'] = $this->calendar->remove($uid);
 		}
-		foreach (['import_lock', 'failed', 'stale_notified'] as $k) {
+		foreach (['import_lock', 'failed', 'stale_notified', 'warn_sens', 'warn_notify', 'warn_webhook', 'warn_quiet_from', 'warn_quiet_to', 'warn_ep_notif', 'warn_ep_hook'] as $k) {
 			$this->settings->del($uid, $k);
 		}
 		$this->android->unpair($uid);

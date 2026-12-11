@@ -127,11 +127,11 @@ class Settings {
 		$bad = [];
 		if (array_key_exists('lang', $in)) {
 			$l = (string)$in['lang'];
-			in_array($l, ['', 'de', 'en', 'it'], true) ? $this->set($uid, 'lang', $l) : $bad[] = 'lang';
+			in_array($l, ['', 'de', 'en', 'it', 'es'], true) ? $this->set($uid, 'lang', $l) : $bad[] = 'lang';
 		}
 		if (array_key_exists('reportLang', $in)) {
 			$l = (string)$in['reportLang'];
-			in_array($l, ['', 'de', 'en', 'it'], true) ? $this->set($uid, 'report_lang', $l) : $bad[] = 'reportLang';
+			in_array($l, ['', 'de', 'en', 'it', 'es'], true) ? $this->set($uid, 'report_lang', $l) : $bad[] = 'reportLang';
 		}
 		foreach (['calendarSync' => 'calendar_sync', 'calendarDaily' => 'calendar_daily', 'notifyImport' => 'notify_import', 'nudges' => 'nudges'] as $k => $key) {
 			if (array_key_exists($k, $in)) {

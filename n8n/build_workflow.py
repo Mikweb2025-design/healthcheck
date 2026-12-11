@@ -21,7 +21,7 @@ return [{ json: { trigger: b.event } }];
 PROMPT = r"""
 // Builds the prompt from aggregates only. Deltas are computed here, the model must only phrase them.
 const s = $input.first().json;
-const LN = { de: 'German', it: 'Italian', en: 'English' };
+const LN = { de: 'German', it: 'Italian', es: 'Spanish', en: 'English' };
 const L = LN[s.lang] || 'English';
 const LR = LN[s.report_lang || s.lang] || L;
 const hm = v => v === null || v === undefined ? null : Math.floor(Math.round(v) / 60) + ' h ' + String(Math.round(v) % 60).padStart(2, '0') + ' min';
@@ -55,39 +55,41 @@ const w = s.summary.workouts;
 lines.push(`Workouts last 7 days: ${w.count} (${w.minutes} min, ${w.distance_km} km, ${w.kcal} kcal) by type ${JSON.stringify(w.by_activity)}`);
 const trend = s.summary.weeks.map(x => `${x.to}: RHR ${r1(x.resting_hr, 1)}, sleep ${hm(x.sleep_total)}, deep ${hm(x.sleep_deep)}, steps ${r1(x.steps, 0)}, SpO2 ${x.spo2_avg === null ? null : r1(x.spo2_avg * 100, 1)}%`).join('\n');
 const rings = s.summary.rings;
-const lk = ['de', 'it', 'en'].includes(s.lang) ? s.lang : 'en';
+const lk = ['de', 'it', 'es', 'en'].includes(s.lang) ? s.lang : 'en';
 // ready-made wording: the model never compares values with goals and never sees internal field names
 const STATUS = {
   en: { met: 'goal reached', close: 'almost reached', below: 'below the goal', above: 'above the limit', over_target: 'above the target weight', under_target: 'below the target weight' },
   de: { met: 'Ziel erreicht', close: 'fast erreicht', below: 'unter dem Ziel', above: 'über dem Grenzwert', over_target: 'über dem Zielgewicht', under_target: 'unter dem Zielgewicht' },
   it: { met: 'obiettivo raggiunto', close: 'quasi raggiunto', below: 'sotto l’obiettivo', above: 'sopra il limite', over_target: 'sopra il peso obiettivo', under_target: 'sotto il peso obiettivo' },
+  es: { met: 'objetivo alcanzado', close: 'casi alcanzado', below: 'por debajo del objetivo', above: 'por encima del límite', over_target: 'por encima del peso objetivo', under_target: 'por debajo del peso objetivo' },
 }[lk];
 const GOALNAME = {
   en: { sleep_per_night: 'sleep per night', steps_per_day: 'steps per day', active_energy_per_day: 'active energy per day', workouts_per_week: 'workouts per week', target_weight: 'target weight' },
   de: { sleep_per_night: 'Schlaf pro Nacht', steps_per_day: 'Schritte pro Tag', active_energy_per_day: 'aktive Energie pro Tag', workouts_per_week: 'Trainings pro Woche', target_weight: 'Zielgewicht' },
   it: { sleep_per_night: 'sonno per notte', steps_per_day: 'passi al giorno', active_energy_per_day: 'energia attiva al giorno', workouts_per_week: 'allenamenti a settimana', target_weight: 'peso obiettivo' },
+  es: { sleep_per_night: 'sueño por noche', steps_per_day: 'pasos al día', active_energy_per_day: 'energía activa al día', workouts_per_week: 'entrenamientos por semana', target_weight: 'peso objetivo' },
 }[lk];
 const goalCheck = Object.keys(s.goal_check || {}).map(k => {
   const g = s.goal_check[k];
   return { goal_name: GOALNAME[k] || 'goal', goal: g.goal, this_week: g.period_average !== undefined ? g.period_average : g.last_weigh_in, status: STATUS[g.verdict] || g.status || g.verdict };
 });
 const CORR = {
-  sleep_rhr: { en: 'sleep duration and resting heart rate on the same day', de: 'Schlafdauer und Ruhepuls am selben Tag', it: 'durata del sonno e frequenza cardiaca a riposo lo stesso giorno' },
-  sleep_rhr_next: { en: 'sleep duration and resting heart rate the next day', de: 'Schlafdauer und Ruhepuls am Folgetag', it: 'durata del sonno e frequenza cardiaca a riposo il giorno dopo' },
-  steps_deep: { en: 'steps and the deep sleep share of the following night', de: 'Schritte und Tiefschlafanteil der folgenden Nacht', it: 'passi e quota di sonno profondo della notte seguente' },
-  steps_sleep: { en: 'steps and the sleep duration of the following night', de: 'Schritte und Schlafdauer der folgenden Nacht', it: 'passi e durata del sonno della notte seguente' },
-  kcal_rhr_next: { en: 'active energy and resting heart rate the next day', de: 'aktive Energie und Ruhepuls am Folgetag', it: 'energia attiva e frequenza cardiaca a riposo il giorno dopo' },
-  bedtime_sleep: { en: 'bedtime and sleep duration', de: 'Einschlafzeit und Schlafdauer', it: 'ora di addormentamento e durata del sonno' },
-  workout_weight: { en: 'workout minutes per week and the weight change of the following week', de: 'Trainingsminuten pro Woche und Gewichtsänderung der Folgewoche', it: 'minuti di allenamento a settimana e variazione di peso la settimana dopo' },
+  sleep_rhr: { en: 'sleep duration and resting heart rate on the same day', de: 'Schlafdauer und Ruhepuls am selben Tag', it: 'durata del sonno e frequenza cardiaca a riposo lo stesso giorno', es: 'duración del sueño y frecuencia cardíaca en reposo el mismo día' },
+  sleep_rhr_next: { en: 'sleep duration and resting heart rate the next day', de: 'Schlafdauer und Ruhepuls am Folgetag', it: 'durata del sonno e frequenza cardiaca a riposo il giorno dopo', es: 'duración del sueño y frecuencia cardíaca en reposo al día siguiente' },
+  steps_deep: { en: 'steps and the deep sleep share of the following night', de: 'Schritte und Tiefschlafanteil der folgenden Nacht', it: 'passi e quota di sonno profondo della notte seguente', es: 'pasos y proporción de sueño profundo de la noche siguiente' },
+  steps_sleep: { en: 'steps and the sleep duration of the following night', de: 'Schritte und Schlafdauer der folgenden Nacht', it: 'passi e durata del sonno della notte seguente', es: 'pasos y duración del sueño de la noche siguiente' },
+  kcal_rhr_next: { en: 'active energy and resting heart rate the next day', de: 'aktive Energie und Ruhepuls am Folgetag', it: 'energia attiva e frequenza cardiaca a riposo il giorno dopo', es: 'energía activa y frecuencia cardíaca en reposo al día siguiente' },
+  bedtime_sleep: { en: 'bedtime and sleep duration', de: 'Einschlafzeit und Schlafdauer', it: 'ora di addormentamento e durata del sonno', es: 'hora de acostarse y duración del sueño' },
+  workout_weight: { en: 'workout minutes per week and the weight change of the following week', de: 'Trainingsminuten pro Woche und Gewichtsänderung der Folgewoche', it: 'minuti di allenamento a settimana e variazione di peso la settimana dopo', es: 'minutos de entrenamiento por semana y cambio de peso de la semana siguiente' },
 };
-const STR = { en: { none: 'none', weak: 'weak', moderate: 'moderate', strong: 'clear' }, de: { none: 'keiner', weak: 'schwach', moderate: 'mittel', strong: 'deutlich' }, it: { none: 'nessuna', weak: 'debole', moderate: 'moderata', strong: 'netta' } };
+const STR = { en: { none: 'none', weak: 'weak', moderate: 'moderate', strong: 'clear' }, de: { none: 'keiner', weak: 'schwach', moderate: 'mittel', strong: 'deutlich' }, it: { none: 'nessuna', weak: 'debole', moderate: 'moderata', strong: 'netta' }, es: { none: 'ninguna', weak: 'débil', moderate: 'moderada', strong: 'clara' } };
 const HINT = {
-  rhr_up: { en: p => `resting heart rate at ${p.value} bpm or more on ${p.days} days in a row, at least 5 above the usual ${p.base} bpm`, de: p => `Ruhepuls an ${p.days} Tagen in Folge bei ${p.value} bpm oder mehr, mindestens 5 über dem üblichen ${p.base} bpm`, it: p => `frequenza cardiaca a riposo di ${p.value} bpm o più per ${p.days} giorni di fila, almeno 5 sopra il solito ${p.base} bpm` },
-  spo2_drop: { en: p => `night oxygen saturation lower than usual (avg ${p.value} %, minimum ${p.min} %)`, de: p => `nächtliche Sauerstoffsättigung niedriger als üblich (Ø ${p.value} %, Minimum ${p.min} %)`, it: p => `saturazione notturna più bassa del solito (media ${p.value} %, minimo ${p.min} %)` },
-  deep_drop: { en: p => `deep sleep share ${p.value} % over 7 nights (usually ${p.base} %)`, de: p => `Tiefschlafanteil ${p.value} % in 7 Nächten (sonst ${p.base} %)`, it: p => `quota di sonno profondo ${p.value} % in 7 notti (di solito ${p.base} %)` },
-  sleep_short: { en: p => `average sleep only ${hm(p.value)} over ${p.nights} nights`, de: p => `Schlaf im Schnitt nur ${hm(p.value)} in ${p.nights} Nächten`, it: p => `sonno medio di soli ${hm(p.value)} in ${p.nights} notti` },
-  steps_drop: { en: p => `clearly fewer steps than usual (avg ${p.value} instead of ${p.base})`, de: p => `deutlich weniger Schritte als sonst (Ø ${p.value} statt ${p.base})`, it: p => `molti meno passi del solito (media ${p.value} invece di ${p.base})` },
-  weight_change: { en: p => `weight changed by ${p.pct} % since ${p.since} (${p.base} to ${p.value} kg)`, de: p => `Gewicht seit ${p.since} um ${p.pct} % verändert (${p.base} auf ${p.value} kg)`, it: p => `peso cambiato del ${p.pct} % dal ${p.since} (da ${p.base} a ${p.value} kg)` },
+  rhr_up: { en: p => `resting heart rate at ${p.value} bpm or more on ${p.days} days in a row, at least 5 above the usual ${p.base} bpm`, de: p => `Ruhepuls an ${p.days} Tagen in Folge bei ${p.value} bpm oder mehr, mindestens 5 über dem üblichen ${p.base} bpm`, it: p => `frequenza cardiaca a riposo di ${p.value} bpm o più per ${p.days} giorni di fila, almeno 5 sopra il solito ${p.base} bpm`, es: p => `frecuencia cardíaca en reposo de ${p.value} bpm o más durante ${p.days} días seguidos, al menos 5 por encima de lo habitual (${p.base} bpm)` },
+  spo2_drop: { en: p => `night oxygen saturation lower than usual (avg ${p.value} %, minimum ${p.min} %)`, de: p => `nächtliche Sauerstoffsättigung niedriger als üblich (Ø ${p.value} %, Minimum ${p.min} %)`, it: p => `saturazione notturna più bassa del solito (media ${p.value} %, minimo ${p.min} %)`, es: p => `saturación de oxígeno nocturna más baja de lo habitual (media ${p.value} %, mínimo ${p.min} %)` },
+  deep_drop: { en: p => `deep sleep share ${p.value} % over 7 nights (usually ${p.base} %)`, de: p => `Tiefschlafanteil ${p.value} % in 7 Nächten (sonst ${p.base} %)`, it: p => `quota di sonno profondo ${p.value} % in 7 notti (di solito ${p.base} %)`, es: p => `proporción de sueño profundo del ${p.value} % en 7 noches (normalmente ${p.base} %)` },
+  sleep_short: { en: p => `average sleep only ${hm(p.value)} over ${p.nights} nights`, de: p => `Schlaf im Schnitt nur ${hm(p.value)} in ${p.nights} Nächten`, it: p => `sonno medio di soli ${hm(p.value)} in ${p.nights} notti`, es: p => `sueño medio de solo ${hm(p.value)} en ${p.nights} noches` },
+  steps_drop: { en: p => `clearly fewer steps than usual (avg ${p.value} instead of ${p.base})`, de: p => `deutlich weniger Schritte als sonst (Ø ${p.value} statt ${p.base})`, it: p => `molti meno passi del solito (media ${p.value} invece di ${p.base})`, es: p => `claramente menos pasos de lo habitual (media de ${p.value} en lugar de ${p.base})` },
+  weight_change: { en: p => `weight changed by ${p.pct} % since ${p.since} (${p.base} to ${p.value} kg)`, de: p => `Gewicht seit ${p.since} um ${p.pct} % verändert (${p.base} auf ${p.value} kg)`, it: p => `peso cambiato del ${p.pct} % dal ${p.since} (da ${p.base} a ${p.value} kg)`, es: p => `peso modificado un ${p.pct} % desde el ${p.since} (de ${p.base} a ${p.value} kg)` },
 };
 const hints = (s.summary.warnings || []).map(w => HINT[w.key] ? HINT[w.key][lk](w.params || {}) : null).filter(Boolean);
 const facts = {
@@ -145,19 +147,25 @@ const plan = j.plan && Array.isArray(j.plan.days) ? {
 const summaryText = clean(j.summary, 3000), doctorText = clean(j.doctor, 3000);
 const p = s.summary.period, lang = s.lang, rlang = s.report_lang || s.lang;
 const TX = {
-  de: { week: 'Wochenbericht', doc: 'Arztbericht', kw: 'KW', period: 'Zeitraum', days: 'Tage mit Daten', sum: 'Zusammenfassung', tips: 'Tipps', plan: 'Plan für die nächste Woche',
+  de: { dl: 'de', week: 'Wochenbericht', doc: 'Arztbericht', kw: 'KW', period: 'Zeitraum', days: 'Tage mit Daten', sum: 'Zusammenfassung', tips: 'Tipps', plan: 'Plan für die nächste Woche',
     docpar: 'Zusammenfassung für das ärztliche Gespräch', keys: 'Kennzahlen (Mittelwerte)', d7: '7 Tage', d28: '28 Tage davor', disc: 'Kein medizinischer Rat. Selbst erhobene Werte einer Verbraucher-Smartwatch, keine Diagnose; bei anhaltenden Auffälligkeiten ärztlich abklären lassen.',
     bed: 'Schlafenszeit', train: 'Training', easy: 'locker', rest: 'Ruhetag', model: 'Modell', wo: 'Trainings', src: 'Quelle: Apple-Health-Export (Smartwatch)',
     m: ['Ruhepuls (bpm)', 'SpO₂ (%)', 'Schlaf', 'Tiefschlaf', 'Schritte/Tag', 'Aktive kcal/Tag', 'Gewicht (kg)', 'VO₂max'], dec: ',',
     wt: 'Gewicht', wlast: 'Letzte Wiegung', w30: 'Änderung 30 Tage', w90: 'Änderung 90 Tage', fat: 'Körperfett', rate: 'Tempo', eta: 'Ziel', week_u: 'Woche', corr: 'Zusammenhänge (90 Tage, berechnet)', corrnote: 'Korrelation ist keine Ursache.',
     cs: { none: 'kein', weak: 'schwach', moderate: 'mittel', strong: 'deutlich' } },
-  it: { week: 'Report settimanale', doc: 'Report per il medico', kw: 'sett.', period: 'Periodo', days: 'giorni con dati', sum: 'Riepilogo', tips: 'Consigli', plan: 'Piano per la prossima settimana',
+  it: { dl: 'it', week: 'Report settimanale', doc: 'Report per il medico', kw: 'sett.', period: 'Periodo', days: 'giorni con dati', sum: 'Riepilogo', tips: 'Consigli', plan: 'Piano per la prossima settimana',
     docpar: 'Riepilogo per il medico', keys: 'Valori chiave (medie)', d7: '7 giorni', d28: '28 giorni prima', disc: 'Non è un consiglio medico. Valori rilevati da uno smartwatch di consumo, nessuna diagnosi; per anomalie persistenti rivolgersi a un medico.',
     bed: 'Ora di dormire', train: 'allenamento', easy: 'leggero', rest: 'riposo', model: 'Modello', wo: 'Allenamenti', src: 'Fonte: esportazione Apple Salute (smartwatch)',
     m: ['FC a riposo (bpm)', 'SpO₂ (%)', 'Sonno', 'Sonno profondo', 'Passi/giorno', 'kcal attive/giorno', 'Peso (kg)', 'VO₂max'], dec: ',',
     wt: 'Peso', wlast: 'Ultima pesata', w30: 'Variazione 30 giorni', w90: 'Variazione 90 giorni', fat: 'Grasso corporeo', rate: 'Ritmo', eta: 'Obiettivo', week_u: 'settimana', corr: 'Relazioni (90 giorni, calcolate)', corrnote: 'Correlazione non significa causa.',
     cs: { none: 'nessuna', weak: 'debole', moderate: 'moderata', strong: 'netta' } },
-  en: { week: 'Weekly report', doc: 'Doctor report', kw: 'week', period: 'Period', days: 'days with data', sum: 'Summary', tips: 'Tips', plan: 'Plan for next week',
+  es: { week: 'Informe semanal', doc: 'Informe para el médico', kw: 'semana', period: 'Periodo', days: 'días con datos', sum: 'Resumen', tips: 'Consejos', plan: 'Plan para la próxima semana', dl: 'es',
+    docpar: 'Resumen para la consulta médica', keys: 'Cifras clave (medias)', d7: '7 días', d28: '28 días antes', disc: 'No es un consejo médico. Valores registrados por la propia persona con un reloj inteligente de consumo, no un diagnóstico; ante anomalías persistentes, consulta con un médico.',
+    bed: 'Hora de acostarse', train: 'entrenamiento', easy: 'suave', rest: 'día de descanso', model: 'Modelo', wo: 'Entrenamientos', src: 'Fuente: exportación de Apple Salud (reloj inteligente)',
+    m: ['FC en reposo (bpm)', 'SpO₂ (%)', 'Sueño', 'Sueño profundo', 'Pasos/día', 'kcal activas/día', 'Peso (kg)', 'VO₂máx'], dec: ',',
+    wt: 'Peso', wlast: 'Último peso registrado', w30: 'Cambio en 30 días', w90: 'Cambio en 90 días', fat: 'Grasa corporal', rate: 'Ritmo', eta: 'Objetivo', week_u: 'semana', corr: 'Relaciones (90 días, calculadas)', corrnote: 'Correlación no implica causalidad.',
+    cs: { none: 'ninguna', weak: 'débil', moderate: 'moderada', strong: 'clara' } },
+  en: { dl: 'en', week: 'Weekly report', doc: 'Doctor report', kw: 'week', period: 'Period', days: 'days with data', sum: 'Summary', tips: 'Tips', plan: 'Plan for next week',
     docpar: 'Summary for the physician', keys: 'Key figures (means)', d7: '7 days', d28: '28 days before', disc: 'Not medical advice. Self-recorded values of a consumer smartwatch, no diagnosis; see a doctor about persistent anomalies.',
     bed: 'Bedtime', train: 'training', easy: 'easy', rest: 'rest day', model: 'Model', wo: 'Workouts', src: 'Source: Apple Health export (smartwatch)',
     m: ['Resting HR (bpm)', 'SpO₂ (%)', 'Sleep', 'Deep sleep', 'Steps/day', 'Active kcal/day', 'Weight (kg)', 'VO₂max'], dec: '.',
@@ -165,7 +173,7 @@ const TX = {
     cs: { none: 'none', weak: 'weak', moderate: 'moderate', strong: 'clear' } },
 };
 const T = TX[lang] || TX.en, R = TX[rlang] || TX.en;
-const dmy = (iso, l) => l === 'en' ? iso : iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4);
+const dmy = (iso, l) => l === 'en' ? iso : iso.slice(8, 10) + (l === 'es' ? '/' : '.') + iso.slice(5, 7) + (l === 'es' ? '/' : '.') + iso.slice(0, 4);
 const m = s.summary.metrics;
 const num = (v, d, X) => v === null || v === undefined ? '–' : Number(v).toFixed(d).replace('.', X.dec);
 const rowsFor = X => [[0, m.resting_hr, v => num(v, 1, X)], [1, m.spo2_avg, v => num(v * 100, 1, X)], [2, m.sleep_total, hm], [3, m.sleep_deep, hm],
@@ -174,19 +182,21 @@ const rowsFor = X => [[0, m.resting_hr, v => num(v, 1, X)], [1, m.spo2_avg, v =>
 const kind = k => T[k] || k;
 const W = s.weight && s.weight.has ? s.weight : null;
 const sg = (v, X) => v === null || v === undefined ? '–' : (v > 0 ? '+' : '') + num(v, 1, X) + ' kg';
-const wRows = X => !W ? [] : [[X.wlast, num(W.last.kg, 1, X) + ' kg · ' + dmy(W.last.day, X === TX.en ? 'en' : 'de')], [X.w30, sg(W.change['30'] ? W.change['30'].kg : null, X)], [X.w90, sg(W.change['90'] ? W.change['90'].kg : null, X)],
-  ['BMI', W.bmi ? num(W.bmi.value, 1, X) : '–'], [X.fat, W.bodyfat ? num(W.bodyfat.pct, 1, X) + ' %' : '–'], [X.rate, W.rate_kg_week === null ? '–' : (W.rate_kg_week > 0 ? '+' : '') + num(W.rate_kg_week, 2, X) + ' kg/' + X.week_u],
-  [X.eta, W.goal ? num(W.goal, 1, X) + ' kg' + (W.eta && W.eta.date ? ' → ' + dmy(W.eta.date, X === TX.en ? 'en' : 'de') : '') : '–']];
+const wRows = X => !W ? [] : [[X.wlast, num(W.last.kg, 1, X) + ' kg · ' + dmy(W.last.day, X.dl)], [X.w30, sg(W.change['30'] ? W.change['30'].kg : null, X)], [X.w90, sg(W.change['90'] ? W.change['90'].kg : null, X)],
+  [X.dl === 'es' ? 'IMC' : 'BMI', W.bmi ? num(W.bmi.value, 1, X) : '–'], [X.fat, W.bodyfat ? num(W.bodyfat.pct, 1, X) + ' %' : '–'], [X.rate, W.rate_kg_week === null ? '–' : (W.rate_kg_week > 0 ? '+' : '') + num(W.rate_kg_week, 2, X) + ' kg/' + X.week_u],
+  [X.eta, W.goal ? num(W.goal, 1, X) + ' kg' + (W.eta && W.eta.date ? ' → ' + dmy(W.eta.date, X.dl) : '') : '–']];
 const corr = (s.correlations_90d ? s.correlations_90d.pairs : []).filter(c => c.strength !== 'none').sort((a, b) => Math.abs(b.r) - Math.abs(a.r)).slice(0, 4);
 const CL = {
   de: { sleep_rhr: 'Schlafdauer ↔ Ruhepuls (selber Tag)', sleep_rhr_next: 'Schlafdauer ↔ Ruhepuls (Folgetag)', steps_deep: 'Schritte ↔ Tiefschlafanteil (folgende Nacht)', steps_sleep: 'Schritte ↔ Schlafdauer (folgende Nacht)',
     kcal_rhr_next: 'Aktive Energie ↔ Ruhepuls (Folgetag)', bedtime_sleep: 'Einschlafzeit ↔ Schlafdauer', workout_weight: 'Trainingsminuten/Woche ↔ Gewichtsänderung (Folgewoche)' },
   it: { sleep_rhr: 'Durata del sonno ↔ FC a riposo (stesso giorno)', sleep_rhr_next: 'Durata del sonno ↔ FC a riposo (giorno dopo)', steps_deep: 'Passi ↔ quota di sonno profondo (notte seguente)', steps_sleep: 'Passi ↔ durata del sonno (notte seguente)',
     kcal_rhr_next: 'Energia attiva ↔ FC a riposo (giorno dopo)', bedtime_sleep: 'Ora di addormentamento ↔ durata del sonno', workout_weight: 'Minuti di allenamento/settimana ↔ variazione di peso (settimana dopo)' },
+  es: { sleep_rhr: 'Duración del sueño ↔ FC en reposo (mismo día)', sleep_rhr_next: 'Duración del sueño ↔ FC en reposo (día siguiente)', steps_deep: 'Pasos ↔ proporción de sueño profundo (noche siguiente)', steps_sleep: 'Pasos ↔ duración del sueño (noche siguiente)',
+    kcal_rhr_next: 'Energía activa ↔ FC en reposo (día siguiente)', bedtime_sleep: 'Hora de acostarse ↔ duración del sueño', workout_weight: 'Minutos de entrenamiento/semana ↔ cambio de peso (semana siguiente)' },
   en: { sleep_rhr: 'Sleep duration ↔ resting HR (same day)', sleep_rhr_next: 'Sleep duration ↔ resting HR (next day)', steps_deep: 'Steps ↔ deep sleep share (next night)', steps_sleep: 'Steps ↔ sleep duration (next night)',
     kcal_rhr_next: 'Active energy ↔ resting HR (next day)', bedtime_sleep: 'Bedtime ↔ sleep duration', workout_weight: 'Workout minutes/week ↔ weight change (next week)' },
 };
-const cLines = X => corr.map(c => `${((X === TX.de ? CL.de : X === TX.it ? CL.it : CL.en)[c.key]) || (c.x + ' ↔ ' + c.y)}: r = ${num(c.r, 2, X)}, n = ${c.n} (${X.cs[c.strength]})`);
+const cLines = X => corr.map(c => `${(CL[X.dl][c.key]) || (c.x + ' ↔ ' + c.y)}: r = ${num(c.r, 2, X)}, n = ${c.n} (${X.cs[c.strength]})`);
 const wMd = X => !W ? '' : `\n\n## ${X.wt}\n\n| | |\n|---|---|\n` + wRows(X).map(r => `| ${r[0]} | ${r[1]} |`).join('\n');
 const cMd = X => !corr.length ? '' : `\n\n## ${X.corr}\n\n` + cLines(X).map(l => '- ' + l).join('\n') + `\n\n${X.corrnote}`;
 const wHtml = X => !W ? '' : `<h2>${esc(X.wt)}</h2><table>${wRows(X).map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('')}</table>`;

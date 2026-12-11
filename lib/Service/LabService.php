@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\HealthCheck\Service;
 
+use OCA\HealthCheck\Domain\EarlyWarning;
 use OCA\HealthCheck\Domain\HabitLab;
 use OCA\HealthCheck\Domain\HabitTags;
 use OCA\HealthCheck\Domain\Insights;
@@ -134,7 +135,7 @@ class LabService {
 			'readiness' => $lab['load']['readiness']['score'] ?? null, 'readiness_suggestion' => $lab['load']['readiness']['suggestion'] ?? null,
 			'sleep_score' => $lab['sleep']['score']['value'] ?? null, 'sleep_minutes' => $sleepRow['sleep_total'] ?? null, 'sleep_debt_min' => $lab['sleep']['debt']['minutes'] ?? null,
 			'bedtime' => $lab['sleep']['tonight']['bedtime'] ?? null,
-			'radar_level' => $radar['level'] ?? null, 'steps' => $last['steps'] ?? null, 'resting_hr' => $last['resting_hr'] ?? null,
+			'radar_level' => $radar['level'] ?? null, 'early_warning_level' => EarlyWarning::compute($rows)['level'] ?? null, 'steps' => $last['steps'] ?? null, 'resting_hr' => $last['resting_hr'] ?? null,
 			'acwr' => $lab['load']['acwr']['value'] ?? null, 'form' => $lab['load']['fitness']['form'] ?? null,
 		];
 	}

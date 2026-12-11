@@ -89,7 +89,7 @@ workout,Running,,2026-11-28 18:00,2026-11-28 18:40,Strava,
 * **Types:** `steps`, `distance`, `active_energy`, `flights`, `heart_rate`, `resting_hr`, `hrv`, `spo2`, `weight`,
   `body_fat`, `vo2max`, `sleep`, `blood_pressure` (value `128/82`, or columns `systolic`/`diastolic`),
   `bp_systolic`, `bp_diastolic`, `blood_glucose`, `workout`. HealthKit identifiers (`HKQuantityTypeIdentifierStepCount`),
-  Health Connect record names (`StepsRecord`, `BloodPressureRecord`, …) and English/German/Italian display names work too.
+  Health Connect record names (`StepsRecord`, `BloodPressureRecord`, …) and English/German/Italian/Spanish display names work too.
 * **Dates:** ISO 8601 (`2026-11-28T08:00:00+01:00`), `2026-11-28 08:00`, `28.11.2026 08:00`, `28/11/2026 08:00`.
   Without an offset the time zone of your Nextcloud account is used.
 * **Numbers:** decimal point or comma; units glued to the value (`62 bpm`) are fine.

@@ -5,7 +5,7 @@
   var root = document.getElementById('hc-admin');
   if (!root) { return; }
   var L = ((document.documentElement.lang || 'en').slice(0, 2));
-  if (['de', 'it'].indexOf(L) < 0) { L = 'en'; }
+  if (['de', 'it', 'es'].indexOf(L) < 0) { L = 'en'; }
   var T = {
     en: { title: 'Health Check', intro: 'App-wide settings. Health data stays per user; administrators cannot read it here.', access: 'Access', groups: 'Limit to groups', groups_hint: 'Nobody ticked = every user of this Nextcloud can use the app. (Nextcloud’s own “enable for specific groups” in Apps works too.)',
       ai: 'AI', ai_on: 'Enable AI features', provider: 'Provider', url: 'Endpoint (OpenAI-compatible chat completions)', model: 'Model', key: 'API key', key_set: 'A key is saved. Leave empty to keep it.', key_none: 'No key saved', key_clear: 'Remove saved key', key_hint: 'Stored as a sensitive value. Not needed for a local model such as Ollama.',
@@ -30,10 +30,18 @@
       reports: 'Report settimanale', mode: 'Chi scrive il report settimanale', m_n8n: 'Un’automazione (webhook n8n di ogni utente)', m_builtin: 'Questo server, con l’IA sopra (lunedì mattina, nessuna automazione necessaria)',
       integ: 'Integrazioni', ingest: 'Consenti l’invio giornaliero dal telefono (Comandi rapidi iPhone, app di automazione Android)', webhooks: 'Consenti agli utenti un webhook verso un’automazione', sharing: 'Consenti link di condivisione a tempo (pagine pubbliche senza accesso, sola lettura, ad es. per il medico)',
       defaults: 'Valori predefiniti per gli utenti', dlang: 'Lingua dell’app se la lingua di Nextcloud non è supportata', rlang: 'Lingua del referto per il medico (vuoto = come l’app)', same: 'come l’app',
-      stats: 'Utilizzo', users: 'Utenti dell’app', calls: 'Richieste IA nelle ultime 24 ore', save: 'Salva', saved: 'Salvato', err: 'Salvataggio non riuscito: ', ai_ready: 'L’IA è pronta', ai_off: 'L’IA non è ancora utilizzabile (spenta, oppure mancano endpoint, modello o chiave)', local_hint: 'Un indirizzo locale richiede allow_local_remote_servers in config.php.' }
+      stats: 'Utilizzo', users: 'Utenti dell’app', calls: 'Richieste IA nelle ultime 24 ore', save: 'Salva', saved: 'Salvato', err: 'Salvataggio non riuscito: ', ai_ready: 'L’IA è pronta', ai_off: 'L’IA non è ancora utilizzabile (spenta, oppure mancano endpoint, modello o chiave)', local_hint: 'Un indirizzo locale richiede allow_local_remote_servers in config.php.' },
+    es: { title: 'Health Check', intro: 'Ajustes de toda la app. Los datos de salud se guardan por persona; los administradores no pueden leerlos aquí.', access: 'Acceso', groups: 'Limitar a grupos', groups_hint: 'Si no marcas ninguno, cualquier usuario de este Nextcloud puede usar la app. (También funciona “activar para grupos específicos” en Apps de Nextcloud.)',
+      ai: 'IA', ai_on: 'Activar las funciones de IA', provider: 'Proveedor', url: 'Endpoint (chat completions compatible con OpenAI)', model: 'Modelo', key: 'Clave de API', key_set: 'Hay una clave guardada. Déjalo vacío para conservarla.', key_none: 'No hay ninguna clave guardada', key_clear: 'Eliminar la clave guardada', key_hint: 'Se guarda como valor sensible. No hace falta para un modelo local como Ollama.',
+      chat: 'Permitir el chat “Pregunta a tus datos”', tasks: 'Permitir el chequeo con IA, las explicaciones y las preguntas para el médico', labs: 'Permitir que las personas compartan con la IA datos agregados de sus análisis de sangre (cada persona también debe activarlo; nunca los informes originales)', per_hour: 'Solicitudes por persona y hora', per_day: 'Solicitudes por persona y día', tokens: 'Longitud máxima de la respuesta (tokens)', timeout: 'Tiempo de espera (segundos)',
+      test: 'Probar la conexión', testing: 'Probando…', test_ok: 'Funciona', test_fail: 'Ha fallado',
+      reports: 'Informe semanal', mode: 'Quién escribe el informe semanal', m_n8n: 'Una automatización (webhook de n8n de cada persona)', m_builtin: 'Este servidor, con la IA de arriba (lunes por la mañana, sin necesidad de automatización)',
+      integ: 'Integraciones', ingest: 'Permitir el envío diario desde el teléfono (Atajos del iPhone, apps de automatización de Android)', webhooks: 'Permitir que los usuarios configuren un webhook hacia una automatización', sharing: 'Permitir enlaces de solo lectura con caducidad (páginas públicas sin inicio de sesión, p. ej. para un médico)',
+      defaults: 'Valores predeterminados para los usuarios', dlang: 'Idioma de la app cuando no se admite el idioma de Nextcloud', rlang: 'Idioma del informe para el médico (vacío = el mismo que el de la app)', same: 'el mismo que el de la app',
+      stats: 'Uso', users: 'Usuarios de la app', calls: 'Solicitudes de IA en las últimas 24 horas', save: 'Guardar', saved: 'Guardado', err: 'No se pudo guardar: ', ai_ready: 'La IA está lista', ai_off: 'La IA aún no se puede usar (desactivada, o falta el endpoint, el modelo o la clave)', local_hint: 'Una dirección local requiere allow_local_remote_servers en config.php.' }
   }[L];
   var PROV = { ionos: 'IONOS AI Model Hub', openai: 'OpenAI', anthropic: 'Claude (Anthropic API)', mistral: 'Mistral', opencode: 'OpenCode (on this server, via bridge)', openrouter: 'OpenRouter', ollama: 'Ollama (local)', custom: 'Custom' };
-  var LANGS = { de: 'Deutsch', en: 'English', it: 'Italiano' };
+  var LANGS = { de: 'Deutsch', en: 'English', it: 'Italiano', es: 'Español' };
 
   function url(p) { return (window.OC && OC.generateUrl) ? OC.generateUrl('/apps/healthcheck' + p) : '/index.php/apps/healthcheck' + p; }
   function tok() { return (window.OC && OC.requestToken) || (document.head && document.head.getAttribute('data-requesttoken')) || ''; }

@@ -11,7 +11,8 @@
     var s = Number(v).toFixed(dec || 0);
     var parts = s.split('.');
     var sep = l === 'en' ? ',' : '.';
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    /* es-ES groups only from five digits on: 9420, but 12.345 */
+    if (!(l === 'es' && parts[0].replace('-', '').length < 5)) { parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, sep); }
     return parts.length > 1 ? parts[0] + (l === 'en' ? '.' : ',') + parts[1] : parts[0];
   }
   /* minutes -> "7 h 12" (compact) or "7 h 12 min" */
@@ -27,12 +28,14 @@
   function day(iso, l) {
     if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) { return iso || '–'; }
     l = l || lang();
-    return l === 'en' ? iso : iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.' + iso.slice(0, 4);
+    var dot = l === 'es' ? '/' : '.';
+    return l === 'en' ? iso : iso.slice(8, 10) + dot + iso.slice(5, 7) + dot + iso.slice(0, 4);
   }
   function shortDay(iso, l) {
     if (!iso) { return ''; }
     l = l || lang();
-    return l === 'en' ? iso.slice(5) : iso.slice(8, 10) + '.' + iso.slice(5, 7) + '.';
+    var dot = l === 'es' ? '/' : '.';
+    return l === 'en' ? iso.slice(5) : iso.slice(8, 10) + dot + iso.slice(5, 7) + (l === 'es' ? '' : '.');
   }
   function dateTime(ts, l) {
     if (!ts) { return '–'; }

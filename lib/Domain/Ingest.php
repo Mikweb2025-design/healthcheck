@@ -17,7 +17,7 @@ namespace OCA\HealthCheck\Domain;
  *  3. "lines": "type;value;unit;start;end;source\n..."
  *  plus "workout_*" columns or "workouts": [{type, start, end, duration, distance, energy, source}]
  * Types may be our keys (heart_rate, ...), HealthKit identifiers, Health Connect record names (StepsRecord,
- * BloodPressureRecord, ...) or localized display names (en/de/it). Blood pressure may come as one sample of type
+ * BloodPressureRecord, ...) or localized display names (en/de/it/es). Blood pressure may come as one sample of type
  * "blood_pressure" with value "128/82" (or fields systolic/diastolic), or as separate bp_systolic/bp_diastolic samples
  * with the same start. Glucose: mg/dL or mmol/L (unit; without unit a value below 35 is read as mmol/L), optional
  * "context" fasting|before_meal|after_meal|random.
@@ -51,29 +51,29 @@ final class Ingest {
 	/** pseudo type: one sample with systolic and diastolic ("128/82"), split into bp_systolic + bp_diastolic */
 	public const BLOOD_PRESSURE = 'blood_pressure';
 
-	/** localized display names (lower case, en/de/it) => our key */
+	/** localized display names (lower case, en/de/it/es) => our key */
 	private const NAMES = [
-		'heart rate' => 'heart_rate', 'herzfrequenz' => 'heart_rate', 'frequenza cardiaca' => 'heart_rate', 'battito cardiaco' => 'heart_rate',
-		'resting heart rate' => 'resting_hr', 'ruheherzfrequenz' => 'resting_hr', 'ruhepuls' => 'resting_hr', 'frequenza cardiaca a riposo' => 'resting_hr',
-		'oxygen saturation' => 'spo2', 'blood oxygen' => 'spo2', 'blutsauerstoff' => 'spo2', 'sauerstoffsättigung' => 'spo2', 'ossigeno nel sangue' => 'spo2', 'saturazione ossigeno' => 'spo2', 'saturazione dell’ossigeno' => 'spo2',
-		'heart rate variability' => 'hrv', 'herzfrequenzvariabilität' => 'hrv', 'variabilità della frequenza cardiaca' => 'hrv',
-		'steps' => 'steps', 'schritte' => 'steps', 'passi' => 'steps',
-		'walking + running distance' => 'distance', 'distanza camminata + corsa' => 'distance', 'distanz (gehen und laufen)' => 'distance', 'gehen + laufen distanz' => 'distance',
-		'cycling distance' => 'cycling', 'distanza in bicicletta' => 'cycling', 'distanz (radfahren)' => 'cycling',
-		'active energy' => 'active_energy', 'aktive energie' => 'active_energy', 'energia attiva' => 'active_energy',
-		'flights climbed' => 'flights', 'etagen' => 'flights', 'gestiegene etagen' => 'flights', 'piani saliti' => 'flights',
-		'weight' => 'weight', 'body mass' => 'weight', 'gewicht' => 'weight', 'peso' => 'weight',
-		'body mass index' => 'bmi', 'body-mass-index' => 'bmi', 'indice di massa corporea' => 'bmi',
-		'body fat percentage' => 'body_fat', 'körperfettanteil' => 'body_fat', 'percentuale di grasso corporeo' => 'body_fat', 'massa grassa' => 'body_fat',
-		'vo2 max' => 'vo2max', 'vo2max' => 'vo2max', 'cardio fitness' => 'vo2max', 'cardiofitness' => 'vo2max',
-		'sleep' => 'sleep', 'sleep analysis' => 'sleep', 'schlaf' => 'sleep', 'schlafanalyse' => 'sleep', 'sonno' => 'sleep', 'analisi del sonno' => 'sleep',
-		'blood pressure' => 'blood_pressure', 'blutdruck' => 'blood_pressure', 'pressione arteriosa' => 'blood_pressure', 'pressione sanguigna' => 'blood_pressure', 'pressione' => 'blood_pressure',
+		'heart rate' => 'heart_rate', 'frecuencia cardíaca' => 'heart_rate', 'frecuencia cardiaca' => 'heart_rate', 'herzfrequenz' => 'heart_rate', 'frequenza cardiaca' => 'heart_rate', 'battito cardiaco' => 'heart_rate',
+		'resting heart rate' => 'resting_hr', 'frecuencia cardíaca en reposo' => 'resting_hr', 'frecuencia cardiaca en reposo' => 'resting_hr', 'ruheherzfrequenz' => 'resting_hr', 'ruhepuls' => 'resting_hr', 'frequenza cardiaca a riposo' => 'resting_hr',
+		'oxygen saturation' => 'spo2', 'oxígeno en sangre' => 'spo2', 'saturación de oxígeno' => 'spo2', 'blood oxygen' => 'spo2', 'blutsauerstoff' => 'spo2', 'sauerstoffsättigung' => 'spo2', 'ossigeno nel sangue' => 'spo2', 'saturazione ossigeno' => 'spo2', 'saturazione dell’ossigeno' => 'spo2',
+		'heart rate variability' => 'hrv', 'variabilidad de la frecuencia cardíaca' => 'hrv', 'variabilidad de la frecuencia cardiaca' => 'hrv', 'herzfrequenzvariabilität' => 'hrv', 'variabilità della frequenza cardiaca' => 'hrv',
+		'steps' => 'steps', 'schritte' => 'steps', 'passi' => 'steps', 'pasos' => 'steps',
+		'walking + running distance' => 'distance', 'distancia caminando + corriendo' => 'distance', 'distancia (caminar y correr)' => 'distance', 'distanza camminata + corsa' => 'distance', 'distanz (gehen und laufen)' => 'distance', 'gehen + laufen distanz' => 'distance',
+		'cycling distance' => 'cycling', 'distancia en bicicleta' => 'cycling', 'distancia de ciclismo' => 'cycling', 'distanza in bicicletta' => 'cycling', 'distanz (radfahren)' => 'cycling',
+		'active energy' => 'active_energy', 'energía activa' => 'active_energy', 'aktive energie' => 'active_energy', 'energia attiva' => 'active_energy',
+		'flights climbed' => 'flights', 'pisos subidos' => 'flights', 'tramos de escaleras subidos' => 'flights', 'etagen' => 'flights', 'gestiegene etagen' => 'flights', 'piani saliti' => 'flights',
+		'weight' => 'weight', 'peso corporal' => 'weight', 'body mass' => 'weight', 'gewicht' => 'weight', 'peso' => 'weight',
+		'body mass index' => 'bmi', 'índice de masa corporal' => 'bmi', 'body-mass-index' => 'bmi', 'indice di massa corporea' => 'bmi',
+		'body fat percentage' => 'body_fat', 'porcentaje de grasa corporal' => 'body_fat', 'grasa corporal' => 'body_fat', 'körperfettanteil' => 'body_fat', 'percentuale di grasso corporeo' => 'body_fat', 'massa grassa' => 'body_fat',
+		'vo2 max' => 'vo2max', 'vo2max' => 'vo2max', 'cardio fitness' => 'vo2max', 'forma física cardiovascular' => 'vo2max', 'cardiofitness' => 'vo2max',
+		'sleep' => 'sleep', 'sueño' => 'sleep', 'análisis del sueño' => 'sleep', 'sleep analysis' => 'sleep', 'schlaf' => 'sleep', 'schlafanalyse' => 'sleep', 'sonno' => 'sleep', 'analisi del sonno' => 'sleep',
+		'blood pressure' => 'blood_pressure', 'presión arterial' => 'blood_pressure', 'tensión arterial' => 'blood_pressure', 'blutdruck' => 'blood_pressure', 'pressione arteriosa' => 'blood_pressure', 'pressione sanguigna' => 'blood_pressure', 'pressione' => 'blood_pressure',
 		'systolic blood pressure' => 'bp_systolic', 'blood pressure systolic' => 'bp_systolic', 'systolic' => 'bp_systolic', 'systolischer blutdruck' => 'bp_systolic', 'blutdruck systolisch' => 'bp_systolic',
-		'pressione sistolica' => 'bp_systolic', 'pressione arteriosa sistolica' => 'bp_systolic', 'sistolica' => 'bp_systolic',
+		'presión arterial sistólica' => 'bp_systolic', 'presión sistólica' => 'bp_systolic', 'sistólica' => 'bp_systolic', 'pressione sistolica' => 'bp_systolic', 'pressione arteriosa sistolica' => 'bp_systolic', 'sistolica' => 'bp_systolic',
 		'diastolic blood pressure' => 'bp_diastolic', 'blood pressure diastolic' => 'bp_diastolic', 'diastolic' => 'bp_diastolic', 'diastolischer blutdruck' => 'bp_diastolic', 'blutdruck diastolisch' => 'bp_diastolic',
-		'pressione diastolica' => 'bp_diastolic', 'pressione arteriosa diastolica' => 'bp_diastolic', 'diastolica' => 'bp_diastolic',
+		'presión arterial diastólica' => 'bp_diastolic', 'presión diastólica' => 'bp_diastolic', 'diastólica' => 'bp_diastolic', 'pressione diastolica' => 'bp_diastolic', 'pressione arteriosa diastolica' => 'bp_diastolic', 'diastolica' => 'bp_diastolic',
 		'blood glucose' => 'blood_glucose', 'glucose' => 'blood_glucose', 'blutzucker' => 'blood_glucose', 'blutglukose' => 'blood_glucose', 'glukose' => 'blood_glucose',
-		'glicemia' => 'blood_glucose', 'glucosio nel sangue' => 'blood_glucose', 'glucosio' => 'blood_glucose',
+		'glucosa en sangre' => 'blood_glucose', 'glucosa' => 'blood_glucose', 'glucemia' => 'blood_glucose', 'glicemia' => 'blood_glucose', 'glucosio nel sangue' => 'blood_glucose', 'glucosio' => 'blood_glucose',
 		// Health Connect record classes (automation apps on Android name samples like this)
 		'stepsrecord' => 'steps', 'heartraterecord' => 'heart_rate', 'restingheartraterecord' => 'resting_hr', 'oxygensaturationrecord' => 'spo2',
 		'heartratevariabilityrmssdrecord' => 'hrv', 'distancerecord' => 'distance', 'activecaloriesburnedrecord' => 'active_energy', 'floorsclimbedrecord' => 'flights',
@@ -81,7 +81,7 @@ final class Ingest {
 		'bloodpressurerecord' => 'blood_pressure', 'bloodglucoserecord' => 'blood_glucose',
 	];
 
-	private const MONTHS = ['jan' => 1, 'gen' => 1, 'feb' => 2, 'mar' => 3, 'mär' => 3, 'mrz' => 3, 'apr' => 4, 'may' => 5, 'mai' => 5, 'mag' => 5, 'jun' => 6, 'giu' => 6,
+	private const MONTHS = ['jan' => 1, 'gen' => 1, 'ene' => 1, 'abr' => 4, 'feb' => 2, 'mar' => 3, 'mär' => 3, 'mrz' => 3, 'apr' => 4, 'may' => 5, 'mai' => 5, 'mag' => 5, 'jun' => 6, 'giu' => 6,
 		'jul' => 7, 'lug' => 7, 'aug' => 8, 'ago' => 8, 'sep' => 9, 'set' => 9, 'oct' => 10, 'okt' => 10, 'ott' => 10, 'nov' => 11, 'dec' => 12, 'dez' => 12, 'dic' => 12];
 
 	public static function typeKey(string $t): ?string {
@@ -192,13 +192,13 @@ final class Ingest {
 			return 'HKCategoryValueSleepAnalysis' . substr($v, strlen('HKCategoryValueSleepAnalysis'));
 		}
 		$map = [
-			'deep' => 'AsleepDeep', 'tief' => 'AsleepDeep', 'profond' => 'AsleepDeep',
+			'deep' => 'AsleepDeep', 'tief' => 'AsleepDeep', 'profond' => 'AsleepDeep', 'profund' => 'AsleepDeep',
 			'rem' => 'AsleepREM',
-			'core' => 'AsleepCore', 'kern' => 'AsleepCore', 'leggero' => 'AsleepCore', 'base' => 'AsleepCore', 'light' => 'AsleepCore',
-			'awake' => 'Awake', 'wach' => 'Awake', 'svegli' => 'Awake', 'sveglio' => 'Awake',
+			'core' => 'AsleepCore', 'kern' => 'AsleepCore', 'leggero' => 'AsleepCore', 'base' => 'AsleepCore', 'light' => 'AsleepCore', 'básico' => 'AsleepCore', 'basico' => 'AsleepCore', 'ligero' => 'AsleepCore',
+			'awake' => 'Awake', 'wach' => 'Awake', 'svegli' => 'Awake', 'sveglio' => 'Awake', 'despiert' => 'Awake',
 			'out_of_bed' => 'Awake', 'out of bed' => 'Awake',
-			'in bed' => 'InBed', 'in_bed' => 'InBed', 'inbed' => 'InBed', 'im bett' => 'InBed', 'a letto' => 'InBed', 'nel letto' => 'InBed',
-			'asleep' => 'AsleepUnspecified', 'sleeping' => 'AsleepUnspecified', 'schlaf' => 'AsleepUnspecified', 'sonno' => 'AsleepUnspecified', 'addormentat' => 'AsleepUnspecified', 'dorm' => 'AsleepUnspecified',
+			'in bed' => 'InBed', 'in_bed' => 'InBed', 'inbed' => 'InBed', 'im bett' => 'InBed', 'a letto' => 'InBed', 'nel letto' => 'InBed', 'en la cama' => 'InBed', 'en cama' => 'InBed',
+			'asleep' => 'AsleepUnspecified', 'sleeping' => 'AsleepUnspecified', 'schlaf' => 'AsleepUnspecified', 'sonno' => 'AsleepUnspecified', 'addormentat' => 'AsleepUnspecified', 'dorm' => 'AsleepUnspecified', 'sueño' => 'AsleepUnspecified',
 		];
 		foreach ($map as $k => $hk) {
 			if (str_contains($l, $k)) {
@@ -374,9 +374,9 @@ final class Ingest {
 		};
 	}
 
-	private const ACTIVITY = ['cycling' => 'Cycling', 'biking' => 'Cycling', 'ciclismo' => 'Cycling', 'radfahren' => 'Cycling', 'bici' => 'Cycling', 'running' => 'Running', 'corsa' => 'Running',
-		'laufen' => 'Running', 'walking' => 'Walking', 'camminata' => 'Walking', 'gehen' => 'Walking', 'hiking' => 'Hiking', 'escursion' => 'Hiking', 'wandern' => 'Hiking',
-		'swimming' => 'Swimming', 'nuoto' => 'Swimming', 'schwimmen' => 'Swimming', 'yoga' => 'Yoga', 'strength' => 'TraditionalStrengthTraining', 'forza' => 'TraditionalStrengthTraining',
+	private const ACTIVITY = ['cycling' => 'Cycling', 'biking' => 'Cycling', 'ciclismo' => 'Cycling', 'radfahren' => 'Cycling', 'bici' => 'Cycling', 'running' => 'Running', 'corsa' => 'Running', 'carrera' => 'Running', 'correr' => 'Running',
+		'laufen' => 'Running', 'walking' => 'Walking', 'camminata' => 'Walking', 'caminata' => 'Walking', 'caminar' => 'Walking', 'gehen' => 'Walking', 'hiking' => 'Hiking', 'escursion' => 'Hiking', 'senderismo' => 'Hiking', 'wandern' => 'Hiking',
+		'swimming' => 'Swimming', 'nuoto' => 'Swimming', 'natación' => 'Swimming', 'schwimmen' => 'Swimming', 'yoga' => 'Yoga', 'strength' => 'TraditionalStrengthTraining', 'forza' => 'TraditionalStrengthTraining', 'fuerza' => 'TraditionalStrengthTraining',
 		'kraft' => 'TraditionalStrengthTraining', 'weightlifting' => 'TraditionalStrengthTraining', 'hiit' => 'HighIntensityIntervalTraining', 'high_intensity' => 'HighIntensityIntervalTraining'];
 
 	public static function activity(string $t): string {

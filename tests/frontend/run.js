@@ -6,16 +6,19 @@ const i18n = require('../../js/hc-i18n.js'), core = require('../../js/hc-core.js
 let n = 0, failed = 0;
 function test(name, fn) { n++; try { fn(); } catch (e) { failed++; console.log('FAIL ' + name + '\n  ' + (e && e.message)); } }
 const JS = path.join(__dirname, '../../js');
-const app = ['hc-app.js', 'hc-charts.js', 'hc-android.js', 'hc-ha.js', 'hc-lab.js', 'hc-blood.js', 'hc-moon.js', 'hc-impact.js', 'hc-load.js'].map((f) => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
+const app = ['hc-app.js', 'hc-charts.js', 'hc-android.js', 'hc-ha.js', 'hc-lab.js', 'hc-blood.js', 'hc-meds.js', 'hc-moon.js', 'hc-impact.js', 'hc-load.js'].map((f) => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
 
-test('i18n: de/en/it have the same keys', () => {
+const LANGS = ['de', 'it', 'es'];
+// later feature files add their own strings to the same dictionary: they must carry every language too
+['hc-i18n-090.js', 'hc-i18n-091.js'].forEach((f) => { if (fs.existsSync(path.join(JS, f))) { require(path.join(JS, f)); } });
+test('i18n: de/en/it/es have the same keys', () => {
   const k = (l) => Object.keys(i18n.dict[l]).sort();
-  assert.deepStrictEqual(k('de'), k('en')); assert.deepStrictEqual(k('it'), k('en'));
+  LANGS.forEach((l) => assert.deepStrictEqual(k(l), k('en'), l));
 });
 test('i18n: placeholders consistent, no empty texts', () => {
   Object.keys(i18n.dict.en).forEach((key) => {
     const ph = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
-    ['de', 'it'].forEach((l) => { assert.ok(i18n.dict[l][key], l + ':' + key); assert.strictEqual(ph(i18n.dict[l][key]), ph(i18n.dict.en[key]), l + ' placeholders ' + key); });
+    LANGS.forEach((l) => { assert.ok(i18n.dict[l][key], l + ':' + key); assert.strictEqual(ph(i18n.dict[l][key]), ph(i18n.dict.en[key]), l + ' placeholders ' + key); });
   });
 });
 test('i18n: every literal key used in the code exists', () => {
@@ -36,7 +39,7 @@ test('i18n: dynamic key families complete', () => {
     radar_ax_: ['rhr', 'hrv', 'spo2', 'sleep'], radar_d_: ['rhr', 'hrv', 'spo2', 'sleep'],
     import_: ['nothing', 'skipped_failed', 'running', 'error'], err_: ['offline', 'rate_limited', 'ai_not_configured', 'ai_empty', 'not_configured', 'request_failed', 'validation', 'server_error', 'sharing_disabled', 'too_many_shares', 'still_active', 'not_found'] };
   Object.keys(fam).forEach((p) => fam[p].forEach((s) => assert.ok(i18n.dict.en[p + s], p + s)));
-  ['months', 'daynames'].forEach((k) => ['de', 'en', 'it'].forEach((l) => assert.strictEqual(i18n.dict[l][k].split(',').length, k === 'months' ? 12 : 7)));
+  ['months', 'daynames'].forEach((k) => ['de', 'en', 'it', 'es'].forEach((l) => assert.strictEqual(i18n.dict[l][k].split(',').length, k === 'months' ? 12 : 7)));
 });
 test('i18n: placeholders and fallback', () => {
   i18n.setLang('de'); assert.strictEqual(i18n.t('range_d', { n: 30 }), '30 Tage'); assert.strictEqual(i18n.t('nope'), 'nope');
@@ -137,7 +140,7 @@ test('i18n: lab, android and analytics key families complete in de/en/it', () =>
   ['early', 'intermediate', 'late'].forEach((k) => need.push('moon_chrono_' + k));
   ['clear', 'likely', 'unclear'].forEach((k) => need.push('imp_conf_' + k));
   ['better', 'worse', 'neutral'].forEach((k) => need.push('imp_dir_' + k));
-  const miss = []; ['de', 'en', 'it'].forEach((l) => need.forEach((k) => { if (!i18n.dict[l][k]) { miss.push(l + ':' + k); } }));
+  const miss = []; ['de', 'en', 'it', 'es'].forEach((l) => need.forEach((k) => { if (!i18n.dict[l][k]) { miss.push(l + ':' + k); } }));
   assert.deepStrictEqual(miss, []);
 });
 test('lab adapters: TrainingLoad / SleepCoach output -> widget data', () => {
@@ -179,7 +182,7 @@ test('0.8 blood: status glyphs, marker position, zone, ranges, matchUnit', () =>
 test('0.8 blood: every panel and status has texts, the server catalogue panels match', () => {
   const php = fs.readFileSync(path.join(__dirname, '../../lib/Domain/Labs.php'), 'utf8');
   const panels = /PANELS = \[(.*?)\]/.exec(php)[1].match(/'(\w+)'/g).map((x) => x.replace(/'/g, ''));
-  panels.forEach((p) => ['de', 'en', 'it'].forEach((l) => assert.ok(i18n.dict[l]['bl_panel_' + p], l + ' panel ' + p)));
+  panels.forEach((p) => ['de', 'en', 'it', 'es'].forEach((l) => assert.ok(i18n.dict[l]['bl_panel_' + p], l + ' panel ' + p)));
   ['in', 'slight_low', 'slight_high', 'out_low', 'out_high', 'unknown'].forEach((k) => assert.ok(i18n.dict.en['bl_st_' + k], k));
   [0, 3, 6, 12, 24].forEach((n) => assert.ok(i18n.dict.en[n === 0 ? 'bl_int_0' : 'bl_int_n']));
   const msgs = fs.readFileSync(path.join(__dirname, '../../lib/Domain/Messages.php'), 'utf8');
@@ -189,6 +192,24 @@ test('0.8 blood: wired into the app (tab, today card, report, share scope, expor
   assert.ok(/blood: function \(m\) \{ HC\.blood\.view/.test(app) && /todayCard\(ov\.labs/.test(app) && /reportSection\(r\.labs\)/.test(app) && /reportSection\(d\.labs\)/.test(app) && /format=labs/.test(app));
   const sp = fs.readFileSync(path.join(__dirname, '../../lib/Domain/StandalonePage.php'), 'utf8'); assert.ok(sp.includes("'hc-blood'"));
   const routes = fs.readFileSync(path.join(__dirname, '../../appinfo/routes.php'), 'utf8'); ['/api/labs', '/api/labs/reports/{id}', '/api/labs/import', '/api/labs/parse', '/api/bedtime/snooze'].forEach((r) => assert.ok(routes.includes(r), r));
+});
+test('es: formats (decimal comma, grouping from five digits, dd/mm/yyyy), locale, es_MX', () => {
+  i18n.setLang('es');
+  assert.strictEqual(core.num(9420, 0), '9420'); assert.strictEqual(core.num(12345, 0), '12.345'); assert.strictEqual(core.num(1234567.5, 1), '1.234.567,5');
+  assert.strictEqual(core.num(32.45, 1), '32,5'); assert.strictEqual(core.num(-1234, 0), '-1234');
+  assert.strictEqual(core.day('2026-11-18'), '18/11/2026'); assert.strictEqual(core.shortDay('2026-11-18'), '18/11');
+  assert.strictEqual(core.signed(-3.2, 1, 'bpm'), '−3,2 bpm'); assert.strictEqual(core.pct(0.9745), '97,5 %');
+  assert.strictEqual(i18n.locale(), 'es-ES'); assert.strictEqual(i18n.t('range_d', { n: 30 }), '30 días');
+  i18n.setLang('es_MX'); assert.strictEqual(i18n.lang(), 'es'); i18n.setLang('es-AR'); assert.strictEqual(i18n.lang(), 'es');
+  i18n.setLang('en'); assert.strictEqual(i18n.locale(), 'en');
+});
+test('es: admin page texts have the same keys as en, language lists offer Spanish', () => {
+  const adm = fs.readFileSync(path.join(JS, 'hc-admin.js'), 'utf8');
+  const T = eval('(' + adm.match(/var T = (\{[\s\S]*?\})\[L\];/)[1] + ')');
+  const k = (l) => Object.keys(T[l]).sort().join();
+  ['de', 'it', 'es'].forEach((l) => assert.strictEqual(k(l), k('en'), 'admin ' + l));
+  assert.ok(/es: 'Español'/.test(adm) && /\['de', 'it', 'es'\]/.test(adm));
+  assert.ok(/\['es', 'Español'\]/.test(app) && /lang=\(de\|en\|it\|es\)/.test(app) && /\['it', 'de', 'en', 'es'\]/.test(app));
 });
 console.log((failed ? 'FAILED: ' : 'OK: ') + n + ' tests, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

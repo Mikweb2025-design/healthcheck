@@ -15,7 +15,7 @@ namespace OCA\HealthCheck\Domain;
  * name or e-mail; the optional label is the only text the user adds.
  */
 final class Share {
-	public const SCOPES = ['overview', 'trends', 'vitals', 'weight', 'sleep', 'report', 'labs'];
+	public const SCOPES = ['overview', 'trends', 'vitals', 'weight', 'sleep', 'report', 'labs', 'meds'];
 	public const EXPIRY_DAYS = [1, 7, 30];
 	public const MAX_DAYS = 365;
 	public const WINDOWS = [30, 90];
@@ -120,7 +120,7 @@ final class Share {
 	/** keeps only the parts of a full data document that the share's scopes allow */
 	public static function filter(array $data, array $scopes): array {
 		$map = ['overview' => ['rings', 'week', 'warnings'], 'trends' => ['days'], 'vitals' => ['vitals'], 'weight' => ['weight', 'weightTrend'],
-			'sleep' => ['sleep', 'nights'], 'report' => ['report'], 'labs' => ['labs']];
+			'sleep' => ['sleep', 'nights'], 'report' => ['report'], 'labs' => ['labs'], 'meds' => ['meds']];
 		$out = ['period' => $data['period'] ?? null, 'scopes' => array_values(array_intersect(self::SCOPES, $scopes))];
 		foreach ($map as $scope => $keys) {
 			if (in_array($scope, $scopes, true)) {
