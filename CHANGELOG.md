@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.11.0
+
+- **Body map (new tab, plus a card on Today).** Tap the body where something hurts: 28 regions, front and back, a type (pain, tension,
+  ache, swelling, other), a strength from 0 to 10, a day (today or one of the last 14) and a short note. Regions with complaints glow
+  on the map (colour and number follow the strength, strong ones breathe slowly), for today, 7, 30 or 90 days.
+- **Body film.** Play the last 30, 90, 180 or 365 days like the Time machine: the body lights up day by day, with a ribbon of days
+  to jump to, pause, speed 1x to 4x and arrow keys.
+- **Trigger detective.** Compares the days with a complaint (strength 4 or more) with the days without, looking at the day before:
+  short sleep, late sleep, high resting heart rate, a lot of training, few steps. It speaks in plain numbers ("after short nights the
+  lower back hurt on 5 of 8 days, against 1 of 14 otherwise"), only with enough days to compare (8 with and 8 without), and always
+  says it is a pattern in your own data and not a diagnosis.
+- **Doctor sheet** per region (first and last day, days, average, peak, trend, ongoing) to print or copy, and a new share scope
+  `symptoms` that is never ticked by default and never part of existing links.
+- **A strong complaint in the head or the chest** shows a neutral note to call the emergency number or a doctor if it is sudden or
+  worrying. The app makes no diagnosis.
+- **Private by design.** The diary never goes to the AI, the n8n report, the webhook or Home Assistant, is part of your personal
+  JSON export and is deleted with your data or your account. Limits: 40 new entries a day, notes up to 200 characters.
+- New API: `GET/POST /api/body`, `DELETE /api/body/{id}`, `GET /api/body/film`, `GET /api/body/report` ([docs](docs/BODYMAP.md)).
+- Texts in English, German, Italian and Spanish. Needs a database migration (new table `hc_symptoms`, created on upgrade).
+
 ## 0.10.2
 
 - **Fix: daily pushes from the iPhone were stored as 0 samples.** The generated shortcut sent `"v": 1`, which marks the Android companion

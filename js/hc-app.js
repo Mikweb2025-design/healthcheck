@@ -50,7 +50,7 @@
 
   /* ======================================================= main page ======================================================= */
   var state = { ov: null, tab: 'today', range: 30 };
-  var TABS = ['today', 'trends', 'lab', 'blood', 'meds', 'warn', 'agent', 'ask', 'more'];
+  var TABS = ['today', 'trends', 'lab', 'blood', 'meds', 'warn', 'body', 'agent', 'ask', 'more'];
 
   function mainPage(rootEl) {
     var header = h('header', { class: 'hc-head' }, [
@@ -88,6 +88,7 @@
     blood: 'M12 3c3.2 4 6 7.2 6 10.4a6 6 0 0 1-12 0C6 10.2 8.8 7 12 3zM9.5 14a2.5 2.5 0 0 0 2 2.4',
     meds: 'M7.4 16.6a4 4 0 0 1 0-5.7l3.5-3.5a4 4 0 0 1 5.7 5.7l-3.5 3.5a4 4 0 0 1-5.7 0zM9.5 9.5l5 5',
     warn: 'M3 12h4l2.5-6 4 12 2.5-6H21',
+    body: 'M12 3.2a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 0 0 0-4.4zM8 10c1.2-.8 2.6-1 4-1s2.8.2 4 1M12 9v5.5M12 14.5l-3 6.3M12 14.5l3 6.3M8 10l-2 5M16 10l2 5',
     agent: 'M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 15.6 6.6 18.5l1.2-6L3.3 8.3l6.1-.7z',
     ask: 'M4 5h16v11H9l-5 4z',
     more: 'M5 12h.01M12 12h.01M19 12h.01'
@@ -121,7 +122,8 @@
     var main = HC.clear(doc.getElementById('hc-main'));
     if (!state.ov) { return; }
     if (HC.lab) { HC.lab.destroy(); }
-    ({ today: viewToday, trends: viewTrends, lab: function (m) { HC.lab.view(m, HC.ui); }, blood: function (m) { HC.blood.view(m, HC.ui); }, meds: function (m) { HC.meds.view(m, HC.ui); }, warn: function (m) { HC.warn.view(m, HC.ui); }, agent: viewAgent, ask: viewAsk, more: viewMore })[tab](main);
+    if (HC.body) { HC.body.destroy(); }
+    ({ today: viewToday, trends: viewTrends, lab: function (m) { HC.lab.view(m, HC.ui); }, blood: function (m) { HC.blood.view(m, HC.ui); }, meds: function (m) { HC.meds.view(m, HC.ui); }, warn: function (m) { HC.warn.view(m, HC.ui); }, body: function (m) { HC.body.view(m, HC.ui); }, agent: viewAgent, ask: viewAsk, more: viewMore })[tab](main);
     if (hash === 'ai' || hash === 'hints') { var el = doc.getElementById('hc-' + hash); if (el) { el.scrollIntoView(); } }
   }
 
@@ -179,6 +181,7 @@
     var wb = wrappedButton(ov.years); if (wb) { main.appendChild(wb); }
     var ew = HC.warn && HC.warn.todayCard(HC.ui); if (ew) { main.appendChild(ew); }
     var tm = HC.replay && HC.replay.todayCard(); if (tm) { main.appendChild(tm); }
+    var bm = HC.body && HC.body.todayCard(HC.ui); if (bm) { main.appendChild(bm); }
     var rc = radarCard(ov.radar); if (rc) { main.appendChild(rc); }
     var bd = HC.blood && HC.blood.todayCard(ov.labs, HC.ui); if (bd) { main.appendChild(bd); }
     var mc = HC.meds && HC.meds.todayCard(HC.ui); if (mc) { main.appendChild(mc); }
@@ -936,7 +939,7 @@
   }
 
   /* More: time-limited read-only share links */
-  var SCOPES = ['overview', 'trends', 'vitals', 'weight', 'sleep', 'report', 'labs', 'meds'];
+  var SCOPES = ['overview', 'trends', 'vitals', 'weight', 'sleep', 'report', 'labs', 'meds', 'symptoms'];
   function shareCard() {
     var c = card(t('sh_title'), [h('p', { class: 'hc-muted', text: t('loading') })], { id: 'hc-share' });
     var out = h('div', { class: 'hc-share-out', 'aria-live': 'polite' });
@@ -1055,6 +1058,7 @@
       }
       if (sc.indexOf('labs') >= 0 && d.labs) { var lb = HC.blood.reportSection(d.labs); if (lb) { main.appendChild(h('article', { class: 'hc-report hc-card' }, [lb])); } }
       if (sc.indexOf('meds') >= 0 && d.meds) { var md = HC.meds.reportSection(d.meds); if (md) { main.appendChild(h('article', { class: 'hc-report hc-card' }, [md])); } }
+      if (sc.indexOf('symptoms') >= 0 && d.symptoms) { var sy = HC.body && HC.body.reportSection(d.symptoms); if (sy) { main.appendChild(h('article', { class: 'hc-card' }, [sy])); } }
       if (sc.indexOf('report') >= 0 && d.report) {
         var art = h('article', { class: 'hc-report hc-card' });
         main.appendChild(art);

@@ -17,6 +17,7 @@ node tests/frontend/analytics-widgets.test.js >/dev/null
 node tests/frontend/warn.test.js >/dev/null
 node tests/frontend/meds.test.js >/dev/null
 node tests/frontend/replay.test.js >/dev/null
+node tests/frontend/body.test.js >/dev/null
 xmllint --noout appinfo/info.xml 2>/dev/null || true
 
 # the App Store rejects summaries longer than 128 characters

@@ -6,11 +6,11 @@ const i18n = require('../../js/hc-i18n.js'), core = require('../../js/hc-core.js
 let n = 0, failed = 0;
 function test(name, fn) { n++; try { fn(); } catch (e) { failed++; console.log('FAIL ' + name + '\n  ' + (e && e.message)); } }
 const JS = path.join(__dirname, '../../js');
-const app = ['hc-app.js', 'hc-charts.js', 'hc-android.js', 'hc-ha.js', 'hc-lab.js', 'hc-blood.js', 'hc-meds.js', 'hc-moon.js', 'hc-impact.js', 'hc-load.js'].map((f) => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
+const app = ['hc-app.js', 'hc-charts.js', 'hc-android.js', 'hc-ha.js', 'hc-lab.js', 'hc-blood.js', 'hc-meds.js', 'hc-moon.js', 'hc-impact.js', 'hc-load.js', 'hc-body.js'].map((f) => fs.readFileSync(path.join(JS, f), 'utf8')).join('\n');
 
 const LANGS = ['de', 'it', 'es'];
 // later feature files add their own strings to the same dictionary: they must carry every language too
-['hc-i18n-090.js', 'hc-i18n-091.js'].forEach((f) => { if (fs.existsSync(path.join(JS, f))) { require(path.join(JS, f)); } });
+['hc-i18n-090.js', 'hc-i18n-091.js', 'hc-i18n-body.js'].forEach((f) => { if (fs.existsSync(path.join(JS, f))) { require(path.join(JS, f)); } });
 test('i18n: de/en/it/es have the same keys', () => {
   const k = (l) => Object.keys(i18n.dict[l]).sort();
   LANGS.forEach((l) => assert.deepStrictEqual(k(l), k('en'), l));
@@ -28,7 +28,7 @@ test('i18n: every literal key used in the code exists', () => {
   assert.deepStrictEqual(missing, []);
 });
 test('i18n: dynamic key families complete', () => {
-  const fam = { tab_: ['today', 'trends', 'lab', 'blood', 'agent', 'ask', 'more'], ring_: ['sleep', 'recovery', 'movement'], ring_how_: ['sleep', 'recovery', 'movement'], ring_none_: ['sleep', 'recovery', 'movement'],
+  const fam = { tab_: ['today', 'trends', 'lab', 'blood', 'agent', 'ask', 'more', 'body'], ring_: ['sleep', 'recovery', 'movement'], ring_how_: ['sleep', 'recovery', 'movement'], ring_none_: ['sleep', 'recovery', 'movement'],
     part_: ['duration', 'deep', 'rem', 'awake', 'rhr', 'spo2', 'hrv', 'steps', 'kcal'], warn_: ['rhr_up', 'spo2_drop', 'deep_drop', 'sleep_short', 'steps_drop', 'weight_change', 'bp_up', 'glucose_up'],
     stage_: ['deep', 'core', 'rem', 'awake', 'other', 'asleep'],
     bpc_: ['optimal', 'normal', 'high_normal', 'grade1', 'grade2', 'grade3'], glc_: ['low', 'normal', 'elevated', 'high'], ctx_: ['fasting', 'before_meal', 'after_meal', 'random'],

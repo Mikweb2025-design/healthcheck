@@ -39,6 +39,7 @@ class DataService {
 		private AndroidStatus $android,
 		private LabResultsService $labs,
 		private MedsService $meds,
+		private SymptomsService $symptoms,
 		private ITimeFactory $time,
 	) {
 	}
@@ -305,6 +306,9 @@ class DataService {
 		}
 		if (in_array('meds', $scopes, true)) {
 			$out['meds'] = $this->meds->reportSection($uid, true); // the person chose this scope for this link
+		}
+		if (in_array('symptoms', $scopes, true)) {
+			$out['symptoms'] = $this->symptoms->shareSection($uid, $days); // only for links where the person chose this scope
 		}
 		if (in_array('report', $scopes, true)) {
 			$rep = $this->report($uid, $days);
@@ -582,11 +586,11 @@ class DataService {
 	public function export(string $uid): array {
 		return ['app' => 'healthcheck', 'exported_at' => gmdate('c'), 'units' => ['bp' => 'mmHg', 'glucose' => 'mg/dL', 'sleep' => 'minutes', 'lab_reports' => 'canonical unit of each analyte, see docs/LABS.md'],
 			'days' => $this->store->days($uid), 'workouts' => $this->store->workouts($uid),
-			'weights' => $this->store->weights($uid), 'measures' => $this->store->measures($uid), 'checkins' => $this->store->checkins($uid), 'lab_reports' => $this->labs->exportDoc($uid), 'medications' => $this->meds->exportDoc($uid), 'ai_reports' => $this->store->aiReports($uid, 100)];
+			'weights' => $this->store->weights($uid), 'measures' => $this->store->measures($uid), 'checkins' => $this->store->checkins($uid), 'lab_reports' => $this->labs->exportDoc($uid), 'medications' => $this->meds->exportDoc($uid), 'symptoms' => $this->symptoms->exportDoc($uid), 'ai_reports' => $this->store->aiReports($uid, 100)];
 	}
 
 	public function deleteAll(string $uid, bool $calendar): array {
-		$out = $this->store->deleteAll($uid) + $this->meds->deleteAll($uid);
+		$out = $this->store->deleteAll($uid) + $this->meds->deleteAll($uid) + $this->symptoms->deleteAll($uid);
 		if ($calendar) {
 			$out['calendar'] = $this->calendar->remove($uid);
 		}

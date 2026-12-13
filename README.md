@@ -58,6 +58,10 @@ Any watch that writes into Apple Health works. It was built and tested with a **
   VO₂max as fitness age (population norms by age and sex), resting heart rate, HRV against an age-typical value, sleep
   duration, sleep regularity and steps. A dial, "younger / older" bars per factor, a 0–100 score and a 12-month
   history. The optional birth year stays in your settings and is never shared.
+- **Body map** *(new in 0.11)*: a diary of complaints on an interactive body (front and back, 28 regions). Regions glow with the strength,
+  a *film* replays the last 30 days to a year, and the *trigger detective* tells you in plain numbers which habits came before
+  (short nights, hard training, a high resting heart rate). Private by default, never sent to the AI, with a doctor sheet
+  you can print or share on purpose ([docs](docs/BODYMAP.md)). A pattern in your own data, not a diagnosis.
 - **Time machine** *(new in 0.10)*: play the last month, quarter, half year or year back like a film. The deviation radar morphs day by day
   with an afterimage trail, ring gauges follow sleep, recovery and movement, a draggable timeline shows every day, and *moments worth a look*
   (longest alert period, best recovery, longest workout …) are one tap away. Same rules as Early Warning, computed on your server.

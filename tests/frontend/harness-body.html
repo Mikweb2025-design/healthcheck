@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Check - body map harness</title>
+<link rel="stylesheet" href="../../css/hc.css">
+<link rel="stylesheet" href="../../css/hc-lab.css">
+<link rel="stylesheet" href="../../css/hc-blood.css">
+<link rel="stylesheet" href="../../css/hc-warn.css">
+<link rel="stylesheet" href="../../css/hc-replay.css">
+<link rel="stylesheet" href="../../css/hc-meds.css">
+<link rel="stylesheet" href="../../css/hc-body.css">
+<style>
+  :root[data-theme="dark"] { --bg: #0b1015; --card: #141b23; --fg: #e8edf2; --mu: #93a0ae; --line: #25303b; --glass: rgba(11, 16, 21, .78); --blue: #5aa9e6; --amber: #e0a43a; color-scheme: dark; }
+  :root[data-theme="light"] { --bg: #f4f6f9; --card: #fff; --fg: #121820; --mu: #5b6672; --line: #e2e7ee; color-scheme: light; }
+  body.plain { padding: 12px 0 40px; }
+</style>
+</head>
+<body>
+<!-- Real app scripts with a fake API that serves SYNTHETIC data made by bin/demo-bodymap.php (tests/frontend/bodymap-demo.json); POST/DELETE change an in-memory copy.
+     URL: ?theme=dark|light &lang=de|en|it|es &shell=1 (the whole app shell with its tab bar, #body tab) &today=1 (also the entry card of the Today tab)
+     &none=1 (empty body map) &notready=1 (trigger detective still collecting) &flags=0 (no head/chest notice) &fail=1 (server error) &savefail=1 (POST answers 400 severity)
+     &open=knee_l (open that area on load) -->
+<div id="hc-root" data-base="/apps/healthcheck" data-requesttoken="x" data-home="#" data-icon="../../img/app.svg" data-lang="en"><div id="today"></div><main id="main"></main></div>
+<script src="../../js/hc-i18n.js"></script>
+<script src="../../js/hc-i18n-090.js"></script>
+<script src="../../js/hc-i18n-091.js"></script>
+<script src="../../js/hc-i18n-replay.js"></script>
+<script src="../../js/hc-i18n-body.js"></script>
+<script src="../../js/hc-core.js"></script>
+<script src="../../js/hc-charts.js"></script>
+<script src="../../js/hc-moon.js"></script>
+<script src="../../js/hc-impact.js"></script>
+<script src="../../js/hc-load.js"></script>
+<script src="../../js/hc-lab.js"></script>
+<script src="../../js/hc-blood.js"></script>
+<script src="../../js/hc-warn.js"></script>
+<script src="../../js/hc-replay.js"></script>
+<script src="../../js/hc-body.js"></script>
+<script src="../../js/hc-meds.js"></script>
+<script src="../../js/hc-android.js"></script>
+<script src="../../js/hc-ha.js"></script>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  if (q.get('theme')) { document.documentElement.setAttribute('data-theme', q.get('theme')); }
+  var lang = q.get('lang') || 'en';
+  document.getElementById('hc-root').setAttribute('data-lang', lang);
+  HC.i18n.setLang(lang);
+  window.__calls = []; window.__posts = []; window.__deletes = [];
+  var json = function (o, status) { return Promise.resolve(new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } })); };
+  fetch('bodymap-demo.json').then(function (r) { return r.json(); }).then(function (demo) {
+    var ov = JSON.parse(JSON.stringify(demo.overview)), real = window.fetch.bind(window), nextId = 1000;
+    if (q.get('none') === '1') { ov.entries = []; ov.active = []; ov.summary = []; ov.flags = []; ov.triggers = { ready: false, need: { symptom_days: 8, clean_days: 8 }, have: { symptom_days: 0, clean_days: 0 }, items: [] }; }
+    if (q.get('notready') === '1') { ov.triggers = { ready: false, need: { symptom_days: 8, clean_days: 8 }, have: { symptom_days: 5, clean_days: 12 }, items: [] }; }
+    if (q.get('flags') === '0') { ov.flags = []; }
+    var addDays = function (iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    var KINDS = ['pain', 'tension', 'ache', 'swelling', 'other'];
+    // film of the last n days computed from the entries (one row per day, strongest entry per area)
+    function film(n) {
+      var by = {};
+      ov.entries.forEach(function (e) { if (e.severity > 0) { var d = by[e.day] || (by[e.day] = {}); d[e.region] = Math.max(d[e.region] || 0, e.severity); } });
+      var days = [], i;
+      for (i = n - 1; i >= 0; i--) { var day = addDays(ov.today, -i); days.push({ day: day, regions: by[day] || {} }); }
+      return { from: days[0].day, to: days[n - 1].day, days: days };
+    }
+    function rebuildActive(region) {
+      ov.active = ov.active.filter(function (a) { return a.region !== region; });
+      var es = ov.entries.filter(function (e) { return e.region === region; }).sort(function (a, b) { return a.day < b.day ? 1 : -1; });
+      if (es.length && es[0].severity > 0 && es[0].day >= addDays(ov.today, -3)) { ov.active.push({ region: region, since: es[0].day, last: es[0].day, severity: es[0].severity, peak: es[0].severity, days: 1 }); }
+    }
+    window.fetch = function (url, init) {
+      var u = String(url), method = ((init && init.method) || 'GET').toUpperCase(), m;
+      window.__calls.push(method + ' ' + u);
+      if (/\/api\/overview/.test(u)) { return json({ hasData: true, status: { today: ov.today }, settings: {} }); }
+      if (q.get('fail') === '1' && /\/api\/body/.test(u) && method === 'GET') { return json({ error: 'server_error' }, 500); }
+      if ((m = u.match(/\/api\/body\/film\?days=(\d+)/))) { return json(film(Math.min(365, parseInt(m[1], 10)))); }
+      if (/\/api\/body\/report/.test(u)) { return json(q.get('none') === '1' ? { from: addDays(ov.today, -89), to: ov.today, regions: [], triggers: ov.triggers, disclaimer_key: 'body.report.disclaimer' } : demo.report); }
+      if (method === 'DELETE' && (m = u.match(/\/api\/body\/(\d+)$/))) {
+        window.__deletes.push(m[1]); var id = parseInt(m[1], 10), e = ov.entries.filter(function (x) { return x.id === id; })[0];
+        ov.entries = ov.entries.filter(function (x) { return x.id !== id; }); if (e) { rebuildActive(e.region); }
+        return json({ ok: true });
+      }
+      if (method === 'POST' && /\/api\/body$/.test(u)) {
+        var b = JSON.parse(init.body); window.__posts.push(b);
+        if (q.get('savefail') === '1') { return json({ error: 'severity' }, 400); }
+        if (ov.regions.indexOf(b.region) < 0) { return json({ error: 'region' }, 400); }
+        if (KINDS.indexOf(b.kind) < 0) { return json({ error: 'kind' }, 400); }
+        if (!(b.severity >= 0 && b.severity <= 10)) { return json({ error: 'severity' }, 400); }
+        var day = b.day || ov.today, ex = ov.entries.filter(function (x) { return x.day === day && x.region === b.region && x.kind === b.kind; })[0];
+        var entry = ex || { id: ++nextId, day: day, region: b.region, kind: b.kind };
+        entry.severity = b.severity; entry.note = b.note || null;
+        if (!ex) { ov.entries.push(entry); }
+        rebuildActive(b.region);
+        return json({ entry: entry });
+      }
+      if (/\/api\/body(\?|$)/.test(u) && method === 'GET') { return json(ov); }
+      return real(url, init);
+    };
+    var ui = {
+      card: function (title, body, opts) { opts = opts || {}; return HC.h('section', { class: 'hc-card ' + (opts.cls || ''), id: opts.id || null }, [title ? HC.h('h2', { text: title }) : null].concat(body)); },
+      toast: function (msg, bad) { window.__toasts = (window.__toasts || []).concat([msg]); var el = HC.h('div', { class: 'hc-toast' + (bad ? ' hc-toast-bad' : ''), role: 'status', text: msg }); document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2500); },
+      errText: function (e) { return 'Error: ' + (e && e.code); }
+    };
+    if (q.get('shell') === '1') {
+      location.hash = '#' + (q.get('tab') || 'body');
+      var s = document.createElement('script'); s.src = '../../js/hc-app.js'; document.body.appendChild(s);
+      return;
+    }
+    document.body.classList.add('plain');
+    HC.weekday = function (iso) { return HC.i18n.t('daynames').split(',')[(new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7]; };
+    if (q.get('today') === '1') { document.getElementById('today').appendChild(HC.body.todayCard(ui)); }
+    if (q.get('open')) { HC.body.pending = q.get('open'); }
+    HC.body.view(document.getElementById('main'), ui);
+  });
+}());
+</script>
+</body>
+</html>

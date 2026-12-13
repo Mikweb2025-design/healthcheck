@@ -1,0 +1,1291 @@
+{
+    "overview": {
+        "today": "2026-12-13",
+        "regions": [
+            "head",
+            "neck",
+            "shoulder_l",
+            "shoulder_r",
+            "chest",
+            "upper_back",
+            "lower_back",
+            "abdomen",
+            "upper_arm_l",
+            "upper_arm_r",
+            "elbow_l",
+            "elbow_r",
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "hip_l",
+            "hip_r",
+            "thigh_l",
+            "thigh_r",
+            "knee_l",
+            "knee_r",
+            "calf_l",
+            "calf_r",
+            "ankle_l",
+            "ankle_r",
+            "foot_l",
+            "foot_r"
+        ],
+        "entries": [
+            {
+                "id": 1,
+                "day": "2026-09-15",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 8,
+                "note": "after the fall on the stairs"
+            },
+            {
+                "id": 2,
+                "day": "2026-09-18",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 8,
+                "note": null
+            },
+            {
+                "id": 3,
+                "day": "2026-09-20",
+                "region": "head",
+                "kind": "pain",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 4,
+                "day": "2026-09-21",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 7,
+                "note": null
+            },
+            {
+                "id": 5,
+                "day": "2026-09-24",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 7,
+                "note": null
+            },
+            {
+                "id": 6,
+                "day": "2026-09-25",
+                "region": "lower_back",
+                "kind": "tension",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 7,
+                "day": "2026-09-26",
+                "region": "head",
+                "kind": "pain",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 8,
+                "day": "2026-09-27",
+                "region": "head",
+                "kind": "pain",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 9,
+                "day": "2026-09-27",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 7,
+                "note": null
+            },
+            {
+                "id": 10,
+                "day": "2026-09-30",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 7,
+                "note": null
+            },
+            {
+                "id": 11,
+                "day": "2026-09-30",
+                "region": "lower_back",
+                "kind": "ache",
+                "severity": 6,
+                "note": null
+            },
+            {
+                "id": 12,
+                "day": "2026-10-02",
+                "region": "lower_back",
+                "kind": "ache",
+                "severity": 5,
+                "note": null
+            },
+            {
+                "id": 13,
+                "day": "2026-10-03",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 5,
+                "note": null
+            },
+            {
+                "id": 14,
+                "day": "2026-10-03",
+                "region": "lower_back",
+                "kind": "tension",
+                "severity": 5,
+                "note": null
+            },
+            {
+                "id": 15,
+                "day": "2026-10-06",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 6,
+                "note": null
+            },
+            {
+                "id": 16,
+                "day": "2026-10-06",
+                "region": "shoulder_r",
+                "kind": "ache",
+                "severity": 3,
+                "note": null
+            },
+            {
+                "id": 17,
+                "day": "2026-10-09",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 5,
+                "note": null
+            },
+            {
+                "id": 18,
+                "day": "2026-10-10",
+                "region": "head",
+                "kind": "pain",
+                "severity": 6,
+                "note": null
+            },
+            {
+                "id": 19,
+                "day": "2026-10-11",
+                "region": "head",
+                "kind": "pain",
+                "severity": 5,
+                "note": null
+            },
+            {
+                "id": 20,
+                "day": "2026-10-11",
+                "region": "shoulder_r",
+                "kind": "ache",
+                "severity": 3,
+                "note": null
+            },
+            {
+                "id": 21,
+                "day": "2026-10-12",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 22,
+                "day": "2026-10-15",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 23,
+                "day": "2026-10-18",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 24,
+                "day": "2026-10-18",
+                "region": "lower_back",
+                "kind": "ache",
+                "severity": 7,
+                "note": null
+            },
+            {
+                "id": 25,
+                "day": "2026-10-19",
+                "region": "shoulder_r",
+                "kind": "ache",
+                "severity": 3,
+                "note": null
+            },
+            {
+                "id": 26,
+                "day": "2026-10-20",
+                "region": "lower_back",
+                "kind": "tension",
+                "severity": 7,
+                "note": null
+            },
+            {
+                "id": 27,
+                "day": "2026-10-20",
+                "region": "shoulder_r",
+                "kind": "ache",
+                "severity": 3,
+                "note": null
+            },
+            {
+                "id": 28,
+                "day": "2026-10-21",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 3,
+                "note": null
+            },
+            {
+                "id": 29,
+                "day": "2026-10-24",
+                "region": "head",
+                "kind": "pain",
+                "severity": 5,
+                "note": null
+            },
+            {
+                "id": 30,
+                "day": "2026-10-24",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 31,
+                "day": "2026-10-25",
+                "region": "head",
+                "kind": "pain",
+                "severity": 6,
+                "note": null
+            },
+            {
+                "id": 32,
+                "day": "2026-10-27",
+                "region": "lower_back",
+                "kind": "ache",
+                "severity": 7,
+                "note": null
+            },
+            {
+                "id": 33,
+                "day": "2026-10-28",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 3,
+                "note": null
+            },
+            {
+                "id": 34,
+                "day": "2026-10-31",
+                "region": "head",
+                "kind": "pain",
+                "severity": 5,
+                "note": null
+            },
+            {
+                "id": 35,
+                "day": "2026-10-31",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 3,
+                "note": null
+            },
+            {
+                "id": 36,
+                "day": "2026-11-03",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 2,
+                "note": null
+            },
+            {
+                "id": 37,
+                "day": "2026-11-03",
+                "region": "lower_back",
+                "kind": "ache",
+                "severity": 6,
+                "note": null
+            },
+            {
+                "id": 38,
+                "day": "2026-11-04",
+                "region": "lower_back",
+                "kind": "tension",
+                "severity": 8,
+                "note": null
+            },
+            {
+                "id": 39,
+                "day": "2026-11-06",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 2,
+                "note": null
+            },
+            {
+                "id": 40,
+                "day": "2026-11-07",
+                "region": "head",
+                "kind": "pain",
+                "severity": 5,
+                "note": null
+            },
+            {
+                "id": 41,
+                "day": "2026-11-08",
+                "region": "lower_back",
+                "kind": "ache",
+                "severity": 6,
+                "note": null
+            },
+            {
+                "id": 42,
+                "day": "2026-11-09",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 2,
+                "note": null
+            },
+            {
+                "id": 43,
+                "day": "2026-11-12",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 2,
+                "note": null
+            },
+            {
+                "id": 44,
+                "day": "2026-11-13",
+                "region": "lower_back",
+                "kind": "ache",
+                "severity": 8,
+                "note": null
+            },
+            {
+                "id": 45,
+                "day": "2026-11-14",
+                "region": "head",
+                "kind": "pain",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 46,
+                "day": "2026-11-15",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 1,
+                "note": null
+            },
+            {
+                "id": 47,
+                "day": "2026-11-18",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 1,
+                "note": null
+            },
+            {
+                "id": 48,
+                "day": "2026-11-18",
+                "region": "lower_back",
+                "kind": "ache",
+                "severity": 7,
+                "note": null
+            },
+            {
+                "id": 49,
+                "day": "2026-11-20",
+                "region": "lower_back",
+                "kind": "tension",
+                "severity": 8,
+                "note": null
+            },
+            {
+                "id": 50,
+                "day": "2026-11-21",
+                "region": "head",
+                "kind": "pain",
+                "severity": 6,
+                "note": null
+            },
+            {
+                "id": 51,
+                "day": "2026-11-21",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 0,
+                "note": null
+            },
+            {
+                "id": 52,
+                "day": "2026-11-21",
+                "region": "lower_back",
+                "kind": "tension",
+                "severity": 7,
+                "note": null
+            },
+            {
+                "id": 53,
+                "day": "2026-11-22",
+                "region": "head",
+                "kind": "pain",
+                "severity": 6,
+                "note": null
+            },
+            {
+                "id": 54,
+                "day": "2026-11-24",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 1,
+                "note": null
+            },
+            {
+                "id": 55,
+                "day": "2026-11-27",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 0,
+                "note": null
+            },
+            {
+                "id": 56,
+                "day": "2026-11-28",
+                "region": "head",
+                "kind": "pain",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 57,
+                "day": "2026-11-29",
+                "region": "head",
+                "kind": "pain",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 58,
+                "day": "2026-11-30",
+                "region": "knee_l",
+                "kind": "pain",
+                "severity": 0,
+                "note": null
+            },
+            {
+                "id": 59,
+                "day": "2026-12-04",
+                "region": "lower_back",
+                "kind": "ache",
+                "severity": 9,
+                "note": null
+            },
+            {
+                "id": 60,
+                "day": "2026-12-05",
+                "region": "head",
+                "kind": "pain",
+                "severity": 5,
+                "note": null
+            },
+            {
+                "id": 61,
+                "day": "2026-12-05",
+                "region": "lower_back",
+                "kind": "ache",
+                "severity": 9,
+                "note": null
+            },
+            {
+                "id": 62,
+                "day": "2026-12-06",
+                "region": "head",
+                "kind": "pain",
+                "severity": 6,
+                "note": null
+            },
+            {
+                "id": 63,
+                "day": "2026-12-08",
+                "region": "lower_back",
+                "kind": "tension",
+                "severity": 7,
+                "note": null
+            },
+            {
+                "id": 64,
+                "day": "2026-12-11",
+                "region": "lower_back",
+                "kind": "ache",
+                "severity": 0,
+                "note": null
+            },
+            {
+                "id": 65,
+                "day": "2026-12-12",
+                "region": "head",
+                "kind": "pain",
+                "severity": 4,
+                "note": null
+            },
+            {
+                "id": 66,
+                "day": "2026-12-13",
+                "region": "head",
+                "kind": "pain",
+                "severity": 8,
+                "note": "sudden, behind the eyes"
+            },
+            {
+                "id": 67,
+                "day": "2026-12-13",
+                "region": "lower_back",
+                "kind": "tension",
+                "severity": 9,
+                "note": null
+            }
+        ],
+        "active": [
+            {
+                "region": "lower_back",
+                "since": "2026-12-13",
+                "last": "2026-12-13",
+                "severity": 9,
+                "peak": 9,
+                "days": 1
+            },
+            {
+                "region": "head",
+                "since": "2026-12-12",
+                "last": "2026-12-13",
+                "severity": 8,
+                "peak": 8,
+                "days": 2
+            }
+        ],
+        "summary": [
+            {
+                "region": "knee_l",
+                "days": 23,
+                "avg": 4.2,
+                "peak": 8,
+                "first": "2026-09-15",
+                "last": "2026-11-24",
+                "trend": "down"
+            },
+            {
+                "region": "lower_back",
+                "days": 18,
+                "avg": 6.9,
+                "peak": 9,
+                "first": "2026-09-25",
+                "last": "2026-12-13",
+                "trend": "up"
+            },
+            {
+                "region": "head",
+                "days": 18,
+                "avg": 5.1,
+                "peak": 8,
+                "first": "2026-09-20",
+                "last": "2026-12-13",
+                "trend": "flat"
+            },
+            {
+                "region": "shoulder_r",
+                "days": 4,
+                "avg": 3,
+                "peak": 3,
+                "first": "2026-10-06",
+                "last": "2026-10-20",
+                "trend": "flat"
+            }
+        ],
+        "triggers": {
+            "ready": true,
+            "need": {
+                "symptom_days": 8,
+                "clean_days": 8
+            },
+            "have": {
+                "symptom_days": 41,
+                "clean_days": 41
+            },
+            "items": [
+                {
+                    "region": "head",
+                    "factor": "sleep_late",
+                    "with": {
+                        "n": 22,
+                        "rate": 0.73
+                    },
+                    "without": {
+                        "n": 68,
+                        "rate": 0.03
+                    },
+                    "lift": 24.73
+                },
+                {
+                    "region": "lower_back",
+                    "factor": "sleep_short",
+                    "with": {
+                        "n": 23,
+                        "rate": 0.7
+                    },
+                    "without": {
+                        "n": 67,
+                        "rate": 0.03
+                    },
+                    "lift": 23.3
+                },
+                {
+                    "region": "any",
+                    "factor": "sleep_late",
+                    "with": {
+                        "n": 21,
+                        "rate": 0.81
+                    },
+                    "without": {
+                        "n": 61,
+                        "rate": 0.39
+                    },
+                    "lift": 2.06
+                },
+                {
+                    "region": "any",
+                    "factor": "sleep_short",
+                    "with": {
+                        "n": 23,
+                        "rate": 0.74
+                    },
+                    "without": {
+                        "n": 59,
+                        "rate": 0.41
+                    },
+                    "lift": 1.82
+                }
+            ]
+        },
+        "flags": [
+            {
+                "region": "head",
+                "severity": 8
+            }
+        ],
+        "updated_at": 1797120000
+    },
+    "film": {
+        "from": "2026-09-15",
+        "to": "2026-12-13",
+        "days": [
+            {
+                "day": "2026-09-15",
+                "regions": {
+                    "knee_l": 8
+                }
+            },
+            {
+                "day": "2026-09-16",
+                "regions": {}
+            },
+            {
+                "day": "2026-09-17",
+                "regions": {}
+            },
+            {
+                "day": "2026-09-18",
+                "regions": {
+                    "knee_l": 8
+                }
+            },
+            {
+                "day": "2026-09-19",
+                "regions": {}
+            },
+            {
+                "day": "2026-09-20",
+                "regions": {
+                    "head": 4
+                }
+            },
+            {
+                "day": "2026-09-21",
+                "regions": {
+                    "knee_l": 7
+                }
+            },
+            {
+                "day": "2026-09-22",
+                "regions": {}
+            },
+            {
+                "day": "2026-09-23",
+                "regions": {}
+            },
+            {
+                "day": "2026-09-24",
+                "regions": {
+                    "knee_l": 7
+                }
+            },
+            {
+                "day": "2026-09-25",
+                "regions": {
+                    "lower_back": 4
+                }
+            },
+            {
+                "day": "2026-09-26",
+                "regions": {
+                    "head": 4
+                }
+            },
+            {
+                "day": "2026-09-27",
+                "regions": {
+                    "head": 4,
+                    "knee_l": 7
+                }
+            },
+            {
+                "day": "2026-09-28",
+                "regions": {}
+            },
+            {
+                "day": "2026-09-29",
+                "regions": {}
+            },
+            {
+                "day": "2026-09-30",
+                "regions": {
+                    "knee_l": 7,
+                    "lower_back": 6
+                }
+            },
+            {
+                "day": "2026-10-01",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-02",
+                "regions": {
+                    "lower_back": 5
+                }
+            },
+            {
+                "day": "2026-10-03",
+                "regions": {
+                    "knee_l": 5,
+                    "lower_back": 5
+                }
+            },
+            {
+                "day": "2026-10-04",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-05",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-06",
+                "regions": {
+                    "knee_l": 6,
+                    "shoulder_r": 3
+                }
+            },
+            {
+                "day": "2026-10-07",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-08",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-09",
+                "regions": {
+                    "knee_l": 5
+                }
+            },
+            {
+                "day": "2026-10-10",
+                "regions": {
+                    "head": 6
+                }
+            },
+            {
+                "day": "2026-10-11",
+                "regions": {
+                    "head": 5,
+                    "shoulder_r": 3
+                }
+            },
+            {
+                "day": "2026-10-12",
+                "regions": {
+                    "knee_l": 4
+                }
+            },
+            {
+                "day": "2026-10-13",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-14",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-15",
+                "regions": {
+                    "knee_l": 4
+                }
+            },
+            {
+                "day": "2026-10-16",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-17",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-18",
+                "regions": {
+                    "knee_l": 4,
+                    "lower_back": 7
+                }
+            },
+            {
+                "day": "2026-10-19",
+                "regions": {
+                    "shoulder_r": 3
+                }
+            },
+            {
+                "day": "2026-10-20",
+                "regions": {
+                    "lower_back": 7,
+                    "shoulder_r": 3
+                }
+            },
+            {
+                "day": "2026-10-21",
+                "regions": {
+                    "knee_l": 3
+                }
+            },
+            {
+                "day": "2026-10-22",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-23",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-24",
+                "regions": {
+                    "head": 5,
+                    "knee_l": 4
+                }
+            },
+            {
+                "day": "2026-10-25",
+                "regions": {
+                    "head": 6
+                }
+            },
+            {
+                "day": "2026-10-26",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-27",
+                "regions": {
+                    "lower_back": 7
+                }
+            },
+            {
+                "day": "2026-10-28",
+                "regions": {
+                    "knee_l": 3
+                }
+            },
+            {
+                "day": "2026-10-29",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-30",
+                "regions": {}
+            },
+            {
+                "day": "2026-10-31",
+                "regions": {
+                    "head": 5,
+                    "knee_l": 3
+                }
+            },
+            {
+                "day": "2026-11-01",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-02",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-03",
+                "regions": {
+                    "knee_l": 2,
+                    "lower_back": 6
+                }
+            },
+            {
+                "day": "2026-11-04",
+                "regions": {
+                    "lower_back": 8
+                }
+            },
+            {
+                "day": "2026-11-05",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-06",
+                "regions": {
+                    "knee_l": 2
+                }
+            },
+            {
+                "day": "2026-11-07",
+                "regions": {
+                    "head": 5
+                }
+            },
+            {
+                "day": "2026-11-08",
+                "regions": {
+                    "lower_back": 6
+                }
+            },
+            {
+                "day": "2026-11-09",
+                "regions": {
+                    "knee_l": 2
+                }
+            },
+            {
+                "day": "2026-11-10",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-11",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-12",
+                "regions": {
+                    "knee_l": 2
+                }
+            },
+            {
+                "day": "2026-11-13",
+                "regions": {
+                    "lower_back": 8
+                }
+            },
+            {
+                "day": "2026-11-14",
+                "regions": {
+                    "head": 4
+                }
+            },
+            {
+                "day": "2026-11-15",
+                "regions": {
+                    "knee_l": 1
+                }
+            },
+            {
+                "day": "2026-11-16",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-17",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-18",
+                "regions": {
+                    "knee_l": 1,
+                    "lower_back": 7
+                }
+            },
+            {
+                "day": "2026-11-19",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-20",
+                "regions": {
+                    "lower_back": 8
+                }
+            },
+            {
+                "day": "2026-11-21",
+                "regions": {
+                    "head": 6,
+                    "lower_back": 7
+                }
+            },
+            {
+                "day": "2026-11-22",
+                "regions": {
+                    "head": 6
+                }
+            },
+            {
+                "day": "2026-11-23",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-24",
+                "regions": {
+                    "knee_l": 1
+                }
+            },
+            {
+                "day": "2026-11-25",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-26",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-27",
+                "regions": {}
+            },
+            {
+                "day": "2026-11-28",
+                "regions": {
+                    "head": 4
+                }
+            },
+            {
+                "day": "2026-11-29",
+                "regions": {
+                    "head": 4
+                }
+            },
+            {
+                "day": "2026-11-30",
+                "regions": {}
+            },
+            {
+                "day": "2026-12-01",
+                "regions": {}
+            },
+            {
+                "day": "2026-12-02",
+                "regions": {}
+            },
+            {
+                "day": "2026-12-03",
+                "regions": {}
+            },
+            {
+                "day": "2026-12-04",
+                "regions": {
+                    "lower_back": 9
+                }
+            },
+            {
+                "day": "2026-12-05",
+                "regions": {
+                    "head": 5,
+                    "lower_back": 9
+                }
+            },
+            {
+                "day": "2026-12-06",
+                "regions": {
+                    "head": 6
+                }
+            },
+            {
+                "day": "2026-12-07",
+                "regions": {}
+            },
+            {
+                "day": "2026-12-08",
+                "regions": {
+                    "lower_back": 7
+                }
+            },
+            {
+                "day": "2026-12-09",
+                "regions": {}
+            },
+            {
+                "day": "2026-12-10",
+                "regions": {}
+            },
+            {
+                "day": "2026-12-11",
+                "regions": {}
+            },
+            {
+                "day": "2026-12-12",
+                "regions": {
+                    "head": 4
+                }
+            },
+            {
+                "day": "2026-12-13",
+                "regions": {
+                    "head": 8,
+                    "lower_back": 9
+                }
+            }
+        ]
+    },
+    "report": {
+        "from": "2026-09-15",
+        "to": "2026-12-13",
+        "regions": [
+            {
+                "region": "knee_l",
+                "days": 23,
+                "avg": 4.2,
+                "peak": 8,
+                "first": "2026-09-15",
+                "last": "2026-11-24",
+                "ongoing": false,
+                "trend": "down"
+            },
+            {
+                "region": "lower_back",
+                "days": 18,
+                "avg": 6.9,
+                "peak": 9,
+                "first": "2026-09-25",
+                "last": "2026-12-13",
+                "ongoing": true,
+                "trend": "up"
+            },
+            {
+                "region": "head",
+                "days": 18,
+                "avg": 5.1,
+                "peak": 8,
+                "first": "2026-09-20",
+                "last": "2026-12-13",
+                "ongoing": true,
+                "trend": "flat"
+            },
+            {
+                "region": "shoulder_r",
+                "days": 4,
+                "avg": 3,
+                "peak": 3,
+                "first": "2026-10-06",
+                "last": "2026-10-20",
+                "ongoing": false,
+                "trend": "flat"
+            }
+        ],
+        "triggers": {
+            "ready": true,
+            "need": {
+                "symptom_days": 8,
+                "clean_days": 8
+            },
+            "have": {
+                "symptom_days": 41,
+                "clean_days": 41
+            },
+            "items": [
+                {
+                    "region": "head",
+                    "factor": "sleep_late",
+                    "with": {
+                        "n": 22,
+                        "rate": 0.73
+                    },
+                    "without": {
+                        "n": 68,
+                        "rate": 0.03
+                    },
+                    "lift": 24.73
+                },
+                {
+                    "region": "lower_back",
+                    "factor": "sleep_short",
+                    "with": {
+                        "n": 23,
+                        "rate": 0.7
+                    },
+                    "without": {
+                        "n": 67,
+                        "rate": 0.03
+                    },
+                    "lift": 23.3
+                },
+                {
+                    "region": "any",
+                    "factor": "sleep_late",
+                    "with": {
+                        "n": 21,
+                        "rate": 0.81
+                    },
+                    "without": {
+                        "n": 61,
+                        "rate": 0.39
+                    },
+                    "lift": 2.06
+                },
+                {
+                    "region": "any",
+                    "factor": "sleep_short",
+                    "with": {
+                        "n": 23,
+                        "rate": 0.74
+                    },
+                    "without": {
+                        "n": 59,
+                        "rate": 0.41
+                    },
+                    "lift": 1.82
+                }
+            ]
+        },
+        "disclaimer_key": "body.report.disclaimer"
+    }
+}

@@ -9,19 +9,21 @@ namespace OCA\HealthCheck\Listener;
 
 use OCA\HealthCheck\Service\MedsStore;
 use OCA\HealthCheck\Service\Store;
+use OCA\HealthCheck\Service\SymptomsStore;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\User\Events\UserDeletedEvent;
 
 /** @template-implements IEventListener<UserDeletedEvent> */
 class UserDeletedListener implements IEventListener {
-	public function __construct(private Store $store, private MedsStore $meds) {
+	public function __construct(private Store $store, private MedsStore $meds, private SymptomsStore $symptoms) {
 	}
 
 	public function handle(Event $event): void {
 		if ($event instanceof UserDeletedEvent) {
 			$this->store->deleteAll($event->getUser()->getUID());
 			$this->meds->deleteAll($event->getUser()->getUID());
+			$this->symptoms->deleteAll($event->getUser()->getUID());
 		}
 	}
 }
