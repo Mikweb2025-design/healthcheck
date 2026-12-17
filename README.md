@@ -58,6 +58,7 @@ Any watch that writes into Apple Health works. It was built and tested with a **
   VO₂max as fitness age (population norms by age and sex), resting heart rate, HRV against an age-typical value, sleep
   duration, sleep regularity and steps. A dial, "younger / older" bars per factor, a 0–100 score and a 12-month
   history. The optional birth year stays in your settings and is never shared.
+- **Emergency pass** *(new in 0.12)*: a card for paramedics with blood group, allergies, conditions, active medications and contacts, behind a QR and a link that work without login. Per-field switches, regenerate/revoke, optional expiry, an opening counter, a printable credit-card pass and a lock-screen picture. Not a medical device.
 - **Body map** *(new in 0.11)*: a diary of complaints on an interactive body (front and back, 28 regions). Regions glow with the strength,
   a *film* replays the last 30 days to a year, and the *trigger detective* tells you in plain numbers which habits came before
   (short nights, hard training, a high resting heart rate). Private by default, never sent to the AI, with a doctor sheet

@@ -18,7 +18,7 @@ Plain text only: tags, control characters, bidi and zero-width characters are re
 * Token: 32 random letters and digits, shown once at creation. Only `sha256('hc-emergency|' . token)` is stored.
 * Unknown, malformed, revoked, expired and deleted-user tokens return the same 404 document (same body, same headers, same work done).
 * Rate limit 60 requests per 10 minutes per client (`AnonRateLimit`) and brute-force throttling on every miss (`BruteForceProtection`, action `hc_emergency`).
-* Headers: `X-Robots-Tag: noindex, nofollow, noarchive`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, a strict CSP (`default-src 'none'`, inline style only), `nosniff`.
+* Headers: `X-Robots-Tag: noindex, nofollow` (Nextcloud's own `.htaccess` forces this value on every response, so `noarchive` is only in the page's meta tag), `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, a strict CSP (`default-src 'none'`, inline style only), `nosniff`.
 * One self-contained HTML document: no script, no font, no image, no external request. Big type, red and white, `tel:` buttons, last-updated date.
 * No user id, e-mail, display name or account name appears in the page.
 * A HEAD request is not counted as an opening.

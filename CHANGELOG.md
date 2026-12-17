@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.12.0
+
+- **Emergency pass (new view, plus a card on Today).** A card for paramedics: blood group, allergies, conditions, implants, organ donor,
+  your active medications (a live view of the Medications tab), up to three emergency contacts and your family doctor. Every field has its own
+  switch "show in an emergency". Anyone who scans the QR (or opens the link) sees a big, high-contrast page without logging in, in
+  English, German or Italian, with tap-to-call buttons. The page has no scripts and makes no requests to other sites.
+- **Take it with you.** The card flips in 3D (front: name, age, blood group, key allergies; back: the QR). Print it as a credit-card sized
+  pass (two copies per A4, with cut marks) or export a lock-screen picture (1170 x 2532) that shows only the fields you tick. The picture and
+  the print carry the key facts as plain text too, so they work without a network.
+- **You stay in control.** The link is shown once (only its hash is stored); regenerate it and the old one dies at once, or revoke it.
+  Optional expiry. Every opening is counted (only the time and a coarse device class, no IP, no browser string) and you can get a
+  Nextcloud notification, at most one per hour. Unknown, expired and revoked links give the same neutral 404, with rate limit and brute-force
+  protection. Everything is deleted when the account is deleted. It is not a medical device.
+- **Polish across the app.** One set of design tokens (spacing, radius, elevation, type, easing); light-mode text colours now meet WCAG AA
+  (they were 2.2 to 3.9:1 for green, red, orange, amber and brand); one visible focus ring and no double ring on inputs; ring numbers on
+  Today count up; charts draw in once per tab instead of on every range switch; the same shimmer loading on every tab; clickable cards
+  lift on hover; the doctor report prints on 8 pages instead of 9 with no orphan headings.
+- **Fixes.** The body-age values on the dark Today card were black and unreadable; the tab-bar glow sat under a backdrop filter (the pattern
+  that renders black in Firefox) and is replaced by a simple indicator bar; the chart range pills were cut off at 375 px; and a link checker
+  that sent a HEAD request to the emergency page is no longer counted as an opening.
+
 ## 0.11.0
 
 - **Body map (new tab, plus a card on Today).** Tap the body where something hurts: 28 regions, front and back, a type (pain, tension,
