@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Check - visit brief harness</title>
+<link rel="stylesheet" href="../../css/hc.css">
+<link rel="stylesheet" href="../../css/hc-lab.css">
+<link rel="stylesheet" href="../../css/hc-blood.css">
+<link rel="stylesheet" href="../../css/hc-warn.css">
+<link rel="stylesheet" href="../../css/hc-replay.css">
+<link rel="stylesheet" href="../../css/hc-meds.css">
+<link rel="stylesheet" href="../../css/hc-body.css">
+<link rel="stylesheet" href="../../css/hc-emergency.css">
+<link rel="stylesheet" href="../../css/hc-brief.css">
+<style>
+  :root[data-theme="dark"] { --bg: #0b1015; --card: #141b23; --fg: #e8edf2; --mu: #93a0ae; --line: #25303b; --glass: rgba(11, 16, 21, .78); --blue: #5aa9e6; --amber: #e0a43a; --accent: #e5484d; --accent-t: #ff7b80; --brand-t: #9d92f7; --warn-t: #f2994a; color-scheme: dark; }
+  :root[data-theme="light"] { --bg: #f4f6f9; --card: #fff; --fg: #121820; --mu: #5b6672; --line: #e2e7ee; color-scheme: light; }
+  body.plain { padding: 12px 0 40px; }
+</style>
+</head>
+<body>
+<!-- Real app scripts with a fake API that serves SYNTHETIC briefs made by bin/demo-brief.php (tests/frontend/brief-demo.json); PUT/POST/DELETE change an in-memory copy.
+     URL: ?theme=dark|light &lang=de|en|it|es &shell=1 (the whole app shell with its tab bar, #brief tab; &tab=more or &tab=today for the entry cards)
+     &calm=1 (nothing stood out) &nodata=1 (no data in any source) &nonext=1 (no next appointment) &fullq=1 (20 questions) &fail=1 (server error) &savefail=1 (PUT answers 400)
+     &nosettings=1 (no saved date of the last visit) -->
+<div id="hc-root" data-base="/apps/healthcheck" data-requesttoken="x" data-home="#" data-icon="../../img/app.svg" data-lang="en"><div id="today"></div><main id="main"></main></div>
+<script src="../../js/hc-i18n.js"></script>
+<script src="../../js/hc-i18n-090.js"></script>
+<script src="../../js/hc-i18n-091.js"></script>
+<script src="../../js/hc-i18n-replay.js"></script>
+<script src="../../js/hc-i18n-body.js"></script>
+<script src="../../js/hc-i18n-brief.js"></script>
+<script src="../../js/hc-core.js"></script>
+<script src="../../js/hc-charts.js"></script>
+<script src="../../js/hc-moon.js"></script>
+<script src="../../js/hc-impact.js"></script>
+<script src="../../js/hc-load.js"></script>
+<script src="../../js/hc-lab.js"></script>
+<script src="../../js/hc-blood.js"></script>
+<script src="../../js/hc-warn.js"></script>
+<script src="../../js/hc-replay.js"></script>
+<script src="../../js/hc-body.js"></script>
+<script src="../../js/hc-meds.js"></script>
+<script src="../../js/hc-android.js"></script>
+<script src="../../js/hc-ha.js"></script>
+<script src="../../js/hc-brief.js"></script>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  if (q.get('theme')) { document.documentElement.setAttribute('data-theme', q.get('theme')); }
+  var lang = q.get('lang') || 'en';
+  document.getElementById('hc-root').setAttribute('data-lang', lang);
+  HC.i18n.setLang(lang);
+  window.__calls = []; window.__puts = []; window.__posts = []; window.__deletes = []; window.__toasts = [];
+  var json = function (o, status) { return Promise.resolve(new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } })); };
+  fetch('brief-demo.json').then(function (r) { return r.json(); }).then(function (demo) {
+    var real = window.fetch.bind(window), today = demo.today;
+    var settings = JSON.parse(JSON.stringify(demo.settings));
+    if (q.get('nonext') === '1') { settings.nextVisit = null; }
+    if (q.get('nosettings') === '1') { settings.lastVisit = null; }
+    if (q.get('fullq') === '1') { settings.questions = []; for (var i = 1; i <= 20; i++) { settings.questions.push({ text: 'Question number ' + i, asked: false }); } }
+    var valid = function (d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)); };
+    var head = function () { return { today: today, settings: settings, sourceKeys: demo.sourceKeys, limits: demo.limits }; };
+    // the brief for a "since" day: the prepared answer of the demo (or its default), narrowed to the enabled sources
+    function briefFor(since) {
+      var src = q.get('nodata') === '1' ? demo.nodata : q.get('calm') === '1' ? demo.calm : (demo.briefs[since || ''] || demo.briefs.default);
+      var b = JSON.parse(JSON.stringify(src));
+      b.sources.forEach(function (s) { s.on = settings.sources.indexOf(s.key) >= 0; if (!s.on) { s.count = 0; } });
+      b.findings = b.findings.filter(function (f) { return settings.sources.indexOf(f.source) >= 0; });
+      b.checked.enabled = b.sources.filter(function (s) { return s.on; }).length;
+      b.checked.sources = b.sources.filter(function (s) { return s.on && s.has; }).length;
+      if (!since && (q.get('calm') === '1' || q.get('nodata') === '1')) { b.period.default = true; b.period.since = null; }
+      if (since && !demo.briefs[since]) { b.period.from = since; b.period.since = since; b.period.default = false; }
+      b.empty = b.findings.length === 0;
+      return b;
+    }
+    window.fetch = function (url, init) {
+      var u = String(url), method = ((init && init.method) || 'GET').toUpperCase(), m, body = init && init.body ? JSON.parse(init.body) : null;
+      window.__calls.push(method + ' ' + u);
+      if (/\/api\/overview/.test(u)) { return json({ hasData: true, status: { today: today, newestDay: today, ageDays: 0, stale: false, pending: [], lastImport: null, push: null }, range: null, settings: {},
+        rings: { sleep: { score: null, parts: [] }, recovery: { score: null, parts: [] }, movement: { score: null, parts: [] } }, radar: null, labs: null, years: [], hints: [], ai: null, today: {}, week: null, latest: [], coach: null, bodyAge: null, recentWorkouts: [] }); }
+      if (/\/api\/meds/.test(u)) { return json({ items: [], slots: [], todayCounts: { taken: 0, skipped: 0, missed: 0, pending: 0 } }); }
+      if (/\/api\/shares/.test(u)) { return json({ shares: [], items: [] }); }
+      if (/\/api\/checkins/.test(u)) { return json({ entries: [], todayEntry: null }); }
+      if (/\/api\/status/.test(u)) { return json({ imports: [] }); }
+      if (/\/api\/android/.test(u)) { return json({ paired: false, log: [], devices: [] }); }
+      if (!/\/api\/brief/.test(u)) { return /\/api\//.test(u) ? json({}) : real(url, init); }
+      if (q.get('fail') === '1' && method === 'GET') { return json({ error: 'server_error' }, 500); }
+      if (method === 'GET' && /\/api\/brief(\?|$)/.test(u)) {
+        var qs = new URLSearchParams(u.split('?')[1] || ''), since = qs.get('since');
+        if (since && (!valid(since) || since > today)) { return json({ error: 'since' }, 400); }
+        if (qs.get('brief') === '0') { return json(head()); }
+        var eff = since || settings.lastVisit;
+        return json(Object.assign(head(), { brief: briefFor(eff), override: !!since }));
+      }
+      if (method !== 'GET' && q.get('savefail') === '1') { return json({ error: /notes/.test(u) ? 'notes' : 'lastVisit' }, 400); }
+      if (method === 'PUT' && /\/api\/brief$/.test(u)) {
+        window.__puts.push(body);
+        if ('lastVisit' in body) { if (body.lastVisit !== null && (!valid(body.lastVisit) || body.lastVisit > today)) { return json({ error: 'lastVisit' }, 400); } settings.lastVisit = body.lastVisit; }
+        if ('nextVisit' in body) { if (body.nextVisit !== null && !valid(body.nextVisit)) { return json({ error: 'nextVisit' }, 400); } settings.nextVisit = body.nextVisit; }
+        if ('reason' in body) { if (String(body.reason).length > demo.limits.reason) { return json({ error: 'reason' }, 400); } settings.reason = String(body.reason); }
+        if ('sources' in body) { settings.sources = demo.sourceKeys.filter(function (k) { return body.sources.indexOf(k) >= 0; }); }
+        return json({ settings: settings });
+      }
+      if (method === 'PUT' && /\/api\/brief\/notes$/.test(u)) { window.__puts.push(body); settings.notes = String(body.notes); return json({ settings: settings }); }
+      if (method === 'POST' && /\/api\/brief\/questions$/.test(u)) {
+        window.__posts.push(body);
+        if (settings.questions.length >= demo.limits.questions) { return json({ error: 'limit' }, 429); }
+        if (!body.text || body.text.length > demo.limits.question) { return json({ error: 'text' }, 400); }
+        settings.questions.push({ text: body.text, asked: false }); return json({ settings: settings });
+      }
+      if ((m = u.match(/\/api\/brief\/questions\/(\d+)$/))) {
+        var i2 = parseInt(m[1], 10);
+        if (!settings.questions[i2]) { return json({ error: 'not_found' }, 404); }
+        if (method === 'DELETE') { window.__deletes.push(i2); settings.questions.splice(i2, 1); return json({ settings: settings }); }
+        window.__puts.push(body); if ('asked' in body) { settings.questions[i2].asked = body.asked === true; } return json({ settings: settings });
+      }
+      return json({ error: 'not_found' }, 404);
+    };
+    // everything else the app shell asks for (other modules) gets an empty answer: only the visit brief is under test here
+    var ui = {
+      card: function (title, body, opts) { opts = opts || {}; return HC.h('section', { class: 'hc-card ' + (opts.cls || ''), id: opts.id || null }, [title ? HC.h('h2', { text: title }) : null].concat(body)); },
+      btn: function (label, onclick, cls) { return HC.h('button', { type: 'button', class: 'hc-btn ' + (cls || ''), onclick: onclick, text: label }); },
+      toast: function (msg, bad) { window.__toasts.push(msg); var el = HC.h('div', { class: 'hc-toast' + (bad ? ' hc-toast-bad' : ''), role: 'status', text: msg }); document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2500); },
+      errText: function (e) { return 'Error: ' + (e && e.code); }
+    };
+    if (q.get('shell') === '1') {
+      location.hash = '#' + (q.get('tab') || 'brief');
+      var s = document.createElement('script'); s.src = '../../js/hc-app.js'; document.body.appendChild(s);
+      return;
+    }
+    document.body.classList.add('plain');
+    if (q.get('today') === '1') { document.getElementById('today').appendChild(HC.brief.todayCard(ui)); }
+    HC.brief.view(document.getElementById('main'), ui);
+  });
+}());
+</script>
+</body>
+</html>

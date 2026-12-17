@@ -109,5 +109,11 @@ return [
 		['name' => 'prevent#done', 'url' => '/api/prevent/{id}/done', 'verb' => 'POST', 'requirements' => ['id' => '\\d+']],
 		['name' => 'prevent#removeDone', 'url' => '/api/prevent/{id}/done/{date}', 'verb' => 'DELETE', 'requirements' => ['id' => '\\d+', 'date' => '\\d{4}-\\d{2}-\\d{2}']],
 		['name' => 'records#get', 'url' => '/api/records', 'verb' => 'GET'],
+		['name' => 'brief#get', 'url' => '/api/brief', 'verb' => 'GET'],
+		['name' => 'brief#save', 'url' => '/api/brief', 'verb' => 'PUT'],
+		['name' => 'brief#addQuestion', 'url' => '/api/brief/questions', 'verb' => 'POST'],
+		['name' => 'brief#updateQuestion', 'url' => '/api/brief/questions/{idx}', 'verb' => 'PUT', 'requirements' => ['idx' => '\\d+']],
+		['name' => 'brief#deleteQuestion', 'url' => '/api/brief/questions/{idx}', 'verb' => 'DELETE', 'requirements' => ['idx' => '\\d+']],
+		['name' => 'brief#notes', 'url' => '/api/brief/notes', 'verb' => 'PUT'],
 	],
 ];
