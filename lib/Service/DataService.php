@@ -23,6 +23,7 @@ use OCA\HealthCheck\Domain\Insights;
 use OCA\HealthCheck\Domain\Radar;
 use OCA\HealthCheck\Domain\SleepStages;
 use OCA\HealthCheck\Domain\Vitals;
+use OCA\HealthCheck\Domain\VisitBrief;
 use OCA\HealthCheck\Domain\Wrapped;
 use OCP\AppFramework\Utility\ITimeFactory;
 
@@ -585,6 +586,7 @@ class DataService {
 	/** everything stored for the person as one portable document (no AI chat history, no raw samples) */
 	public function export(string $uid): array {
 		return ['app' => 'healthcheck', 'exported_at' => gmdate('c'), 'units' => ['bp' => 'mmHg', 'glucose' => 'mg/dL', 'sleep' => 'minutes', 'lab_reports' => 'canonical unit of each analyte, see docs/LABS.md'],
+			'visit_brief' => VisitBrief::exportDoc($this->settings->get($uid, VisitBrief::KEY)), // the person's own part: dates, reason, questions, notes (the brief itself is never stored)
 			'days' => $this->store->days($uid), 'workouts' => $this->store->workouts($uid),
 			'weights' => $this->store->weights($uid), 'measures' => $this->store->measures($uid), 'checkins' => $this->store->checkins($uid), 'lab_reports' => $this->labs->exportDoc($uid), 'medications' => $this->meds->exportDoc($uid), 'symptoms' => $this->symptoms->exportDoc($uid), 'ai_reports' => $this->store->aiReports($uid, 100)];
 	}
@@ -597,6 +599,7 @@ class DataService {
 		foreach (['import_lock', 'failed', 'stale_notified', 'warn_sens', 'warn_notify', 'warn_webhook', 'warn_quiet_from', 'warn_quiet_to', 'warn_ep_notif', 'warn_ep_hook'] as $k) {
 			$this->settings->del($uid, $k);
 		}
+		$this->settings->del($uid, VisitBrief::KEY);
 		$this->android->unpair($uid);
 		return $out;
 	}

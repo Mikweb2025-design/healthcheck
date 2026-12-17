@@ -101,5 +101,11 @@ return [
 		['name' => 'emergency#page', 'url' => '/e/{token}', 'verb' => 'GET', 'requirements' => ['token' => '[^/]{1,300}']],
 		['name' => 'api#automationSummary', 'url' => '/api/automation/summary', 'verb' => 'GET'],
 		['name' => 'api#automationReport', 'url' => '/api/automation/report', 'verb' => 'POST'],
+		['name' => 'brief#get', 'url' => '/api/brief', 'verb' => 'GET'],
+		['name' => 'brief#save', 'url' => '/api/brief', 'verb' => 'PUT'],
+		['name' => 'brief#addQuestion', 'url' => '/api/brief/questions', 'verb' => 'POST'],
+		['name' => 'brief#updateQuestion', 'url' => '/api/brief/questions/{idx}', 'verb' => 'PUT', 'requirements' => ['idx' => '\\d+']],
+		['name' => 'brief#deleteQuestion', 'url' => '/api/brief/questions/{idx}', 'verb' => 'DELETE', 'requirements' => ['idx' => '\\d+']],
+		['name' => 'brief#notes', 'url' => '/api/brief/notes', 'verb' => 'PUT'],
 	],
 ];

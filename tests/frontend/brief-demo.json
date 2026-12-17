@@ -1,0 +1,1766 @@
+{
+    "today": "2026-12-17",
+    "sourceKeys": [
+        "warn",
+        "labs",
+        "meds",
+        "body",
+        "weight",
+        "vitals",
+        "trends",
+        "bodyage",
+        "prevention"
+    ],
+    "limits": {
+        "questions": 20,
+        "question": 160,
+        "notes": 1000,
+        "reason": 80,
+        "findings": 12
+    },
+    "settings": {
+        "lastVisit": "2026-10-08",
+        "nextVisit": "2026-12-20",
+        "reason": "Check-up and the back pain",
+        "sources": [
+            "warn",
+            "labs",
+            "meds",
+            "body",
+            "weight",
+            "vitals",
+            "trends",
+            "bodyage",
+            "prevention"
+        ],
+        "questions": [
+            {
+                "text": "Could the back pain have to do with my short nights?",
+                "asked": false
+            },
+            {
+                "text": "Is the iron value low enough for a supplement?",
+                "asked": false
+            },
+            {
+                "text": "How often should I check my blood pressure at home?",
+                "asked": false
+            },
+            {
+                "text": "Do I need to repeat the cholesterol test?",
+                "asked": true
+            }
+        ],
+        "notes": ""
+    },
+    "units": {
+        "glucose": "mgdl"
+    },
+    "briefs": {
+        "2026-10-08": {
+            "period": {
+                "from": "2026-10-08",
+                "to": "2026-12-17",
+                "days": 71,
+                "since": "2026-10-08",
+                "default": false,
+                "clamped": false
+            },
+            "findings": [
+                {
+                    "id": "labs:ldl",
+                    "source": "labs",
+                    "kind": "lab_high_prev",
+                    "priority": 80,
+                    "title": "brief.f.lab_high_prev.t",
+                    "text": "brief.f.lab_high_prev.x",
+                    "params": {
+                        "name": "LDL cholesterol",
+                        "value": 162,
+                        "unit": "mg/dL",
+                        "day": "2026-12-03",
+                        "low": null,
+                        "high": 130,
+                        "prev": 128,
+                        "prevDay": "2026-06-12"
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "warn:episodes",
+                    "source": "warn",
+                    "kind": "warn_episode",
+                    "priority": 75,
+                    "title": "brief.f.warn_episode.t",
+                    "text": "brief.f.warn_episode.x",
+                    "params": {
+                        "n": 1,
+                        "from": "2026-12-10",
+                        "to": "2026-12-14",
+                        "days": 5
+                    },
+                    "link": "#warn"
+                },
+                {
+                    "id": "body:body_strong:lower_back",
+                    "source": "body",
+                    "kind": "body_strong",
+                    "priority": 70,
+                    "title": "brief.f.body_strong.t",
+                    "text": "brief.f.body_strong.x",
+                    "params": {
+                        "region": "lower_back",
+                        "days": 16,
+                        "avg": 6,
+                        "peak": 7,
+                        "first": "2026-10-15",
+                        "last": "2026-12-17"
+                    },
+                    "link": "#body"
+                },
+                {
+                    "id": "body:body_ongoing:neck",
+                    "source": "body",
+                    "kind": "body_ongoing",
+                    "priority": 66,
+                    "title": "brief.f.body_ongoing.t",
+                    "text": "brief.f.body_ongoing.x",
+                    "params": {
+                        "region": "neck",
+                        "days": 9,
+                        "avg": 2.9,
+                        "peak": 4,
+                        "first": "2026-11-25",
+                        "last": "2026-12-16"
+                    },
+                    "link": "#body"
+                },
+                {
+                    "id": "vitals:bp_avg",
+                    "source": "vitals",
+                    "kind": "bp_high",
+                    "priority": 66,
+                    "title": "brief.f.bp_high.t",
+                    "text": "brief.f.bp_high.x",
+                    "params": {
+                        "sys": 144,
+                        "dia": 92,
+                        "n": 10,
+                        "cat": "grade1"
+                    },
+                    "link": "#today"
+                },
+                {
+                    "id": "labs:ferritin",
+                    "source": "labs",
+                    "kind": "lab_low",
+                    "priority": 64,
+                    "title": "brief.f.lab_low.t",
+                    "text": "brief.f.lab_low.x",
+                    "params": {
+                        "name": "Ferritin",
+                        "value": 11,
+                        "unit": "ng/mL",
+                        "day": "2026-12-03",
+                        "low": 15,
+                        "high": 150,
+                        "prev": null,
+                        "prevDay": null
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "labs:tsh",
+                    "source": "labs",
+                    "kind": "lab_high_prev",
+                    "priority": 64,
+                    "title": "brief.f.lab_high_prev.t",
+                    "text": "brief.f.lab_high_prev.x",
+                    "params": {
+                        "name": "TSH",
+                        "value": 4.3,
+                        "unit": "mIU/L",
+                        "day": "2026-12-03",
+                        "low": 0.4,
+                        "high": 4,
+                        "prev": 2.9,
+                        "prevDay": "2026-06-12"
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "vitals:bp_peak",
+                    "source": "vitals",
+                    "kind": "bp_peak",
+                    "priority": 62,
+                    "title": "brief.f.bp_peak.t",
+                    "text": "brief.f.bp_peak.x",
+                    "params": {
+                        "count": 1,
+                        "n": 10,
+                        "sys": 168,
+                        "dia": 102,
+                        "day": "2026-12-02"
+                    },
+                    "link": "#today"
+                },
+                {
+                    "id": "meds:start:1",
+                    "source": "meds",
+                    "kind": "med_start",
+                    "priority": 60,
+                    "title": "brief.f.med_start.t",
+                    "text": "brief.f.med_start.x",
+                    "params": {
+                        "name": "Vitamin D3",
+                        "day": "2026-11-12"
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "meds:start:3",
+                    "source": "meds",
+                    "kind": "med_start",
+                    "priority": 60,
+                    "title": "brief.f.med_start.t",
+                    "text": "brief.f.med_start.x",
+                    "params": {
+                        "name": "Iron tablets",
+                        "day": "2026-10-20"
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "meds:adherence:2",
+                    "source": "meds",
+                    "kind": "med_adherence",
+                    "priority": 58,
+                    "title": "brief.f.med_adherence.t",
+                    "text": "brief.f.med_adherence.x",
+                    "params": {
+                        "name": "Magnesium",
+                        "pct": 51,
+                        "taken": 36,
+                        "total": 71
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "weight:change",
+                    "source": "weight",
+                    "kind": "weight_up",
+                    "priority": 55,
+                    "title": "brief.f.weight_up.t",
+                    "text": "brief.f.weight_up.x",
+                    "params": {
+                        "kg": 2.9,
+                        "pct": 3.8,
+                        "start": 74.2,
+                        "end": 77.1,
+                        "from": "2026-10-10",
+                        "to": "2026-12-17",
+                        "n": 15
+                    },
+                    "link": "#today"
+                }
+            ],
+            "total": 22,
+            "more": 10,
+            "empty": false,
+            "checked": {
+                "sources": 8,
+                "enabled": 9,
+                "days": 71
+            },
+            "sources": [
+                {
+                    "key": "warn",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#warn"
+                },
+                {
+                    "key": "labs",
+                    "on": true,
+                    "has": true,
+                    "count": 5,
+                    "link": "#blood"
+                },
+                {
+                    "key": "meds",
+                    "on": true,
+                    "has": true,
+                    "count": 5,
+                    "link": "#meds"
+                },
+                {
+                    "key": "body",
+                    "on": true,
+                    "has": true,
+                    "count": 4,
+                    "link": "#body"
+                },
+                {
+                    "key": "weight",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#today"
+                },
+                {
+                    "key": "vitals",
+                    "on": true,
+                    "has": true,
+                    "count": 2,
+                    "link": "#today"
+                },
+                {
+                    "key": "trends",
+                    "on": true,
+                    "has": true,
+                    "count": 3,
+                    "link": "#trends"
+                },
+                {
+                    "key": "bodyage",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#today"
+                },
+                {
+                    "key": "prevention",
+                    "on": true,
+                    "has": false,
+                    "count": 0,
+                    "link": "#prevent"
+                }
+            ]
+        },
+        "2026-11-17": {
+            "period": {
+                "from": "2026-11-17",
+                "to": "2026-12-17",
+                "days": 31,
+                "since": "2026-11-17",
+                "default": false,
+                "clamped": false
+            },
+            "findings": [
+                {
+                    "id": "labs:ldl",
+                    "source": "labs",
+                    "kind": "lab_high_prev",
+                    "priority": 80,
+                    "title": "brief.f.lab_high_prev.t",
+                    "text": "brief.f.lab_high_prev.x",
+                    "params": {
+                        "name": "LDL cholesterol",
+                        "value": 162,
+                        "unit": "mg/dL",
+                        "day": "2026-12-03",
+                        "low": null,
+                        "high": 130,
+                        "prev": 128,
+                        "prevDay": "2026-06-12"
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "warn:episodes",
+                    "source": "warn",
+                    "kind": "warn_episode",
+                    "priority": 75,
+                    "title": "brief.f.warn_episode.t",
+                    "text": "brief.f.warn_episode.x",
+                    "params": {
+                        "n": 1,
+                        "from": "2026-12-10",
+                        "to": "2026-12-14",
+                        "days": 5
+                    },
+                    "link": "#warn"
+                },
+                {
+                    "id": "body:body_strong:lower_back",
+                    "source": "body",
+                    "kind": "body_strong",
+                    "priority": 70,
+                    "title": "brief.f.body_strong.t",
+                    "text": "brief.f.body_strong.x",
+                    "params": {
+                        "region": "lower_back",
+                        "days": 7,
+                        "avg": 6,
+                        "peak": 7,
+                        "first": "2026-12-04",
+                        "last": "2026-12-17"
+                    },
+                    "link": "#body"
+                },
+                {
+                    "id": "body:body_ongoing:neck",
+                    "source": "body",
+                    "kind": "body_ongoing",
+                    "priority": 66,
+                    "title": "brief.f.body_ongoing.t",
+                    "text": "brief.f.body_ongoing.x",
+                    "params": {
+                        "region": "neck",
+                        "days": 9,
+                        "avg": 2.9,
+                        "peak": 4,
+                        "first": "2026-11-25",
+                        "last": "2026-12-16"
+                    },
+                    "link": "#body"
+                },
+                {
+                    "id": "vitals:bp_avg",
+                    "source": "vitals",
+                    "kind": "bp_high",
+                    "priority": 66,
+                    "title": "brief.f.bp_high.t",
+                    "text": "brief.f.bp_high.x",
+                    "params": {
+                        "sys": 149,
+                        "dia": 94,
+                        "n": 5,
+                        "cat": "grade1"
+                    },
+                    "link": "#today"
+                },
+                {
+                    "id": "labs:ferritin",
+                    "source": "labs",
+                    "kind": "lab_low",
+                    "priority": 64,
+                    "title": "brief.f.lab_low.t",
+                    "text": "brief.f.lab_low.x",
+                    "params": {
+                        "name": "Ferritin",
+                        "value": 11,
+                        "unit": "ng/mL",
+                        "day": "2026-12-03",
+                        "low": 15,
+                        "high": 150,
+                        "prev": null,
+                        "prevDay": null
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "labs:tsh",
+                    "source": "labs",
+                    "kind": "lab_high_prev",
+                    "priority": 64,
+                    "title": "brief.f.lab_high_prev.t",
+                    "text": "brief.f.lab_high_prev.x",
+                    "params": {
+                        "name": "TSH",
+                        "value": 4.3,
+                        "unit": "mIU/L",
+                        "day": "2026-12-03",
+                        "low": 0.4,
+                        "high": 4,
+                        "prev": 2.9,
+                        "prevDay": "2026-06-12"
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "vitals:bp_peak",
+                    "source": "vitals",
+                    "kind": "bp_peak",
+                    "priority": 62,
+                    "title": "brief.f.bp_peak.t",
+                    "text": "brief.f.bp_peak.x",
+                    "params": {
+                        "count": 1,
+                        "n": 5,
+                        "sys": 168,
+                        "dia": 102,
+                        "day": "2026-12-02"
+                    },
+                    "link": "#today"
+                },
+                {
+                    "id": "meds:adherence:2",
+                    "source": "meds",
+                    "kind": "med_adherence",
+                    "priority": 58,
+                    "title": "brief.f.med_adherence.t",
+                    "text": "brief.f.med_adherence.x",
+                    "params": {
+                        "name": "Magnesium",
+                        "pct": 61,
+                        "taken": 19,
+                        "total": 31
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "meds:adherence:3",
+                    "source": "meds",
+                    "kind": "med_adherence",
+                    "priority": 58,
+                    "title": "brief.f.med_adherence.t",
+                    "text": "brief.f.med_adherence.x",
+                    "params": {
+                        "name": "Iron tablets",
+                        "pct": 77,
+                        "taken": 24,
+                        "total": 31
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "meds:refill:3",
+                    "source": "meds",
+                    "kind": "med_refill",
+                    "priority": 54,
+                    "title": "brief.f.med_refill.t",
+                    "text": "brief.f.med_refill.x",
+                    "params": {
+                        "name": "Iron tablets",
+                        "days": 6
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "trends:rhr",
+                    "source": "trends",
+                    "kind": "rhr_up",
+                    "priority": 50,
+                    "title": "brief.f.rhr_up.t",
+                    "text": "brief.f.rhr_up.x",
+                    "params": {
+                        "now": 62.2,
+                        "base": 58.7,
+                        "diff": 3.5,
+                        "days": 31,
+                        "baseDays": 90
+                    },
+                    "link": "#trends"
+                }
+            ],
+            "total": 17,
+            "more": 5,
+            "empty": false,
+            "checked": {
+                "sources": 8,
+                "enabled": 9,
+                "days": 31
+            },
+            "sources": [
+                {
+                    "key": "warn",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#warn"
+                },
+                {
+                    "key": "labs",
+                    "on": true,
+                    "has": true,
+                    "count": 5,
+                    "link": "#blood"
+                },
+                {
+                    "key": "meds",
+                    "on": true,
+                    "has": true,
+                    "count": 3,
+                    "link": "#meds"
+                },
+                {
+                    "key": "body",
+                    "on": true,
+                    "has": true,
+                    "count": 4,
+                    "link": "#body"
+                },
+                {
+                    "key": "weight",
+                    "on": true,
+                    "has": true,
+                    "count": 0,
+                    "link": "#today"
+                },
+                {
+                    "key": "vitals",
+                    "on": true,
+                    "has": true,
+                    "count": 2,
+                    "link": "#today"
+                },
+                {
+                    "key": "trends",
+                    "on": true,
+                    "has": true,
+                    "count": 2,
+                    "link": "#trends"
+                },
+                {
+                    "key": "bodyage",
+                    "on": true,
+                    "has": true,
+                    "count": 0,
+                    "link": "#today"
+                },
+                {
+                    "key": "prevention",
+                    "on": true,
+                    "has": false,
+                    "count": 0,
+                    "link": "#prevent"
+                }
+            ]
+        },
+        "2026-09-18": {
+            "period": {
+                "from": "2026-09-18",
+                "to": "2026-12-17",
+                "days": 91,
+                "since": "2026-09-18",
+                "default": false,
+                "clamped": false
+            },
+            "findings": [
+                {
+                    "id": "labs:ldl",
+                    "source": "labs",
+                    "kind": "lab_high_prev",
+                    "priority": 80,
+                    "title": "brief.f.lab_high_prev.t",
+                    "text": "brief.f.lab_high_prev.x",
+                    "params": {
+                        "name": "LDL cholesterol",
+                        "value": 162,
+                        "unit": "mg/dL",
+                        "day": "2026-12-03",
+                        "low": null,
+                        "high": 130,
+                        "prev": 128,
+                        "prevDay": "2026-06-12"
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "warn:episodes",
+                    "source": "warn",
+                    "kind": "warn_episode",
+                    "priority": 75,
+                    "title": "brief.f.warn_episode.t",
+                    "text": "brief.f.warn_episode.x",
+                    "params": {
+                        "n": 1,
+                        "from": "2026-12-10",
+                        "to": "2026-12-14",
+                        "days": 5
+                    },
+                    "link": "#warn"
+                },
+                {
+                    "id": "body:body_strong:lower_back",
+                    "source": "body",
+                    "kind": "body_strong",
+                    "priority": 70,
+                    "title": "brief.f.body_strong.t",
+                    "text": "brief.f.body_strong.x",
+                    "params": {
+                        "region": "lower_back",
+                        "days": 23,
+                        "avg": 5.8,
+                        "peak": 7,
+                        "first": "2026-09-19",
+                        "last": "2026-12-17"
+                    },
+                    "link": "#body"
+                },
+                {
+                    "id": "body:body_ongoing:neck",
+                    "source": "body",
+                    "kind": "body_ongoing",
+                    "priority": 66,
+                    "title": "brief.f.body_ongoing.t",
+                    "text": "brief.f.body_ongoing.x",
+                    "params": {
+                        "region": "neck",
+                        "days": 9,
+                        "avg": 2.9,
+                        "peak": 4,
+                        "first": "2026-11-25",
+                        "last": "2026-12-16"
+                    },
+                    "link": "#body"
+                },
+                {
+                    "id": "vitals:bp_avg",
+                    "source": "vitals",
+                    "kind": "bp_high",
+                    "priority": 66,
+                    "title": "brief.f.bp_high.t",
+                    "text": "brief.f.bp_high.x",
+                    "params": {
+                        "sys": 144,
+                        "dia": 92,
+                        "n": 10,
+                        "cat": "grade1"
+                    },
+                    "link": "#today"
+                },
+                {
+                    "id": "labs:ferritin",
+                    "source": "labs",
+                    "kind": "lab_low",
+                    "priority": 64,
+                    "title": "brief.f.lab_low.t",
+                    "text": "brief.f.lab_low.x",
+                    "params": {
+                        "name": "Ferritin",
+                        "value": 11,
+                        "unit": "ng/mL",
+                        "day": "2026-12-03",
+                        "low": 15,
+                        "high": 150,
+                        "prev": null,
+                        "prevDay": null
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "labs:tsh",
+                    "source": "labs",
+                    "kind": "lab_high_prev",
+                    "priority": 64,
+                    "title": "brief.f.lab_high_prev.t",
+                    "text": "brief.f.lab_high_prev.x",
+                    "params": {
+                        "name": "TSH",
+                        "value": 4.3,
+                        "unit": "mIU/L",
+                        "day": "2026-12-03",
+                        "low": 0.4,
+                        "high": 4,
+                        "prev": 2.9,
+                        "prevDay": "2026-06-12"
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "vitals:bp_peak",
+                    "source": "vitals",
+                    "kind": "bp_peak",
+                    "priority": 62,
+                    "title": "brief.f.bp_peak.t",
+                    "text": "brief.f.bp_peak.x",
+                    "params": {
+                        "count": 1,
+                        "n": 10,
+                        "sys": 168,
+                        "dia": 102,
+                        "day": "2026-12-02"
+                    },
+                    "link": "#today"
+                },
+                {
+                    "id": "meds:start:1",
+                    "source": "meds",
+                    "kind": "med_start",
+                    "priority": 60,
+                    "title": "brief.f.med_start.t",
+                    "text": "brief.f.med_start.x",
+                    "params": {
+                        "name": "Vitamin D3",
+                        "day": "2026-11-12"
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "meds:start:3",
+                    "source": "meds",
+                    "kind": "med_start",
+                    "priority": 60,
+                    "title": "brief.f.med_start.t",
+                    "text": "brief.f.med_start.x",
+                    "params": {
+                        "name": "Iron tablets",
+                        "day": "2026-10-20"
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "meds:adherence:2",
+                    "source": "meds",
+                    "kind": "med_adherence",
+                    "priority": 58,
+                    "title": "brief.f.med_adherence.t",
+                    "text": "brief.f.med_adherence.x",
+                    "params": {
+                        "name": "Magnesium",
+                        "pct": 52,
+                        "taken": 47,
+                        "total": 91
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "weight:change",
+                    "source": "weight",
+                    "kind": "weight_up",
+                    "priority": 55,
+                    "title": "brief.f.weight_up.t",
+                    "text": "brief.f.weight_up.x",
+                    "params": {
+                        "kg": 2.8,
+                        "pct": 3.8,
+                        "start": 74.3,
+                        "end": 77.1,
+                        "from": "2026-09-20",
+                        "to": "2026-12-17",
+                        "n": 19
+                    },
+                    "link": "#today"
+                }
+            ],
+            "total": 21,
+            "more": 9,
+            "empty": false,
+            "checked": {
+                "sources": 8,
+                "enabled": 9,
+                "days": 91
+            },
+            "sources": [
+                {
+                    "key": "warn",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#warn"
+                },
+                {
+                    "key": "labs",
+                    "on": true,
+                    "has": true,
+                    "count": 5,
+                    "link": "#blood"
+                },
+                {
+                    "key": "meds",
+                    "on": true,
+                    "has": true,
+                    "count": 5,
+                    "link": "#meds"
+                },
+                {
+                    "key": "body",
+                    "on": true,
+                    "has": true,
+                    "count": 4,
+                    "link": "#body"
+                },
+                {
+                    "key": "weight",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#today"
+                },
+                {
+                    "key": "vitals",
+                    "on": true,
+                    "has": true,
+                    "count": 2,
+                    "link": "#today"
+                },
+                {
+                    "key": "trends",
+                    "on": true,
+                    "has": true,
+                    "count": 2,
+                    "link": "#trends"
+                },
+                {
+                    "key": "bodyage",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#today"
+                },
+                {
+                    "key": "prevention",
+                    "on": true,
+                    "has": false,
+                    "count": 0,
+                    "link": "#prevent"
+                }
+            ]
+        },
+        "2026-06-20": {
+            "period": {
+                "from": "2026-06-20",
+                "to": "2026-12-17",
+                "days": 181,
+                "since": "2026-06-20",
+                "default": false,
+                "clamped": false
+            },
+            "findings": [
+                {
+                    "id": "labs:ldl",
+                    "source": "labs",
+                    "kind": "lab_high_prev",
+                    "priority": 80,
+                    "title": "brief.f.lab_high_prev.t",
+                    "text": "brief.f.lab_high_prev.x",
+                    "params": {
+                        "name": "LDL cholesterol",
+                        "value": 162,
+                        "unit": "mg/dL",
+                        "day": "2026-12-03",
+                        "low": null,
+                        "high": 130,
+                        "prev": 128,
+                        "prevDay": "2026-06-12"
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "warn:episodes",
+                    "source": "warn",
+                    "kind": "warn_episode",
+                    "priority": 75,
+                    "title": "brief.f.warn_episode.t",
+                    "text": "brief.f.warn_episode.x",
+                    "params": {
+                        "n": 1,
+                        "from": "2026-12-10",
+                        "to": "2026-12-14",
+                        "days": 5
+                    },
+                    "link": "#warn"
+                },
+                {
+                    "id": "body:body_strong:lower_back",
+                    "source": "body",
+                    "kind": "body_strong",
+                    "priority": 70,
+                    "title": "brief.f.body_strong.t",
+                    "text": "brief.f.body_strong.x",
+                    "params": {
+                        "region": "lower_back",
+                        "days": 23,
+                        "avg": 5.8,
+                        "peak": 7,
+                        "first": "2026-09-19",
+                        "last": "2026-12-17"
+                    },
+                    "link": "#body"
+                },
+                {
+                    "id": "body:body_ongoing:neck",
+                    "source": "body",
+                    "kind": "body_ongoing",
+                    "priority": 66,
+                    "title": "brief.f.body_ongoing.t",
+                    "text": "brief.f.body_ongoing.x",
+                    "params": {
+                        "region": "neck",
+                        "days": 9,
+                        "avg": 2.9,
+                        "peak": 4,
+                        "first": "2026-11-25",
+                        "last": "2026-12-16"
+                    },
+                    "link": "#body"
+                },
+                {
+                    "id": "vitals:bp_avg",
+                    "source": "vitals",
+                    "kind": "bp_high",
+                    "priority": 66,
+                    "title": "brief.f.bp_high.t",
+                    "text": "brief.f.bp_high.x",
+                    "params": {
+                        "sys": 144,
+                        "dia": 92,
+                        "n": 10,
+                        "cat": "grade1"
+                    },
+                    "link": "#today"
+                },
+                {
+                    "id": "labs:ferritin",
+                    "source": "labs",
+                    "kind": "lab_low",
+                    "priority": 64,
+                    "title": "brief.f.lab_low.t",
+                    "text": "brief.f.lab_low.x",
+                    "params": {
+                        "name": "Ferritin",
+                        "value": 11,
+                        "unit": "ng/mL",
+                        "day": "2026-12-03",
+                        "low": 15,
+                        "high": 150,
+                        "prev": null,
+                        "prevDay": null
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "labs:tsh",
+                    "source": "labs",
+                    "kind": "lab_high_prev",
+                    "priority": 64,
+                    "title": "brief.f.lab_high_prev.t",
+                    "text": "brief.f.lab_high_prev.x",
+                    "params": {
+                        "name": "TSH",
+                        "value": 4.3,
+                        "unit": "mIU/L",
+                        "day": "2026-12-03",
+                        "low": 0.4,
+                        "high": 4,
+                        "prev": 2.9,
+                        "prevDay": "2026-06-12"
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "vitals:bp_peak",
+                    "source": "vitals",
+                    "kind": "bp_peak",
+                    "priority": 62,
+                    "title": "brief.f.bp_peak.t",
+                    "text": "brief.f.bp_peak.x",
+                    "params": {
+                        "count": 1,
+                        "n": 10,
+                        "sys": 168,
+                        "dia": 102,
+                        "day": "2026-12-02"
+                    },
+                    "link": "#today"
+                },
+                {
+                    "id": "meds:start:1",
+                    "source": "meds",
+                    "kind": "med_start",
+                    "priority": 60,
+                    "title": "brief.f.med_start.t",
+                    "text": "brief.f.med_start.x",
+                    "params": {
+                        "name": "Vitamin D3",
+                        "day": "2026-11-12"
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "meds:start:3",
+                    "source": "meds",
+                    "kind": "med_start",
+                    "priority": 60,
+                    "title": "brief.f.med_start.t",
+                    "text": "brief.f.med_start.x",
+                    "params": {
+                        "name": "Iron tablets",
+                        "day": "2026-10-20"
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "meds:adherence:2",
+                    "source": "meds",
+                    "kind": "med_adherence",
+                    "priority": 58,
+                    "title": "brief.f.med_adherence.t",
+                    "text": "brief.f.med_adherence.x",
+                    "params": {
+                        "name": "Magnesium",
+                        "pct": 53,
+                        "taken": 96,
+                        "total": 181
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "weight:change",
+                    "source": "weight",
+                    "kind": "weight_up",
+                    "priority": 55,
+                    "title": "brief.f.weight_up.t",
+                    "text": "brief.f.weight_up.x",
+                    "params": {
+                        "kg": 3.1,
+                        "pct": 4.1,
+                        "start": 74,
+                        "end": 77.1,
+                        "from": "2026-06-20",
+                        "to": "2026-12-17",
+                        "n": 37
+                    },
+                    "link": "#today"
+                }
+            ],
+            "total": 19,
+            "more": 7,
+            "empty": false,
+            "checked": {
+                "sources": 8,
+                "enabled": 9,
+                "days": 181
+            },
+            "sources": [
+                {
+                    "key": "warn",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#warn"
+                },
+                {
+                    "key": "labs",
+                    "on": true,
+                    "has": true,
+                    "count": 5,
+                    "link": "#blood"
+                },
+                {
+                    "key": "meds",
+                    "on": true,
+                    "has": true,
+                    "count": 5,
+                    "link": "#meds"
+                },
+                {
+                    "key": "body",
+                    "on": true,
+                    "has": true,
+                    "count": 4,
+                    "link": "#body"
+                },
+                {
+                    "key": "weight",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#today"
+                },
+                {
+                    "key": "vitals",
+                    "on": true,
+                    "has": true,
+                    "count": 2,
+                    "link": "#today"
+                },
+                {
+                    "key": "trends",
+                    "on": true,
+                    "has": true,
+                    "count": 0,
+                    "link": "#trends"
+                },
+                {
+                    "key": "bodyage",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#today"
+                },
+                {
+                    "key": "prevention",
+                    "on": true,
+                    "has": false,
+                    "count": 0,
+                    "link": "#prevent"
+                }
+            ]
+        },
+        "2026-12-15": {
+            "period": {
+                "from": "2026-12-15",
+                "to": "2026-12-17",
+                "days": 3,
+                "since": "2026-12-15",
+                "default": false,
+                "clamped": false
+            },
+            "findings": [
+                {
+                    "id": "meds:refill:3",
+                    "source": "meds",
+                    "kind": "med_refill",
+                    "priority": 54,
+                    "title": "brief.f.med_refill.t",
+                    "text": "brief.f.med_refill.x",
+                    "params": {
+                        "name": "Iron tablets",
+                        "days": 6
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "body:trigger:any:rhr_high",
+                    "source": "body",
+                    "kind": "body_trigger_any",
+                    "priority": 45,
+                    "title": "brief.f.body_trigger_any.t",
+                    "text": "brief.f.body_trigger_any.x",
+                    "params": {
+                        "factor": "rhr_high",
+                        "region": "any",
+                        "a": 5,
+                        "b": 6,
+                        "c": 20,
+                        "d": 79
+                    },
+                    "link": "#body"
+                },
+                {
+                    "id": "body:trigger:lower_back:rhr_high",
+                    "source": "body",
+                    "kind": "body_trigger_one",
+                    "priority": 45,
+                    "title": "brief.f.body_trigger_one.t",
+                    "text": "brief.f.body_trigger_one.x",
+                    "params": {
+                        "factor": "rhr_high",
+                        "region": "lower_back",
+                        "a": 4,
+                        "b": 6,
+                        "c": 19,
+                        "d": 84
+                    },
+                    "link": "#body"
+                }
+            ],
+            "total": 3,
+            "more": 0,
+            "empty": false,
+            "checked": {
+                "sources": 8,
+                "enabled": 9,
+                "days": 3
+            },
+            "sources": [
+                {
+                    "key": "warn",
+                    "on": true,
+                    "has": true,
+                    "count": 0,
+                    "link": "#warn"
+                },
+                {
+                    "key": "labs",
+                    "on": true,
+                    "has": true,
+                    "count": 0,
+                    "link": "#blood"
+                },
+                {
+                    "key": "meds",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#meds"
+                },
+                {
+                    "key": "body",
+                    "on": true,
+                    "has": true,
+                    "count": 2,
+                    "link": "#body"
+                },
+                {
+                    "key": "weight",
+                    "on": true,
+                    "has": true,
+                    "count": 0,
+                    "link": "#today"
+                },
+                {
+                    "key": "vitals",
+                    "on": true,
+                    "has": true,
+                    "count": 0,
+                    "link": "#today"
+                },
+                {
+                    "key": "trends",
+                    "on": true,
+                    "has": true,
+                    "count": 0,
+                    "link": "#trends"
+                },
+                {
+                    "key": "bodyage",
+                    "on": true,
+                    "has": true,
+                    "count": 0,
+                    "link": "#today"
+                },
+                {
+                    "key": "prevention",
+                    "on": true,
+                    "has": false,
+                    "count": 0,
+                    "link": "#prevent"
+                }
+            ]
+        },
+        "default": {
+            "period": {
+                "from": "2026-09-19",
+                "to": "2026-12-17",
+                "days": 90,
+                "since": null,
+                "default": true,
+                "clamped": false
+            },
+            "findings": [
+                {
+                    "id": "labs:ldl",
+                    "source": "labs",
+                    "kind": "lab_high_prev",
+                    "priority": 80,
+                    "title": "brief.f.lab_high_prev.t",
+                    "text": "brief.f.lab_high_prev.x",
+                    "params": {
+                        "name": "LDL cholesterol",
+                        "value": 162,
+                        "unit": "mg/dL",
+                        "day": "2026-12-03",
+                        "low": null,
+                        "high": 130,
+                        "prev": 128,
+                        "prevDay": "2026-06-12"
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "warn:episodes",
+                    "source": "warn",
+                    "kind": "warn_episode",
+                    "priority": 75,
+                    "title": "brief.f.warn_episode.t",
+                    "text": "brief.f.warn_episode.x",
+                    "params": {
+                        "n": 1,
+                        "from": "2026-12-10",
+                        "to": "2026-12-14",
+                        "days": 5
+                    },
+                    "link": "#warn"
+                },
+                {
+                    "id": "body:body_strong:lower_back",
+                    "source": "body",
+                    "kind": "body_strong",
+                    "priority": 70,
+                    "title": "brief.f.body_strong.t",
+                    "text": "brief.f.body_strong.x",
+                    "params": {
+                        "region": "lower_back",
+                        "days": 23,
+                        "avg": 5.8,
+                        "peak": 7,
+                        "first": "2026-09-19",
+                        "last": "2026-12-17"
+                    },
+                    "link": "#body"
+                },
+                {
+                    "id": "body:body_ongoing:neck",
+                    "source": "body",
+                    "kind": "body_ongoing",
+                    "priority": 66,
+                    "title": "brief.f.body_ongoing.t",
+                    "text": "brief.f.body_ongoing.x",
+                    "params": {
+                        "region": "neck",
+                        "days": 9,
+                        "avg": 2.9,
+                        "peak": 4,
+                        "first": "2026-11-25",
+                        "last": "2026-12-16"
+                    },
+                    "link": "#body"
+                },
+                {
+                    "id": "vitals:bp_avg",
+                    "source": "vitals",
+                    "kind": "bp_high",
+                    "priority": 66,
+                    "title": "brief.f.bp_high.t",
+                    "text": "brief.f.bp_high.x",
+                    "params": {
+                        "sys": 144,
+                        "dia": 92,
+                        "n": 10,
+                        "cat": "grade1"
+                    },
+                    "link": "#today"
+                },
+                {
+                    "id": "labs:ferritin",
+                    "source": "labs",
+                    "kind": "lab_low",
+                    "priority": 64,
+                    "title": "brief.f.lab_low.t",
+                    "text": "brief.f.lab_low.x",
+                    "params": {
+                        "name": "Ferritin",
+                        "value": 11,
+                        "unit": "ng/mL",
+                        "day": "2026-12-03",
+                        "low": 15,
+                        "high": 150,
+                        "prev": null,
+                        "prevDay": null
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "labs:tsh",
+                    "source": "labs",
+                    "kind": "lab_high_prev",
+                    "priority": 64,
+                    "title": "brief.f.lab_high_prev.t",
+                    "text": "brief.f.lab_high_prev.x",
+                    "params": {
+                        "name": "TSH",
+                        "value": 4.3,
+                        "unit": "mIU/L",
+                        "day": "2026-12-03",
+                        "low": 0.4,
+                        "high": 4,
+                        "prev": 2.9,
+                        "prevDay": "2026-06-12"
+                    },
+                    "link": "#blood"
+                },
+                {
+                    "id": "vitals:bp_peak",
+                    "source": "vitals",
+                    "kind": "bp_peak",
+                    "priority": 62,
+                    "title": "brief.f.bp_peak.t",
+                    "text": "brief.f.bp_peak.x",
+                    "params": {
+                        "count": 1,
+                        "n": 10,
+                        "sys": 168,
+                        "dia": 102,
+                        "day": "2026-12-02"
+                    },
+                    "link": "#today"
+                },
+                {
+                    "id": "meds:start:1",
+                    "source": "meds",
+                    "kind": "med_start",
+                    "priority": 60,
+                    "title": "brief.f.med_start.t",
+                    "text": "brief.f.med_start.x",
+                    "params": {
+                        "name": "Vitamin D3",
+                        "day": "2026-11-12"
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "meds:start:3",
+                    "source": "meds",
+                    "kind": "med_start",
+                    "priority": 60,
+                    "title": "brief.f.med_start.t",
+                    "text": "brief.f.med_start.x",
+                    "params": {
+                        "name": "Iron tablets",
+                        "day": "2026-10-20"
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "meds:adherence:2",
+                    "source": "meds",
+                    "kind": "med_adherence",
+                    "priority": 58,
+                    "title": "brief.f.med_adherence.t",
+                    "text": "brief.f.med_adherence.x",
+                    "params": {
+                        "name": "Magnesium",
+                        "pct": 51,
+                        "taken": 46,
+                        "total": 90
+                    },
+                    "link": "#meds"
+                },
+                {
+                    "id": "weight:change",
+                    "source": "weight",
+                    "kind": "weight_up",
+                    "priority": 55,
+                    "title": "brief.f.weight_up.t",
+                    "text": "brief.f.weight_up.x",
+                    "params": {
+                        "kg": 2.8,
+                        "pct": 3.8,
+                        "start": 74.3,
+                        "end": 77.1,
+                        "from": "2026-09-20",
+                        "to": "2026-12-17",
+                        "n": 19
+                    },
+                    "link": "#today"
+                }
+            ],
+            "total": 21,
+            "more": 9,
+            "empty": false,
+            "checked": {
+                "sources": 8,
+                "enabled": 9,
+                "days": 90
+            },
+            "sources": [
+                {
+                    "key": "warn",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#warn"
+                },
+                {
+                    "key": "labs",
+                    "on": true,
+                    "has": true,
+                    "count": 5,
+                    "link": "#blood"
+                },
+                {
+                    "key": "meds",
+                    "on": true,
+                    "has": true,
+                    "count": 5,
+                    "link": "#meds"
+                },
+                {
+                    "key": "body",
+                    "on": true,
+                    "has": true,
+                    "count": 4,
+                    "link": "#body"
+                },
+                {
+                    "key": "weight",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#today"
+                },
+                {
+                    "key": "vitals",
+                    "on": true,
+                    "has": true,
+                    "count": 2,
+                    "link": "#today"
+                },
+                {
+                    "key": "trends",
+                    "on": true,
+                    "has": true,
+                    "count": 2,
+                    "link": "#trends"
+                },
+                {
+                    "key": "bodyage",
+                    "on": true,
+                    "has": true,
+                    "count": 1,
+                    "link": "#today"
+                },
+                {
+                    "key": "prevention",
+                    "on": true,
+                    "has": false,
+                    "count": 0,
+                    "link": "#prevent"
+                }
+            ]
+        }
+    },
+    "calm": {
+        "period": {
+            "from": "2026-11-01",
+            "to": "2026-12-17",
+            "days": 47,
+            "since": "2026-11-01",
+            "default": false,
+            "clamped": false
+        },
+        "findings": [],
+        "total": 0,
+        "more": 0,
+        "empty": true,
+        "checked": {
+            "sources": 5,
+            "enabled": 9,
+            "days": 47
+        },
+        "sources": [
+            {
+                "key": "warn",
+                "on": true,
+                "has": true,
+                "count": 0,
+                "link": "#warn"
+            },
+            {
+                "key": "labs",
+                "on": true,
+                "has": true,
+                "count": 0,
+                "link": "#blood"
+            },
+            {
+                "key": "meds",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#meds"
+            },
+            {
+                "key": "body",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#body"
+            },
+            {
+                "key": "weight",
+                "on": true,
+                "has": true,
+                "count": 0,
+                "link": "#today"
+            },
+            {
+                "key": "vitals",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#today"
+            },
+            {
+                "key": "trends",
+                "on": true,
+                "has": true,
+                "count": 0,
+                "link": "#trends"
+            },
+            {
+                "key": "bodyage",
+                "on": true,
+                "has": true,
+                "count": 0,
+                "link": "#today"
+            },
+            {
+                "key": "prevention",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#prevent"
+            }
+        ]
+    },
+    "nodata": {
+        "period": {
+            "from": "2026-11-01",
+            "to": "2026-12-17",
+            "days": 47,
+            "since": "2026-11-01",
+            "default": false,
+            "clamped": false
+        },
+        "findings": [],
+        "total": 0,
+        "more": 0,
+        "empty": true,
+        "checked": {
+            "sources": 0,
+            "enabled": 9,
+            "days": 47
+        },
+        "sources": [
+            {
+                "key": "warn",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#warn"
+            },
+            {
+                "key": "labs",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#blood"
+            },
+            {
+                "key": "meds",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#meds"
+            },
+            {
+                "key": "body",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#body"
+            },
+            {
+                "key": "weight",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#today"
+            },
+            {
+                "key": "vitals",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#today"
+            },
+            {
+                "key": "trends",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#trends"
+            },
+            {
+                "key": "bodyage",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#today"
+            },
+            {
+                "key": "prevention",
+                "on": true,
+                "has": false,
+                "count": 0,
+                "link": "#prevent"
+            }
+        ]
+    }
+}

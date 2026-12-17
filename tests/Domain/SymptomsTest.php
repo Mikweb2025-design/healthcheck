@@ -362,9 +362,9 @@ class SymptomsTest extends TestCase {
 	}
 
 	public function testNothingOfTheDiaryReachesOtherChannelsInTheCode(): void {
-		// static guard: the body map services are only referenced by their own controller, the data service (export, share, delete) and the listener
+		// static guard: the body map services are only referenced by their own controller, the data service (export, share, delete), the listener and the visit brief service (the person's own brief, never sent anywhere)
 		$root = dirname(__DIR__, 2) . '/lib';
-		$allowed = ['Controller/BodyController.php', 'Service/DataService.php', 'Listener/UserDeletedListener.php', 'Service/SymptomsService.php', 'Service/SymptomsStore.php', 'Domain/SymptomsBook.php', 'Domain/SymptomsRepository.php'];
+		$allowed = ['Controller/BodyController.php', 'Service/DataService.php', 'Listener/UserDeletedListener.php', 'Service/SymptomsService.php', 'Service/SymptomsStore.php', 'Domain/SymptomsBook.php', 'Domain/SymptomsRepository.php', 'Service/BriefService.php'];
 		$it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
 		foreach ($it as $f) {
 			if ($f->getExtension() !== 'php') {

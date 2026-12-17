@@ -88,11 +88,11 @@ final class StandalonePage {
 
 	/** @return list<string> */
 	public static function scripts(): array {
-		return ['hc-i18n', 'hc-i18n-090', 'hc-i18n-091', 'hc-i18n-replay', 'hc-i18n-body', 'hc-i18n-emergency', 'hc-core', 'hc-charts', 'hc-qr', 'hc-moon', 'hc-impact', 'hc-load', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-replay', 'hc-body', 'hc-emergency', 'hc-meds', 'hc-android', 'hc-ha', 'hc-app'];
+		return ['hc-i18n', 'hc-i18n-090', 'hc-i18n-091', 'hc-i18n-replay', 'hc-i18n-body', 'hc-i18n-emergency', 'hc-i18n-brief', 'hc-core', 'hc-charts', 'hc-qr', 'hc-moon', 'hc-impact', 'hc-load', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-replay', 'hc-body', 'hc-emergency', 'hc-meds', 'hc-android', 'hc-ha', 'hc-brief', 'hc-app'];
 	}
 
 	/** @return list<string> */
 	public static function styles(): array {
-		return ['hc', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-replay', 'hc-meds', 'hc-body', 'hc-emergency'];
+		return ['hc', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-replay', 'hc-meds', 'hc-body', 'hc-emergency', 'hc-brief'];
 	}
 }
