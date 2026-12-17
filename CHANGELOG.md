@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.4
+
+- App Store page: the animated tour has a new file name so the store fetches it again. No change to the app itself.
+
 ## 0.13.3
 
 - App Store page: the animated tour is smaller (under 1 MB, the store refuses larger pictures) and the visit brief picture is a compact crop. No change to the app itself.
