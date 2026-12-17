@@ -1,6 +1,6 @@
 /* Health Check – Blood tab (lab results). Colours come from the app theme variables; status is always shown with a text label and a glyph, not by colour alone. */
 .hc-bl-hero h2 { margin-bottom: 4px; }
-:root { --bl-in: #1f8a5b; --bl-slight: #b7791f; --bl-out: #c8372d; --bl-unk: #7d8996; }
+:root { --bl-in: #166f48; --bl-slight: #8a5a00; --bl-out: #b42318; --bl-unk: #7d8996; }
 @media (prefers-color-scheme: dark) { :root { --bl-in: #4cd69a; --bl-slight: #f0b24a; --bl-out: #f46f66; --bl-unk: #93a0ae; } }
 .hc-bl-in { --bl-c: var(--bl-in); } .hc-bl-slight { --bl-c: var(--bl-slight); } .hc-bl-out { --bl-c: var(--bl-out); } .hc-bl-unknown { --bl-c: var(--bl-unk); }
 .hc-bl-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
@@ -9,7 +9,7 @@
 .hc-bl-card { border: 1px solid var(--line); border-left: 4px solid var(--bl-c, var(--line)); border-radius: 14px; padding: 12px; background: var(--bg); display: grid; gap: 6px; align-content: start; animation: hc-up .35s ease both; }
 .hc-bl-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
 .hc-bl-head h3 { margin: 0; font-size: 14px; line-height: 1.25; }
-.hc-bl-chip { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--bl-c); border: 1px solid color-mix(in srgb, var(--bl-c) 55%, transparent); background: color-mix(in srgb, var(--bl-c) 11%, transparent); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.hc-bl-chip { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: color-mix(in srgb, var(--bl-c) 80%, var(--fg)); border: 1px solid color-mix(in srgb, var(--bl-c) 55%, transparent); background: color-mix(in srgb, var(--bl-c) 11%, transparent); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 .hc-bl-chip b { font-size: 10px; letter-spacing: -1px; }
 .hc-bl-val { display: flex; align-items: baseline; gap: 2px; }
 .hc-bl-num { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }

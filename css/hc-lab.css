@@ -6,7 +6,7 @@
   --lab-soft: color-mix(in srgb, var(--lab-fg) 4%, transparent); --lab-soft2: color-mix(in srgb, var(--lab-fg) 8%, transparent);
   --lab-better: #1a73c9; --lab-worse: #cf5f0a; --lab-neutral: #7d8996;
   --lab-low: #e5604d; --lab-mod: #eba02f; --lab-good: #1fa58f; --lab-peak: #2f78e6;
-  --lab-fit: #4a5ce0; --lab-fat: #cc3d86; --lab-pos: #1d9a67; --lab-neg: #cf5f0a; --lab-accent: #7c6cf2;
+  --lab-fit: #4a5ce0; --lab-fat: #b52f78; --lab-pos: #137a50; --lab-neg: #a8480a; --lab-accent: #7c6cf2;
   --lab-ok: #1fa58f; --lab-watch: #c9820d; --lab-alert: #d6453d;
   --lab-tipbg: #121820; --lab-tipfg: #f3f6f9;
   position: relative; container-type: inline-size; color: var(--lab-fg); font-size: 14px; line-height: 1.4; -webkit-tap-highlight-color: transparent;
@@ -201,7 +201,8 @@
 .hc-lab-needle { transition: transform 1.5s cubic-bezier(.34, 1.45, .5, 1); } .hc-lab-needle-p { fill: var(--lab-fg); stroke: var(--lab-card); stroke-width: 1; stroke-linejoin: round; } .hc-lab-hub { fill: var(--lab-fg); } .hc-lab-hub-i { fill: var(--lab-card); }
 .hc-lab-gval { display: grid; justify-items: center; margin-top: -4px; } .hc-lab-gnum { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .hc-lab-gband { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; }
-.hc-lab-bandico { font-style: normal; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #fff; }
+.hc-lab-bandico { font-style: normal; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #fff; background-image: linear-gradient(rgba(0, 0, 0, .32), rgba(0, 0, 0, .32)); }
+@media (prefers-color-scheme: dark) { .hc-lab-bandico { color: #0b1015; background-image: none; } }
 .hc-lab-band-low .hc-lab-bandico { background: var(--lab-peak); } .hc-lab-band-safe .hc-lab-bandico { background: var(--lab-good); } .hc-lab-band-caution .hc-lab-bandico { background: var(--lab-mod); } .hc-lab-band-high .hc-lab-bandico { background: var(--lab-low); }
 .hc-lab-weeklysvg { width: 100%; height: auto; } .hc-lab-weeklywrap { max-width: 420px; margin: 0 auto; }
 .hc-lab-wbar { fill: color-mix(in srgb, var(--lab-fit) 38%, transparent); transform-box: view-box; animation: hc-lab-rise .7s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--i, 0) * 45ms + 200ms); }
@@ -228,3 +229,8 @@
 @media print { .hc-lab-tip, .hc-lab-hit { display: none; } .hc-lab *, .hc-lab *::before { animation: none !important; transition: none !important; } .hc-lab-draw { stroke-dashoffset: var(--off, 0); opacity: 1; } .hc-lab-fade { opacity: 1; } }
 
 .hc-lab-still .hc-lab-bubble, .hc-lab-still .hc-lab-sdot { animation: none; }
+/* readable text versions of the band colours (the fills stay as they are) */
+.hc-lab-dialnum.hc-lab-c-low, .hc-lab-dialband.hc-lab-c-low { fill: color-mix(in srgb, var(--lab-low) 55%, var(--lab-fg)); color: color-mix(in srgb, var(--lab-low) 55%, var(--lab-fg)); }
+.hc-lab-dialnum.hc-lab-c-moderate, .hc-lab-dialband.hc-lab-c-moderate { fill: color-mix(in srgb, var(--lab-mod) 55%, var(--lab-fg)); color: color-mix(in srgb, var(--lab-mod) 55%, var(--lab-fg)); }
+.hc-lab-dialnum.hc-lab-c-good, .hc-lab-dialband.hc-lab-c-good { fill: color-mix(in srgb, var(--lab-good) 55%, var(--lab-fg)); color: color-mix(in srgb, var(--lab-good) 55%, var(--lab-fg)); }
+.hc-lab-dialnum.hc-lab-c-peak, .hc-lab-dialband.hc-lab-c-peak { fill: color-mix(in srgb, var(--lab-peak) 55%, var(--lab-fg)); color: color-mix(in srgb, var(--lab-peak) 55%, var(--lab-fg)); }

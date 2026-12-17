@@ -211,5 +211,21 @@ test('es: admin page texts have the same keys as en, language lists offer Spanis
   assert.ok(/es: 'Español'/.test(adm) && /\['de', 'it', 'es'\]/.test(adm));
   assert.ok(/\['es', 'Español'\]/.test(app) && /lang=\(de\|en\|it\|es\)/.test(app) && /\['it', 'de', 'en', 'es'\]/.test(app));
 });
+test('charts: firstDraw lets a draw-in play once per key, an empty key always animates', () => {
+  assert.strictEqual(charts.firstDraw('k:a'), true);
+  assert.strictEqual(charts.firstDraw('k:a'), false);
+  assert.strictEqual(charts.firstDraw('k:b'), true);
+  assert.strictEqual(charts.firstDraw(''), true);
+  assert.strictEqual(charts.firstDraw(''), true);
+});
+test('charts: easeOutCubic is monotonic, clamped and ends exactly at 1 (ring count-up)', () => {
+  assert.strictEqual(charts.easeOutCubic(0), 0);
+  assert.strictEqual(charts.easeOutCubic(1), 1);
+  assert.strictEqual(charts.easeOutCubic(-3), 0);
+  assert.strictEqual(charts.easeOutCubic(9), 1);
+  let prev = -1;
+  for (let p = 0; p <= 1.0001; p += 0.05) { const v = charts.easeOutCubic(p); assert.ok(v >= prev); prev = v; }
+  assert.ok(charts.easeOutCubic(0.5) > 0.8);
+});
 console.log((failed ? 'FAILED: ' : 'OK: ') + n + ' tests, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

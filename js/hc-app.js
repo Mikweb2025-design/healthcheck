@@ -16,7 +16,7 @@
     return h('section', { class: 'hc-card ' + (opts.cls || ''), id: opts.id || null }, [title ? h('h2', { text: title }) : null].concat(body));
   }
   function stat(label, value, sub, color) {
-    return h('div', { class: 'hc-stat' }, [h('div', { class: 'hc-stat-l', text: label }), h('div', { class: 'hc-stat-v', style: color ? 'color:' + color : null, text: value }), sub ? h('div', { class: 'hc-stat-s', text: sub }) : null]);
+    return h('div', { class: 'hc-stat' }, [h('div', { class: 'hc-stat-l', text: label }), h('div', { class: 'hc-stat-v', style: color ? '--sv:' + color : null, text: value }), sub ? h('div', { class: 'hc-stat-s', text: sub }) : null]);
   }
   function btn(label, onclick, cls) { return h('button', { type: 'button', class: 'hc-btn ' + (cls || ''), onclick: onclick, text: label }); }
   function disclaimer() { return h('p', { class: 'hc-disclaimer', text: t('disclaimer') }); }
@@ -310,7 +310,7 @@
       if (w.reminder) { body.push(h('div', { class: 'hc-banner hc-banner-warn', text: t('w_reminder', { days: w.age_days, day: HC.day(w.last.day) }) })); }
       var chg = function (d) { var c = w.change[d]; return c ? HC.signed(c.kg, 1, 'kg') : '–'; };
       body.push(h('div', { class: 'hc-weight-top' }, [
-        h('div', {}, [h('div', { class: 'hc-big', style: 'color:' + COL.weight, text: HC.num(w.last.kg, 1) + ' kg' }), h('div', { class: 'hc-muted', text: HC.day(w.last.day) + (w.last.manual ? ' · ' + t('w_manual') : '') })]),
+        h('div', {}, [h('div', { class: 'hc-big', style: '--sv:' + COL.weight, text: HC.num(w.last.kg, 1) + ' kg' }), h('div', { class: 'hc-muted', text: HC.day(w.last.day) + (w.last.manual ? ' · ' + t('w_manual') : '') })]),
         h('div', { class: 'hc-chips-row' }, [7, 30, 90].map(function (d) { var c = w.change[d]; return h('span', { class: 'hc-pill' + (c && c.kg < 0 ? ' hc-pill-down' : c && c.kg > 0 ? ' hc-pill-up' : '') }, [h('small', { text: t('w_change_d', { n: d }) }), h('b', { text: chg(d) })]); }))
       ]));
       var meta = [];
@@ -372,7 +372,7 @@
       return h('span', {}, [h('i', { style: 'background:' + COL[p[0]] }), t('stage_' + p[0]) + ' ' + HC.hm(p[1]) + ' (' + HC.num(p[1] / tot * 100, 0) + ' %)']);
     }).concat(r.sleep_awake ? [h('span', {}, [h('i', { style: 'background:' + COL.awake }), t('stage_awake') + ' ' + HC.hm(r.sleep_awake)])] : []));
     return h('div', { class: 'hc-sleep' }, [
-      h('div', { class: 'hc-sleep-top' }, [h('span', { class: 'hc-big', style: 'color:' + COL.sleep, text: HC.hm(r.sleep_total) }), h('span', { class: 'hc-muted', text: r.sleep_start ? HC.clock(r.sleep_start) + ' – ' + HC.clock(r.sleep_end) : '' })]),
+      h('div', { class: 'hc-sleep-top' }, [h('span', { class: 'hc-big', style: '--sv:' + COL.sleep, text: HC.hm(r.sleep_total) }), h('span', { class: 'hc-muted', text: r.sleep_start ? HC.clock(r.sleep_start) + ' – ' + HC.clock(r.sleep_end) : '' })]),
       bar, legend]);
   }
 
@@ -836,7 +836,7 @@
     if (bp && bp.has) {
       var L = bp.last, nm = bp.normal || {};
       out.push(h('div', { class: 'hc-vital' }, [
-        h('div', { class: 'hc-vital-top' }, [h('span', { class: 'hc-big', style: 'color:' + COL.heart, text: fmtBp(L.sys, L.dia) }), h('span', { class: 'hc-muted', text: ' mmHg' + (L.pulse ? ' · ' + HC.num(L.pulse, 0) + ' bpm' : '') }), ' ', catPill('bp', L.category)]),
+        h('div', { class: 'hc-vital-top' }, [h('span', { class: 'hc-big', style: '--sv:' + COL.heart, text: fmtBp(L.sys, L.dia) }), h('span', { class: 'hc-muted', text: ' mmHg' + (L.pulse ? ' · ' + HC.num(L.pulse, 0) + ' bpm' : '') }), ' ', catPill('bp', L.category)]),
         h('div', { class: 'hc-muted hc-small', text: t('vt_bp') + ' · ' + (L.ts ? HC.dateTime(L.ts) : HC.day(L.day)) + (L.manual ? ' · ' + t('w_manual') : '') }),
         h('div', { class: 'hc-chips-row' }, [
           h('span', { class: 'hc-pill' }, [h('small', { text: t('st_avg7', { n: bp.avg7 ? bp.avg7.days : 0 }) }), h('b', { text: bp.avg7 ? fmtBp(bp.avg7.sys, bp.avg7.dia) : '–' })]),
@@ -848,7 +848,7 @@
     if (gl && gl.has) {
       var G = gl.last, gn = gl.normal;
       out.push(h('div', { class: 'hc-vital' }, [
-        h('div', { class: 'hc-vital-top' }, [h('span', { class: 'hc-big', style: 'color:' + COL.glucose, text: fmtGlu(G.value, true) }), h('span', { class: 'hc-muted', text: ' ' + (gluUnit() === 'mmol' ? 'mmol/L' : 'mg/dL') + (G.context ? ' · ' + t('ctx_' + G.context) : '') }), ' ', catPill('gl', G.category)]),
+        h('div', { class: 'hc-vital-top' }, [h('span', { class: 'hc-big', style: '--sv:' + COL.glucose, text: fmtGlu(G.value, true) }), h('span', { class: 'hc-muted', text: ' ' + (gluUnit() === 'mmol' ? 'mmol/L' : 'mg/dL') + (G.context ? ' · ' + t('ctx_' + G.context) : '') }), ' ', catPill('gl', G.category)]),
         h('div', { class: 'hc-muted hc-small', text: t('vt_glucose') + ' · ' + (G.ts ? HC.dateTime(G.ts) : HC.day(G.day)) + (G.manual ? ' · ' + t('w_manual') : '') }),
         h('div', { class: 'hc-chips-row' }, [
           h('span', { class: 'hc-pill' }, [h('small', { text: t('st_avg7', { n: gl.avg7 ? gl.avg7.days : 0 }) }), h('b', { text: gl.avg7 ? fmtGlu(gl.avg7.avg) : '–' })]),
@@ -1051,7 +1051,7 @@
       }
       if (sc.indexOf('weight') >= 0 && d.weight) {
         var W = d.weight;
-        main.appendChild(card(t('w_title'), W.has ? [h('div', { class: 'hc-big', style: 'color:' + COL.weight, text: HC.num(W.last.kg, 1) + ' kg' }), h('div', { class: 'hc-muted', text: HC.day(W.last.day) }),
+        main.appendChild(card(t('w_title'), W.has ? [h('div', { class: 'hc-big', style: '--sv:' + COL.weight, text: HC.num(W.last.kg, 1) + ' kg' }), h('div', { class: 'hc-muted', text: HC.day(W.last.day) }),
           C.line((d.weightTrend || []).map(function (p) { return { x: p.day, y: p.weight }; }), { color: COL.weight, dots: true, fmt: function (v) { return HC.num(v, 1); }, unit: 'kg', empty: t('no_data') })] : [h('p', { text: t('w_none') })]));
       }
       if (sc.indexOf('trends') >= 0 && d.days) {

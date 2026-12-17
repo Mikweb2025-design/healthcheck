@@ -1,7 +1,7 @@
 /* Health Check – Early Warning. Colours come from the app theme (--calm / --watch / --alert, light and dark); the level is always also written
  * as text and a glyph, never colour alone. Only transform / opacity are animated; prefers-reduced-motion switches all motion off. */
 .hc-ew-calm { --ew: var(--calm); } .hc-ew-watch { --ew: var(--watch); } .hc-ew-alert { --ew: var(--alert); } .hc-ew-none { --ew: var(--mu); }
-:root { --ew-alert-text: #c62f34; --ew-watch-text: #a15c0a; --ew-calm-text: #1b8a57; }
+:root { --ew-alert-text: #b42318; --ew-watch-text: #8a5a00; --ew-calm-text: #146c43; }
 @media (prefers-color-scheme: dark) { :root { --ew-alert-text: #ff8a8f; --ew-watch-text: #f6b365; --ew-calm-text: #52d69c; } }
 .hc-ew-hero { background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--ew) 12%, var(--card)), var(--card) 60%); border-color: color-mix(in srgb, var(--ew) 35%, var(--line)); }
 .hc-ew-h1 { font-size: 22px; margin: 0 0 2px; }

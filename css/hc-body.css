@@ -143,7 +143,7 @@
 .hc-bd-trlist { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 10px; }
 .hc-bd-tr { padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--fg) 3%, var(--card)); }
 .hc-bd-trtext { margin: 0 0 8px; }
-.hc-bd-lift { font-weight: 700; color: var(--brand); white-space: nowrap; }
+.hc-bd-lift { font-weight: 700; color: var(--brand-t, var(--brand)); white-space: nowrap; }
 .hc-bd-trbars { display: grid; gap: 4px; }
 .hc-bd-trbar { display: grid; grid-template-columns: 56px 1fr 44px; gap: 8px; align-items: center; }
 .hc-bd-trbar i { display: block; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--mu) 16%, transparent); overflow: hidden; }
@@ -181,7 +181,7 @@
 .hc-bd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .hc-bd-chip { min-height: 38px; padding: 6px 12px; }
 .hc-bd-chip:hover { border-color: var(--brand); }
-.hc-bd-open { display: inline-block; margin-top: 10px; font-weight: 650; color: var(--brand); text-decoration: none; }
+.hc-bd-open { display: inline-block; margin-top: 10px; font-weight: 650; color: var(--brand-t, var(--brand)); text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .hc-bd-view, .hc-bd-view.is-on, .hc-bd-p, .hc-bd-glow, .hc-bd-progbar i, .hc-bd-bignum { transition: none !important; }
