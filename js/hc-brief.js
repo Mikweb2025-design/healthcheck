@@ -44,6 +44,7 @@
       var v = p[k];
       o[k] = v === null || v === undefined ? '–' : typeof v === 'string' ? (DATE_KEYS.indexOf(k) >= 0 && isDay(v) ? HC.day(v) : v) : nice(v);
     });
+    if (/^prev_/.test(kind) && p.preset) { o.name = t('pv.p.' + p.preset); }
     if (/^lab_/.test(kind)) {
       o.range = rangeText(p.low, p.high);
       if (kind === 'lab_move') { o.pct = HC.signed(p.pct, 0, '%'); }

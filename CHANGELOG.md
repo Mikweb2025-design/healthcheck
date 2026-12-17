@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.13.0
+
+- **Visit brief (new view `#brief`, plus a card on Today before an appointment).** Open it before you see your doctor: it looks at everything the app
+  knows since your last visit and lists, most important first, what is worth saying out loud, in plain sentences with numbers: early-warning
+  episodes, blood values out of range or moved, medications started, stopped or running low, ongoing complaints from the Body map, weight, blood
+  pressure and glucose, resting heart rate, sleep and steps against your own normal, body age, and check-ups or vaccinations that are due. Tick what goes on
+  the one-page printout, add your own questions (tick them off when answered) and notes after the visit. It never invents a finding: when
+  nothing stood out it says so, and every source has its own switch. Calculated when you open it, never stored, never sent to the AI. No diagnosis ([docs](docs/VISIT-BRIEF.md)).
+- **Check-ups & vaccinations (new view `#prevent`, plus cards on Today and More).** A private planner and vaccination record: pick from 18 typical
+  presets (tetanus, TBE, flu, hepatitis, dentist, skin screening, colon screening, ...) or write your own, add the dates with one tap, and see at a
+  glance what is up to date, due soon or overdue, with a progress ring. Optional Nextcloud reminder (off by default, 0 to 60 days ahead, one
+  bundled notification, only during the day). Print the vaccination record on one A4 page. Typical intervals only, no medical advice
+  ([docs](docs/PREVENTION.md)).
+- **Personal bests (new view `#records`, plus a card on Today when a record just fell).** A hall of fame computed from all your days: most steps,
+  longest night, lowest resting heart rate, highest HRV and VO2max, best week, longest workout, run and ride, longest streaks, lowest weight,
+  each with the date, the previous record, how long it has stood and a small history. Milestones (lifetime steps, distance as marathons or Berlin to Rome,
+  workouts, nights of 7 hours) with a forecast at your recent pace. Ties keep the earlier day; implausible values are ignored; nothing is stored
+  ([docs](docs/RECORDS.md)).
+- Everything in English, German, Italian and Spanish. The data of the three views is part of your personal JSON export and is deleted with your
+  data and your account. No database migration.
+- Tested on a real Nextcloud 35 (endpoints with demo data, export, delete, user deletion) and in the browser (light, dark, phone, print).
+
 ## 0.12.0
 
 - **Emergency pass (new view, plus a card on Today).** A card for paramedics: blood group, allergies, conditions, implants, organ donor,

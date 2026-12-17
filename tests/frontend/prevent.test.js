@@ -206,7 +206,7 @@ test('dates typed in the forms: strict like the server', () => {
 });
 test('registered: scripts, styles, tests, routes, job, notifier and the wiring in the app', () => {
   const sp = read('lib/Domain/StandalonePage.php');
-  assert.ok(/'hc-i18n-emergency', 'hc-i18n-prevent'/.test(sp) && /'hc-ha', 'hc-prevent', 'hc-app'/.test(sp) && /'hc-emergency', 'hc-prevent'\]/.test(sp));
+  assert.ok(/'hc-i18n-prevent'/.test(sp) && /'hc-prevent', /.test(sp) && /'hc-prevent'[,\]]/.test(sp.split('styles()')[1]));
   assert.ok(read('bin/pack.sh').includes('node tests/frontend/prevent.test.js >/dev/null'));
   assert.ok(read('tests/frontend/run.js').includes("'hc-i18n-prevent.js'"));
   const app = read('js/hc-app.js');

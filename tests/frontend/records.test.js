@@ -153,7 +153,7 @@ test('the view is wired into the app: route, cleanup, Today card, More card', ()
   const app = fs.readFileSync(path.join(JS, 'hc-app.js'), 'utf8');
   assert.ok(/hash === 'records'/.test(app) && /HC\.records\.destroy\(\)/.test(app) && /HC\.records\.view\(main, HC\.ui\)/.test(app) && /HC\.records\.todayCard\(HC\.ui\)/.test(app) && /HC\.records\.moreCard\(HC\.ui\)/.test(app));
   const sp = fs.readFileSync(path.join(__dirname, '../../lib/Domain/StandalonePage.php'), 'utf8');
-  assert.ok(/'hc-i18n-emergency', 'hc-i18n-records', 'hc-core'/.test(sp) && /'hc-records', 'hc-android'/.test(sp) && /'hc-emergency', 'hc-records'\]/.test(sp));
+  assert.ok(/'hc-i18n-records'/.test(sp) && /'hc-records', 'hc-android'/.test(sp) && /'hc-records'[,\]]/.test(sp.split('styles()')[1]));
   assert.ok(/'records#get'|records#get/.test(fs.readFileSync(path.join(__dirname, '../../appinfo/routes.php'), 'utf8')));
   assert.ok(/records\.test\.js/.test(fs.readFileSync(path.join(__dirname, '../../bin/pack.sh'), 'utf8')));
 });

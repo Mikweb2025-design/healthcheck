@@ -17,6 +17,10 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 *All screenshots use a synthetic demo dataset (a fictional person, generated with `bin/demo-export.py`).*
 
+| Visit brief | Check-ups & vaccinations | Personal bests |
+|---|---|---|
+| ![Visit brief](docs/screenshots/brief-light.png) | ![Check-ups & vaccinations](docs/screenshots/prevent-light.png) | ![Personal bests](docs/screenshots/records-dark.png) |
+
 | Today | Body age | Body radar | Your year |
 |---|---|---|---|
 | ![Today: rings, year story, body radar, hints](docs/screenshots/01-today.png) | ![Body age with the factors that make you younger or older](docs/screenshots/08-body-age.png) | ![Body radar: combined strain signal](docs/screenshots/10-body-radar.png) | ![Your year: animated year-in-review story](docs/screenshots/09-year-story.png) |
@@ -39,6 +43,9 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 ## Features
 
+- **Visit brief** *(new in 0.13)*: before you see a doctor, the app picks from all its parts what is worth mentioning since your last visit (warning episodes, blood values, medications, complaints, weight, blood pressure, trends, due check-ups), most important first, with your own questions, notes and a one-page printout. Never stored, never sent to the AI, no diagnosis ([docs](docs/VISIT-BRIEF.md)).
+- **Check-ups & vaccinations** *(new in 0.13)*: a private vaccination record and preventive-care planner with typical-interval presets, a progress ring, optional reminders and a printable record ([docs](docs/PREVENTION.md)).
+- **Personal bests** *(new in 0.13)*: all-time records (steps, sleep, resting heart rate, HRV, VO2max, best week, longest workout, streaks) and milestones, with the previous record and how long each one has stood ([docs](docs/RECORDS.md)).
 - **Medications and supplements** *(new in 0.9)*: a private log of what you take and when, with one-tap Taken / Skipped / Later, adherence rings and a heat map, streaks, optional reminders with quiet hours, a refill countdown and a "since I started" view of your own numbers (observation, not causation). No drug database, no interaction check, no dosing advice. Off the doctor report, share links and the AI unless you choose otherwise. See [docs/MEDICATIONS.md](docs/MEDICATIONS.md).
 - **Blood work (lab results)** *(new in 0.8)*: enter the results of your lab reports (type, paste a table or import a CSV), see every
   value against your lab's range or a general adult reference, with status, change since the last test, a trend with the range band,

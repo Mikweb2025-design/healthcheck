@@ -624,12 +624,20 @@ final class VisitBrief {
 			if (!is_array($e) || !in_array($e['status'] ?? null, self::PREVENTION_STATES, true)) {
 				continue;
 			}
+			$preset = is_string($e['preset'] ?? null) && preg_match('/^[a-z]{2,12}$/', $e['preset']) === 1 ? $e['preset'] : null;
 			$name = self::line($e['name'] ?? null);
+			if (($name === null || $name === '') && $preset !== null) {
+				$name = $preset; // a preset entry has no free name: the app shows the translated preset label
+			}
 			if ($name === null || $name === '') {
 				continue;
 			}
 			$due = self::validDay($e['due'] ?? null) ? $e['due'] : null;
-			$out[] = self::f('prevention', 'prev_' . $e['status'], substr(sha1(mb_strtolower($name)), 0, 10), ['name' => mb_substr($name, 0, self::MAX_NAME), 'due' => $due]);
+			$params = ['name' => mb_substr($name, 0, self::MAX_NAME), 'due' => $due];
+			if ($preset !== null) {
+				$params['preset'] = $preset;
+			}
+			$out[] = self::f('prevention', 'prev_' . $e['status'], substr(sha1(mb_strtolower($preset ?? $name)), 0, 10), $params);
 		}
 		return [$out, $list !== []];
 	}

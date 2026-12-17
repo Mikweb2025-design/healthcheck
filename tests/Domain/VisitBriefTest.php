@@ -596,6 +596,13 @@ class VisitBriefTest extends TestCase {
 		}
 	}
 
+	public function testPresetEntriesCarryTheirKeyForTranslation(): void {
+		$b = $this->one('prevention', ['prevention' => [['name' => '', 'preset' => 'tdap', 'status' => 'overdue', 'due' => '2026-10-01'], ['name' => '', 'preset' => 'Bad Key!', 'status' => 'soon', 'due' => null]]]);
+		$this->assertCount(1, $b['findings'], 'an entry without a name and without a valid preset key is ignored');
+		$this->assertSame('tdap', $b['findings'][0]['params']['preset']);
+		$this->assertSame('prev_overdue', $b['findings'][0]['kind']);
+	}
+
 	public function testAtMostTwelveFindingsThenMore(): void {
 		$list = [];
 		for ($i = 1; $i <= 15; $i++) {

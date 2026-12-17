@@ -29,6 +29,7 @@ class BriefService {
 		private EarlyWarningService $warn,
 		private LabResultsService $labs,
 		private MedsStore $meds,
+		private PreventService $prevent,
 		private SymptomsService $symptoms,
 		private ITimeFactory $time,
 	) {
@@ -87,7 +88,13 @@ class BriefService {
 		if ($on('body')) {
 			$in['body'] = $this->symptoms->report($uid, $p['days']); // at least 7 days (the window of the body map)
 		}
-		// $in['prevention'] stays empty until the prevention module feeds it (list of {name, status, due})
+		if ($on('prevention')) {
+			foreach ($this->prevent->state($uid)['items'] as $it) {
+				if (in_array($it['status'], VisitBrief::PREVENTION_STATES, true)) {
+					$in['prevention'][] = ['name' => $it['name'], 'preset' => $it['preset'], 'status' => $it['status'], 'due' => $it['due']];
+				}
+			}
+		}
 		return $in;
 	}
 
