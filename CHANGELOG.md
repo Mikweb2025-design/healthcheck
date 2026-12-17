@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.2
+
+- **Fix: wrong BMI next to the current weight** ([#2](https://github.com/Mikweb2025-design/healthcheck/issues/2)). The BMI shown in the weight card was the
+  last BMI value imported from Apple Health, which is only a snapshot of the day it was recorded, so after losing weight it still showed the old
+  value (for example 27.1 "overweight" next to 80 kg at 1.83 m, instead of 23.9). The BMI is now calculated for your newest weight: from the new
+  **Height** field in the settings (Profile), or, if you left it empty, from the height implied by an imported BMI and the weight of the same day.
+  An imported BMI that cannot be matched with a weight is hidden instead of shown wrongly. The card says which height and weight it used.
+
 ## 0.13.1
 
 - App Store page: an animated tour of the three new views (visit brief, check-ups & vaccinations, personal bests) as the first picture, and a tidier set of screenshots. No change to the app itself.
