@@ -66,6 +66,7 @@ Data stays per user. Administrators cannot see other people's data in the app.]]
         <job>OCA\HealthCheck\Cron\BedtimeReminderJob</job>
         <job>OCA\HealthCheck\Cron\EarlyWarningJob</job>
         <job>OCA\HealthCheck\Cron\MedsReminderJob</job>
+        <job>OCA\HealthCheck\Cron\PreventReminderJob</job>
     </background-jobs>
     <settings>
         <admin>OCA\HealthCheck\Settings\Admin</admin>

@@ -101,5 +101,12 @@ return [
 		['name' => 'emergency#page', 'url' => '/e/{token}', 'verb' => 'GET', 'requirements' => ['token' => '[^/]{1,300}']],
 		['name' => 'api#automationSummary', 'url' => '/api/automation/summary', 'verb' => 'GET'],
 		['name' => 'api#automationReport', 'url' => '/api/automation/report', 'verb' => 'POST'],
+		['name' => 'prevent#state', 'url' => '/api/prevent', 'verb' => 'GET'],
+		['name' => 'prevent#create', 'url' => '/api/prevent', 'verb' => 'POST'],
+		['name' => 'prevent#settings', 'url' => '/api/prevent/settings', 'verb' => 'PUT'],
+		['name' => 'prevent#update', 'url' => '/api/prevent/{id}', 'verb' => 'PUT', 'requirements' => ['id' => '\\d+']],
+		['name' => 'prevent#delete', 'url' => '/api/prevent/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\\d+']],
+		['name' => 'prevent#done', 'url' => '/api/prevent/{id}/done', 'verb' => 'POST', 'requirements' => ['id' => '\\d+']],
+		['name' => 'prevent#removeDone', 'url' => '/api/prevent/{id}/done/{date}', 'verb' => 'DELETE', 'requirements' => ['id' => '\\d+', 'date' => '\\d{4}-\\d{2}-\\d{2}']],
 	],
 ];
