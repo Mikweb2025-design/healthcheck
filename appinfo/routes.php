@@ -108,5 +108,6 @@ return [
 		['name' => 'prevent#delete', 'url' => '/api/prevent/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\\d+']],
 		['name' => 'prevent#done', 'url' => '/api/prevent/{id}/done', 'verb' => 'POST', 'requirements' => ['id' => '\\d+']],
 		['name' => 'prevent#removeDone', 'url' => '/api/prevent/{id}/done/{date}', 'verb' => 'DELETE', 'requirements' => ['id' => '\\d+', 'date' => '\\d{4}-\\d{2}-\\d{2}']],
+		['name' => 'records#get', 'url' => '/api/records', 'verb' => 'GET'],
 	],
 ];
