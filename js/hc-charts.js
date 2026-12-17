@@ -19,6 +19,15 @@
   function svg(w, h, cls, label) {
     return s('svg', { viewBox: '0 0 ' + w + ' ' + h, class: 'hc-svg ' + (cls || ''), role: 'img', 'aria-label': label || '', preserveAspectRatio: 'xMidYMid meet' });
   }
+  /* draw-in animations play once per chart and session: a re-render (range switch, tab change) shows the chart at rest */
+  var drawn = {};
+  function firstDraw(key) { if (!key) { return true; } if (drawn[key]) { return false; } drawn[key] = 1; return true; }
+  function drawKey(kind, opts) {
+    var hash = ''; try { hash = root.location.hash || ''; } catch (e) { /* node */ }
+    return kind + ':' + hash + ':' + (opts.label || '') + ':' + String(opts.color || (opts.colors && opts.colors[0]) || '') + ':' + (opts.unit || '') + ':' + (opts.targetLabel || opts.goalLabel || '');
+  }
+  function easeOutCubic(p) { p = Math.max(0, Math.min(1, p)); return 1 - Math.pow(1 - p, 3); }
+  function reducedMotion() { try { return !!root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   function empty(w, W, H, text) {
     w.appendChild(s('rect', { x: 8, y: 8, width: W - 16, height: H - 16, rx: 14, class: 'hc-empty-box' }));
     w.appendChild(s('text', { x: W / 2, y: H / 2 - 6, 'text-anchor': 'middle', class: 'hc-empty-ico', text: '◌' }));
@@ -103,13 +112,29 @@
     var defs = s('defs', {}, [s('linearGradient', { id: gid, x1: 0, y1: 0, x2: 1, y2: 1 }, [s('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': 0.75 }), s('stop', { offset: '100%', 'stop-color': color })])]);
     w.appendChild(defs);
     w.appendChild(s('circle', { cx: size / 2, cy: size / 2, r: r, fill: 'none', stroke: color, 'stroke-opacity': 0.16, 'stroke-width': 14 }));
+    /* soft glow: a wider, very faint copy of the arc underneath (no filter, so it also renders in every browser) */
+    var glow = s('circle', { cx: size / 2, cy: size / 2, r: r, fill: 'none', stroke: color, 'stroke-opacity': 0.14, 'stroke-width': 20, 'stroke-linecap': 'round',
+      'stroke-dasharray': c.toFixed(1), 'stroke-dashoffset': c.toFixed(1), transform: 'rotate(-90 ' + size / 2 + ' ' + size / 2 + ')', class: 'hc-ring-arc hc-ring-glow' });
+    w.appendChild(glow);
     var arc = s('circle', { cx: size / 2, cy: size / 2, r: r, fill: 'none', stroke: 'url(#' + gid + ')', 'stroke-width': 14, 'stroke-linecap': 'round',
       'stroke-dasharray': c.toFixed(1), 'stroke-dashoffset': c.toFixed(1), transform: 'rotate(-90 ' + size / 2 + ' ' + size / 2 + ')', class: 'hc-ring-arc' });
     w.appendChild(arc);
-    w.appendChild(s('text', { x: size / 2, y: size / 2 + (sub ? 2 : 10), 'text-anchor': 'middle', class: 'hc-ring-num', fill: color, text: score === null || score === undefined ? '–' : score }));
+    w.appendChild(s('text', { x: size / 2, y: size / 2 + (sub ? 2 : 10), 'text-anchor': 'middle', class: 'hc-ring-num', fill: color, style: 'fill:color-mix(in srgb,' + color + ' 68%,var(--fg))', text: score === null || score === undefined ? '–' : score }));
     if (sub) { w.appendChild(s('text', { x: size / 2, y: size / 2 + 22, 'text-anchor': 'middle', class: 'hc-ring-sub', text: sub })); }
     var target = score === null || score === undefined ? c : c * (1 - Math.max(0, Math.min(100, score)) / 100);
-    root.requestAnimationFrame(function () { root.requestAnimationFrame(function () { arc.setAttribute('stroke-dashoffset', target.toFixed(1)); }); });
+    var numEl = w.querySelector('.hc-ring-num');
+    if (typeof score === 'number' && numEl && !reducedMotion()) {
+      numEl.textContent = '0';
+      var t0 = null;
+      var step = function (ts) {
+        if (t0 === null) { t0 = ts; }
+        var p = Math.min(1, (ts - t0) / 1100);
+        numEl.textContent = String(Math.round(score * easeOutCubic(p)));
+        if (p < 1) { root.requestAnimationFrame(step); } else { numEl.textContent = String(score); }
+      };
+      root.requestAnimationFrame(function () { root.requestAnimationFrame(step); });
+    }
+    root.requestAnimationFrame(function () { root.requestAnimationFrame(function () { arc.setAttribute('stroke-dashoffset', target.toFixed(1)); glow.setAttribute('stroke-dashoffset', target.toFixed(1)); }); });
     return w;
   }
 
@@ -139,7 +164,7 @@
    * pts [{x:iso, y}]; opts {color, fmt, unit, label, empty, band:[lo,hi]|'auto', ma: days|0, smooth, markers:[iso], markerLabel, anomalies: bool, min, max, dots} */
   function line(pts, opts) {
     opts = opts || {};
-    var W = cw(), H = 220, P = { l: 50, r: 12, t: 14, b: 28 }, w = svg(W, H, 'hc-line', opts.label);
+    var W = cw(), H = 220, P = { l: 50, r: 12, t: 14, b: 28 }, w = svg(W, H, 'hc-line' + (firstDraw(drawKey('line', opts)) ? '' : ' hc-static'), opts.label);
     if (!pts.length) { return empty(w, W, H, opts.empty); }
     var fmt = opts.fmt || function (v) { return HC.num(v, 0); };
     var band = opts.band;
@@ -204,7 +229,7 @@
   /* bars; pts [{x, y}] or stacked [{x, parts:[v...]}] with opts.colors / opts.names */
   function bars(pts, opts) {
     opts = opts || {};
-    var W = cw(), H = 220, P = { l: 50, r: 12, t: 14, b: 28 }, w = svg(W, H, 'hc-bars', opts.label);
+    var W = cw(), H = 220, P = { l: 50, r: 12, t: 14, b: 28 }, w = svg(W, H, 'hc-bars' + (firstDraw(drawKey('bars', opts)) ? '' : ' hc-static'), opts.label);
     if (!pts.length) { return empty(w, W, H, opts.empty); }
     var tot = pts.map(function (p) { return p.parts ? p.parts.reduce(function (a, b) { return a + (b || 0); }, 0) : p.y; });
     var max = Math.max.apply(null, tot.concat([opts.target || 0])) * 1.1 || 1;
@@ -557,6 +582,6 @@
     return w;
   }
 
-  HC.charts = { ageDial: ageDial, diverge: diverge, radarStrip: radarStrip, spider: spider, spark: spark, dialAngle: dialAngle, ring: ring, line: line, bars: bars, sleepWindow: sleepWindow, hypnogram: hypnogram, hypnoSteps: hypnoSteps, bpRange: bpRange, donut: donut, heatmap: heatmap, hbars: hbars, progress: progress, s: s, svg: svg, meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath };
-  if (typeof module === 'object' && module.exports) { module.exports = { dialAngle: dialAngle, meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath, hypnoSteps: hypnoSteps }; }
+  HC.charts = { firstDraw: firstDraw, easeOutCubic: easeOutCubic, ageDial: ageDial, diverge: diverge, radarStrip: radarStrip, spider: spider, spark: spark, dialAngle: dialAngle, ring: ring, line: line, bars: bars, sleepWindow: sleepWindow, hypnogram: hypnogram, hypnoSteps: hypnoSteps, bpRange: bpRange, donut: donut, heatmap: heatmap, hbars: hbars, progress: progress, s: s, svg: svg, meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath };
+  if (typeof module === 'object' && module.exports) { module.exports = { firstDraw: firstDraw, easeOutCubic: easeOutCubic, dialAngle: dialAngle, meanSd: meanSd, movingAvg: movingAvg, smoothPath: smoothPath, hypnoSteps: hypnoSteps }; }
 })(typeof self !== 'undefined' ? self : this);

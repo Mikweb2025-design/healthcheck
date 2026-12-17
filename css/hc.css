@@ -337,6 +337,98 @@ i.hc-lv-calm { background: var(--calm); } i.hc-lv-watch { background: var(--watc
 .hc-profile { margin-top: 4px; }
 @media print { .hc-wrapped-btn, .hc-story, .hc-skel { display: none !important; } .hc-tabs { display: none !important; } }
 
+/* ======================= 0.12: UI polish (tokens, contrast, focus, motion) ======================= */
+:root {
+  /* one token set: spacing, radius, elevation, type scale, motion */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --rad-s: 10px; --rad-m: 14px; --rad-l: var(--r);
+  --elev-1: var(--shadow); --elev-2: var(--shadow-hi);
+  --fs-xs: 12px; --fs-s: 13px; --fs-m: 15px; --fs-l: 17px; --fs-xl: 22px; --fs-hero: 30px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  /* text colours that reach WCAG AA (4.5:1) on --card and --bg; the plain colours stay for fills and big numbers */
+  --accent: #c4262c; --alert: #c4262c; --ok: #15803d; --calm: #15803d;
+  --accent-t: #c4262c; --brand-t: #5b4bd6; --warn-t: #a85d06; --amber: #8a5a00; --blue: #1f6fa8;
+  --focus: color-mix(in srgb, var(--brand) 62%, transparent); --focus-soft: color-mix(in srgb, var(--brand) 24%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --accent: #e5484d; --alert: #e5484d; --ok: #2bb673; --calm: #2bb673; --accent-t: #ff7b80; --brand-t: #9d92f7; --warn-t: #f2994a; --amber: #e0a43a; --blue: #5aa9e6; }
+}
+.hc-card { padding: var(--sp-4); margin-bottom: var(--sp-3); border-radius: var(--rad-l); }
+.hc-banner { border-radius: var(--rad-m); }
+.hc-stat, .hc-ai-box, .hc-a { border-radius: var(--rad-m); }
+.hc-btn-small { font-size: var(--fs-s); }
+.hc-btn-danger, .hc-a-err, .hc-banner-danger strong, .hc-and-err, .hc-cat-hi { color: var(--accent-t); }
+.hc-btn-danger { border-color: var(--accent-t); }
+.hc-good { color: var(--ok); } .hc-work { color: var(--warn-t); } .hc-cat-mid { color: var(--amber); }
+.hc-md-since a, .hc-bd-link, .hc-link { color: var(--brand-t); }
+/* white text on filled badges: the fill itself reaches AA in both schemes */
+.hc-radar-badge.hc-lv-watch { background: #a85d06; } .hc-radar-badge.hc-lv-alert { background: #c4262c; } .hc-radar-badge.hc-lv-calm { background: #15803d; }
+.hc-stat-v, .hc-big { color: color-mix(in srgb, var(--sv, var(--fg)) 72%, var(--fg)); }
+.hc-val { fill: var(--fg); } /* had no fill: black on the dark card */
+/* ---- focus: one visible ring everywhere; inputs get a border + soft halo instead of an outline (no double ring inside wrappers) ---- */
+:where(a, button, summary, [role="tab"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"], input[type="range"]):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):focus-visible { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--focus-soft); }
+.hc-md-dlg input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-soft); }
+/* ---- tab bar: indicator bar instead of a glow filter (a filter under a backdrop-filter breaks tiles in Firefox), opaque fallback ---- */
+.hc-tab { position: relative; }
+.hc-tab:not([aria-selected="true"]):hover { background: color-mix(in srgb, var(--fg) 6%, transparent); color: var(--fg); }
+.hc-tab-ico { transition: transform .25s var(--ease); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .hc-tabs { background: var(--bg); } }
+@media (max-width: 639px) {
+  .hc-tabs { padding-left: max(6px, env(safe-area-inset-left)); padding-right: max(6px, env(safe-area-inset-right)); box-shadow: 0 -8px 24px -16px rgba(0, 0, 0, .35); }
+  .hc-tab[aria-selected="true"] { color: var(--brand-t); }
+  .hc-tab[aria-selected="true"] .hc-tab-ico { filter: none; transform: translateY(-1px) scale(1.08); }
+  .hc-tab[aria-selected="true"]::after { content: ""; position: absolute; top: -7px; left: 26%; right: 26%; height: 3px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, var(--brand), var(--brand2)); }
+  .hc-seg-b { padding: 7px 8px; font-size: var(--fs-s); }
+}
+.hc-seg { scrollbar-width: none; } .hc-seg::-webkit-scrollbar { display: none; }
+.hc-seg-b { transition: background .2s, color .2s; }
+/* ---- hero rings: tiles with a soft glow, bigger on wide screens ---- */
+.hc-hero .hc-ring-cell { background: color-mix(in srgb, var(--fg) 3%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 6%, transparent); padding: var(--sp-3) var(--sp-1) var(--sp-2); }
+.hc-hero .hc-ring-cell:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.hc-ring .hc-ring-arc { filter: none; }
+.hc-ring-glow { transition-duration: 1.4s; }
+.hc-ring-num { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+@media (min-width: 640px) { .hc-hero .hc-ring { max-width: 156px; } .hc-hero .hc-rings { gap: var(--sp-3); } .hc-hero .hc-ring-label { font-size: var(--fs-l); } }
+/* ---- clickable cards: lift on hover, press on tap ---- */
+.hc-ew-card, .hc-rp-todaycard { transition: transform .15s var(--ease), box-shadow .2s, border-color .2s; }
+@media (hover: hover) { .hc-ew-card:hover, .hc-rp-todaycard:hover { transform: translateY(-1px); box-shadow: var(--elev-2); } }
+.hc-ew-card:active, .hc-rp-todaycard:active, .hc-wrapped-btn:active, .hc-chip:active, .hc-seg-b:active { transform: scale(.98); }
+.hc-chip { transition: background .2s, border-color .2s, color .2s, transform .12s; }
+@media (hover: hover) { .hc-chip:hover { border-color: var(--brand); } }
+/* ---- charts: draw-in only on the first render of a chart; rest state afterwards ---- */
+.hc-static .hc-path, .hc-static .hc-bar, .hc-static .hc-hbar { animation: none; stroke-dashoffset: 0; transform: none; }
+.hc-svg .hc-last { transition: r .2s; }
+.hc-tip-box { filter: none; }
+/* ---- microinteractions: state chips pop in (transform + opacity only) ---- */
+@keyframes hc-pop-in { 0% { transform: scale(.86); opacity: .35; } 60% { transform: scale(1.05); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.hc-md-chip-taken, .hc-chip-on, .hc-seg-b[aria-pressed="true"] { animation: hc-pop-in .3s var(--ease) both; }
+/* ---- tables and long numbers on phones ---- */
+.hc-table td, .hc-table th { overflow-wrap: anywhere; }
+.hc-table .hc-num { white-space: nowrap; overflow-wrap: normal; }
+@media (max-width: 420px) { .hc-table th, .hc-table td { padding: 6px 3px; font-size: var(--fs-s); } .hc-big, .hc-stat-v { overflow-wrap: anywhere; } }
+/* ---- loading: every tab shows the same shimmer card, text stays for screen readers ---- */
+.hc-skel > p.hc-muted { margin: 0; min-height: 200px; font-size: 0; border-radius: var(--rad-l); border: 1px solid var(--line);
+  background: var(--card) linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--fg) 6%, transparent) 45%, transparent 90%) 100% 0 / 300% 100% no-repeat; animation: hc-shimmer 1.4s ease-in-out infinite; }
+/* ---- keep the page from jumping when the scroll bar appears ---- */
+html { scrollbar-gutter: stable; }
+/* ---- reduced motion: nothing moves, rings and bars show their final state ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .hc-path { stroke-dashoffset: 0; }
+  .hc-skel > p.hc-muted { background-image: none; }
+}
+/* ---- doctor report on paper ---- */
+@media print {
+  .hc-report { box-shadow: none; padding: 0; }
+  .hc-report h1 { font-size: 20pt; margin: 0 0 4pt; } .hc-report h2 { font-size: 13pt; break-after: avoid; border-bottom: 1px solid #bbb; padding-bottom: 2pt; }
+  .hc-report h3, .hc-report figcaption, .hc-report summary { break-after: avoid; orphans: 3; widows: 3; }
+  .hc-report .hc-svg { max-height: 62mm; } .hc-report a { text-decoration: none; }
+  .hc-table th, .hc-table td { border-bottom-color: #bbb; } .hc-table { break-inside: avoid; }
+  .hc-hero, .hc-card, .hc-banner { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 /* 0.7: Android sync panel */
 .hc-banner-danger { border-color: var(--alert); background: color-mix(in srgb, var(--alert) 12%, var(--card)); }
 .hc-banner-danger strong { color: var(--alert); }
