@@ -14,6 +14,7 @@ use OCA\HealthCheck\Domain\DailyHook;
 use OCA\HealthCheck\Domain\BodyAge;
 use OCA\HealthCheck\Domain\Messages;
 use OCA\HealthCheck\Domain\Signature;
+use OCA\HealthCheck\Domain\Weight;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IGroupManager;
@@ -116,6 +117,7 @@ class Settings {
 			'glucoseUnit' => $this->glucoseUnit($uid),
 			'birthYear' => $this->profile($uid)['birthYear'],
 			'sex' => $this->profile($uid)['sex'],
+			'heightCm' => $this->height($uid),
 			'timezone' => $this->tz($uid),
 			'bedtimeRemind' => $this->get($uid, 'bedtime_remind') === '1',
 			'bedtimeSnoozeUntil' => (int)$this->get($uid, 'bedtime_snooze_until', '0') > time() ? (int)$this->get($uid, 'bedtime_snooze_until') : null,
@@ -150,6 +152,14 @@ class Settings {
 				$p['birthYear'] !== null ? $this->set($uid, 'birth_year', (string)$p['birthYear']) : $bad[] = 'birthYear';
 			}
 		}
+		if (array_key_exists('heightCm', $in)) {
+			$hv = $in['heightCm'];
+			if ($hv === null || $hv === '') {
+				$this->set($uid, 'height_cm', '');
+			} else {
+				Weight::height($hv) !== null ? $this->set($uid, 'height_cm', (string)Weight::height($hv)) : $bad[] = 'heightCm';
+			}
+		}
 		if (array_key_exists('sex', $in)) {
 			in_array((string)$in['sex'], ['', 'f', 'm'], true) ? $this->set($uid, 'sex', (string)$in['sex']) : $bad[] = 'sex';
 		}
@@ -181,6 +191,10 @@ class Settings {
 	/** optional birth year and sex for the body age (only stored in the user's own settings) */
 	public function profile(string $uid): array {
 		return BodyAge::profile($this->get($uid, 'birth_year'), $this->get($uid, 'sex'), (int)gmdate('Y'));
+	}
+
+	public function height(string $uid): ?float {
+		return Weight::height($this->get($uid, 'height_cm'));
 	}
 
 	/** display unit for blood glucose: mgdl (default) or mmol; values are always stored in mg/dL */

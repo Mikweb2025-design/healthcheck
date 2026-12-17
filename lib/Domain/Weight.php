@@ -62,7 +62,47 @@ final class Weight {
 		return $out;
 	}
 
-	public static function stats(array $rows, ?float $goal, string $today): array {
+	public const HEIGHT_MIN = 100;
+	public const HEIGHT_MAX = 250;
+
+	/** height in cm from a setting value; null when empty or implausible */
+	public static function height(mixed $v): ?float {
+		if ($v === null || $v === '' || !is_numeric($v)) {
+			return null;
+		}
+		$h = (float)$v;
+		return $h >= self::HEIGHT_MIN && $h <= self::HEIGHT_MAX ? round($h, 1) : null;
+	}
+
+	/**
+	 * BMI of the CURRENT weight. An imported BMI value is only a snapshot of the day it was recorded (with the weight of that day), so showing it
+	 * next to a newer weight was wrong. Order: 1. the height from the settings, 2. the height implied by an imported BMI and the weight of the same day
+	 * (applied to the newest weight), 3. an imported BMI only when it belongs to the day of the newest weigh-in. Otherwise no BMI.
+	 *
+	 * @param array{day:string,weight:float} $last the newest weigh-in
+	 * @return ?array{value:float,day:string,category:?string,source:string,heightCm:?float}
+	 */
+	public static function bmi(array $rows, array $last, ?float $heightCm): ?array {
+		$out = static fn (float $v, string $src, ?float $h): array => ['value' => round($v, 1), 'day' => $last['day'], 'category' => self::bmiCategory($v), 'source' => $src, 'heightCm' => $h === null ? null : round($h, 1)];
+		if ($heightCm !== null && $heightCm >= self::HEIGHT_MIN && $heightCm <= self::HEIGHT_MAX) {
+			return $out($last['weight'] / (($heightCm / 100) ** 2), 'height', $heightCm);
+		}
+		$row = Insights::latestWith($rows, ['bmi']);
+		if ($row === null || (float)$row['bmi'] < 10 || (float)$row['bmi'] > 70) {
+			return null;
+		}
+		$bmi = (float)$row['bmi'];
+		$w = isset($row['weight']) ? (float)$row['weight'] : 0.0;
+		if ($w > 0) {
+			$h = sqrt($w / $bmi) * 100;
+			if ($h >= 120 && $h <= 220) {
+				return $out($last['weight'] / (($h / 100) ** 2), 'derived', $h);
+			}
+		}
+		return $row['day'] === $last['day'] ? $out($bmi, 'imported', null) : null;
+	}
+
+	public static function stats(array $rows, ?float $goal, string $today, ?float $heightCm = null): array {
 		$pts = self::points($rows);
 		if ($pts === []) {
 			return ['has' => false, 'goal' => $goal];
@@ -79,7 +119,6 @@ final class Weight {
 			$change[$d] = $ref === null || $ref['day'] < Insights::addDays($last['day'], -($d + 30)) ? null
 				: ['kg' => round($last['weight'] - $ref['weight'], 1), 'from' => $ref['day']];
 		}
-		$bmiRow = Insights::latestWith($rows, ['bmi']);
 		$fatRow = Insights::latestWith($rows, ['bodyfat']);
 		// rate from the weigh-ins of the last 60 days before the last one
 		$recent = array_values(array_filter($pts, fn ($p) => $p['day'] >= Insights::addDays($last['day'], -60)));
@@ -105,7 +144,7 @@ final class Weight {
 			'age_days' => $age,
 			'reminder' => $age > 7,
 			'change' => $change,
-			'bmi' => $bmiRow === null ? null : ['value' => round((float)$bmiRow['bmi'], 1), 'day' => $bmiRow['day'], 'category' => self::bmiCategory((float)$bmiRow['bmi'])],
+			'bmi' => self::bmi($rows, $last, $heightCm),
 			'bodyfat' => $fatRow === null ? null : ['pct' => round((float)$fatRow['bodyfat'] * ((float)$fatRow['bodyfat'] <= 1 ? 100 : 1), 1), 'day' => $fatRow['day']],
 			'rate_kg_week' => $slope === null ? null : round($slope * 7, 2),
 			'rate_n' => count($recent),

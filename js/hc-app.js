@@ -322,7 +322,7 @@
         h('div', { class: 'hc-chips-row' }, [7, 30, 90].map(function (d) { var c = w.change[d]; return h('span', { class: 'hc-pill' + (c && c.kg < 0 ? ' hc-pill-down' : c && c.kg > 0 ? ' hc-pill-up' : '') }, [h('small', { text: t('w_change_d', { n: d }) }), h('b', { text: chg(d) })]); }))
       ]));
       var meta = [];
-      if (w.bmi) { meta.push(h('span', { class: 'hc-pill', style: 'border-color:' + BMI_COL[w.bmi.category] }, [h('small', { text: t('bmi') }), h('b', { text: HC.num(w.bmi.value, 1) + ' · ' + t('bmi_' + w.bmi.category) })])); }
+      if (w.bmi) { meta.push(h('span', { class: 'hc-pill', style: 'border-color:' + BMI_COL[w.bmi.category] }, [h('small', { text: t('bmi') }), h('b', { text: HC.num(w.bmi.value, 1) + ' · ' + t('bmi_' + w.bmi.category) })].concat(w.bmi.heightCm ? [h('small', { class: 'hc-muted', text: ' ' + t('bmi_basis', { h: HC.num(w.bmi.heightCm, 0), kg: HC.num(w.last.kg, 1) }) })] : []))); }
       if (w.bodyfat) { meta.push(h('span', { class: 'hc-pill' }, [h('small', { text: t('m_bodyfat') }), h('b', { text: HC.num(w.bodyfat.pct, 1) + ' %' })])); }
       if (w.rate_kg_week !== null) { meta.push(h('span', { class: 'hc-pill' }, [h('small', { text: t('w_rate') }), h('b', { text: HC.signed(w.rate_kg_week, 2, 'kg/' + t('u_week')) })])); }
       body.push(h('div', { class: 'hc-chips-row' }, meta));
@@ -685,9 +685,10 @@
     f.appendChild(h('label', { class: 'hc-field' }, [h('span', { text: t('set_glucose_unit') }), gluSel]));
     var thisYear = new Date().getFullYear();
     var byIn = h('input', { name: 'birthYear', type: 'number', inputmode: 'numeric', min: thisYear - 110, max: thisYear - 10, step: 1, value: se.birthYear || '', placeholder: '1980' });
+    var hIn = h('input', { name: 'heightCm', type: 'number', inputmode: 'decimal', min: 100, max: 250, step: 0.5, value: se.heightCm || '', placeholder: '175' });
     var sexSel = h('select', { name: 'sex' }, [['', t('sex_none')], ['f', t('sex_f')], ['m', t('sex_m')]].map(function (o) { return h('option', { value: o[0], selected: (se.sex || '') === o[0] ? true : null, text: o[1] }); }));
     f.appendChild(h('fieldset', { class: 'hc-scopes hc-profile', id: 'hc-profile' }, [h('legend', { text: t('set_profile') }), h('div', { class: 'hc-vital-form' }, [
-      h('label', { class: 'hc-field' }, [h('span', { text: t('set_birth_year') }), byIn]), h('label', { class: 'hc-field' }, [h('span', { text: t('set_sex') }), sexSel])]),
+      h('label', { class: 'hc-field' }, [h('span', { text: t('set_birth_year') }), byIn]), h('label', { class: 'hc-field' }, [h('span', { text: t('set_sex') }), sexSel]), h('label', { class: 'hc-field' }, [h('span', { text: t('set_height') }), hIn])]),
       h('p', { class: 'hc-muted hc-small', text: t('set_profile_note') })]));
     f.appendChild(check('notifyImport', t('set_notify_import'), se.notifyImport));
     f.appendChild(check('nudges', t('set_nudges'), se.nudges));
@@ -703,7 +704,7 @@
     f.appendChild(h('button', { type: 'submit', class: 'hc-btn hc-btn-primary', text: t('save') }));
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      HC.api('PUT', '/api/settings', { lang: langSel.value, reportLang: repSel.value, glucoseUnit: gluSel.value, birthYear: byIn.value.trim(), sex: sexSel.value, notifyImport: f.elements.notifyImport.checked, nudges: f.elements.nudges.checked, calendarSync: f.elements.calendarSync.checked,
+      HC.api('PUT', '/api/settings', { lang: langSel.value, reportLang: repSel.value, glucoseUnit: gluSel.value, birthYear: byIn.value.trim(), heightCm: hIn.value.trim(), sex: sexSel.value, notifyImport: f.elements.notifyImport.checked, nudges: f.elements.nudges.checked, calendarSync: f.elements.calendarSync.checked,
         calendarDaily: f.elements.calendarDaily.checked, webhookUrl: f.elements.webhookUrl.value.trim() })
         .then(function () { toast(t('saved')); root.setTimeout(function () { root.location.reload(); }, 600); }, function (er) { toast(errText(er), true); });
     });

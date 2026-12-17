@@ -107,7 +107,7 @@ class DataService {
 			'progress' => $lastDay === null ? null : Agent::progress($goals, $rows, $workouts, $lastDay),
 			'streaks' => ['steps' => Agent::streak($rows, 'steps', $goals['steps']), 'sleep' => Agent::streak($rows, 'sleep_total', $goals['sleep_min'])],
 			'recentWorkouts' => array_reverse(array_slice($workouts, -5)),
-			'weight' => Weight::stats($rows, $goals['weight'], $this->import->today($uid)),
+			'weight' => Weight::stats($rows, $goals['weight'], $this->import->today($uid), $this->settings->height($uid)),
 			'weightTrend' => Weight::movingAverage(array_values(array_filter(Weight::points($rows), fn ($p) => $p['day'] >= Insights::addDays($this->import->today($uid), -365)))),
 			'weightEntries' => array_reverse(array_slice($this->store->weights($uid), -10)),
 			'vitals' => Vitals::stats($rows, $this->store->measures($uid, null, Insights::addDays($this->import->today($uid), -400)), $this->import->today($uid)),
@@ -154,7 +154,7 @@ class DataService {
 			'days' => Insights::range($rows, $from, $end),
 			'workouts' => array_values(array_filter($workouts, fn ($w) => $w['day'] >= $from && $w['day'] <= $end)),
 			'ai' => $ai === null ? null : ['createdAt' => $ai['createdAt'], 'model' => $ai['model'], 'doctor' => $ai['doctor'], 'doctorLang' => $ai['doctorLang'], 'to' => $ai['to']],
-			'weight' => Weight::stats($rows, $this->settings->goals($uid)['weight'], $this->import->today($uid)),
+			'weight' => Weight::stats($rows, $this->settings->goals($uid)['weight'], $this->import->today($uid), $this->settings->height($uid)),
 			'weightTrend' => Weight::movingAverage(Weight::points(Insights::range($rows, Insights::addDays($end, -364), $end))),
 			'doctorQuestions' => $this->aiLatest($uid)['doctorq'] ?? null,
 			'vitals' => Vitals::stats(Insights::range($rows, Insights::addDays($end, -400), $end), $this->store->measures($uid, null, Insights::addDays($end, -400), $end), $end),
@@ -209,7 +209,7 @@ class DataService {
 		$info = Infographic::build($rows, $workouts, $goals, 'week', $end);
 		unset($info['heatmap']);
 		$summary = Insights::summary($rows, $workouts, $end, 7, 91);
-		$weightStats = Weight::stats($rows, $goals['weight'], $this->import->today($uid));
+		$weightStats = Weight::stats($rows, $goals['weight'], $this->import->today($uid), $this->settings->height($uid));
 		$present = [];
 		foreach (Insights::METRICS as $m) {
 			$present[$m] = ['period' => $summary['metrics'][$m]['period']];
@@ -235,7 +235,7 @@ class DataService {
 				'targets' => Agent::weeklyTargets($goals, $rows, $workouts, $planStart)],
 			'previous_plan' => $last === null ? null : ['plan' => $last['plan'], 'evaluation' => Agent::evaluatePlan($last['plan'], $rows, $workouts, $this->settings->tz($uid))],
 			'memory' => array_map(fn ($r) => ['period_to' => $r['to'], 'summary' => mb_substr($r['summary'], 0, 1200)], $prev),
-			'weight' => Weight::stats($rows, $goals['weight'], $this->import->today($uid)),
+			'weight' => Weight::stats($rows, $goals['weight'], $this->import->today($uid), $this->settings->height($uid)),
 			'correlations_90d' => Correlations::compute($rows, $workouts, 90),
 			'vitals' => self::compactVitals(Vitals::stats($rows, $this->store->measures($uid, null, Insights::addDays($end, -120), $end), $this->import->today($uid))),
 			'sleep_stages' => self::compactSleep(SleepStages::summary($rows, $end)),

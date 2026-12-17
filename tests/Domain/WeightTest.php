@@ -25,6 +25,35 @@ class WeightTest extends TestCase {
 		return $rows;
 	}
 
+	/** issue #2: a BMI imported with an old weight must not be shown next to the new weight */
+	public function testBmiFollowsTheCurrentWeight(): void {
+		// BMI 27.1 recorded at 90.8 kg (height 1.83 m), the newest weigh-in is 80 kg
+		$rows = [
+			['day' => '2026-01-01', 'weight' => 90.8, 'bmi' => 27.1],
+			['day' => '2026-03-01', 'weight' => 80.0, 'bmi' => null],
+		];
+		$s = Weight::stats($rows, null, '2026-03-02');
+		$this->assertSame(23.9, $s['bmi']['value']);
+		$this->assertSame('normal', $s['bmi']['category']);
+		$this->assertSame('derived', $s['bmi']['source']);
+		$this->assertSame('2026-03-01', $s['bmi']['day']);
+		// a height from the settings wins
+		$h = Weight::stats($rows, null, '2026-03-02', 183.0);
+		$this->assertSame(23.9, $h['bmi']['value']);
+		$this->assertSame('height', $h['bmi']['source']);
+		$this->assertSame(183.0, $h['bmi']['heightCm']);
+		$this->assertSame(26.7, Weight::stats($rows, null, '2026-03-02', 173.0)['bmi']['value']);
+		// an imported BMI without any weight on its day cannot be scaled and is hidden
+		$old = [['day' => '2026-01-01', 'weight' => null, 'bmi' => 27.1], ['day' => '2026-03-01', 'weight' => 80.0, 'bmi' => null]];
+		$this->assertNull(Weight::stats($old, null, '2026-03-02')['bmi']);
+		$same = [['day' => '2026-03-01', 'weight' => 80.0, 'bmi' => 25.0]];
+		$this->assertSame(25.0, Weight::stats($same, null, '2026-03-02')['bmi']['value']);
+		$this->assertNull(Weight::height('50'));
+		$this->assertNull(Weight::height('abc'));
+		$this->assertSame(175.5, Weight::height('175.5'));
+		$this->assertSame('derived', Weight::stats($rows, null, '2026-03-02', 20.0)['bmi']['source'], 'an implausible height is ignored');
+	}
+
 	public function testStats(): void {
 		$s = Weight::stats($this->rows(), 80.0, '2026-03-12');
 		$this->assertSame(['day' => '2026-03-02', 'kg' => 84.0, 'manual' => false], $s['last']);
@@ -33,7 +62,8 @@ class WeightTest extends TestCase {
 		$this->assertSame(-0.8, $s['change'][7]['kg']);
 		$this->assertSame(-3.0, $s['change'][30]['kg']);
 		$this->assertNull($s['change'][90], 'no weigh-in 90 days before');
-		$this->assertSame(['value' => 27.1, 'day' => '2026-03-02', 'category' => 'over'], $s['bmi']);
+		$this->assertSame(27.1, $s['bmi']['value'], 'the imported BMI of the same weigh-in day stays as it is');
+		$this->assertSame('derived', $s['bmi']['source']);
 		$this->assertSame(23.5, $s['bodyfat']['pct']);
 		$this->assertSame(-0.7, $s['rate_kg_week']);
 		$this->assertSame(['reached' => false, 'days' => 40, 'date' => '2026-04-11'], $s['eta']);
