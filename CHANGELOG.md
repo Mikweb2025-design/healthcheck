@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1
+
+- App Store page: an animated tour of the three new views (visit brief, check-ups & vaccinations, personal bests) as the first picture, and a tidier set of screenshots. No change to the app itself.
+
 ## 0.13.0
 
 - **Visit brief (new view `#brief`, plus a card on Today before an appointment).** Open it before you see your doctor: it looks at everything the app
