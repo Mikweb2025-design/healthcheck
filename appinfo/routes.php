@@ -101,5 +101,6 @@ return [
 		['name' => 'emergency#page', 'url' => '/e/{token}', 'verb' => 'GET', 'requirements' => ['token' => '[^/]{1,300}']],
 		['name' => 'api#automationSummary', 'url' => '/api/automation/summary', 'verb' => 'GET'],
 		['name' => 'api#automationReport', 'url' => '/api/automation/report', 'verb' => 'POST'],
+		['name' => 'records#get', 'url' => '/api/records', 'verb' => 'GET'],
 	],
 ];
