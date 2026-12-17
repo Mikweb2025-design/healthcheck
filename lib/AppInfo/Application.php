@@ -12,6 +12,7 @@ use OCA\HealthCheck\Listener\UserDeletedListener;
 use OCA\HealthCheck\Notification\EmergencyNotifier;
 use OCA\HealthCheck\Notification\MedsNotifier;
 use OCA\HealthCheck\Notification\Notifier;
+use OCA\HealthCheck\Notification\PreventNotifier;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -30,6 +31,7 @@ class Application extends App implements IBootstrap {
 		$context->registerNotifierService(Notifier::class);
 		$context->registerNotifierService(MedsNotifier::class);
 		$context->registerNotifierService(EmergencyNotifier::class);
+		$context->registerNotifierService(PreventNotifier::class);
 		$context->registerEventListener(UserDeletedEvent::class, UserDeletedListener::class);
 	}
 

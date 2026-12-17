@@ -1,0 +1,182 @@
+/* Health Check – Check-ups & vaccinations (Vorsorge & Impfpass). Uses the tokens of hc.css (colours, spacing, radius), so light and dark follow
+ * prefers-color-scheme. Status is never colour alone: every status has its own symbol and its own word next to the colour.
+ * Text colours come from the AA tokens (--accent-t, --warn-t, --ok, --blue, --mu). Reduced motion: no transitions. Print: only the vaccination record. */
+.hc-pv { --pv-gap: var(--sp-3, 12px); }
+.hc-pv .hc-card { animation: none; }
+
+/* ---------- status colours: one variable per status, used by dot, badge, counter, mini card ---------- */
+.hc-pv-st-overdue { --st: var(--accent-t, #c4262c); }
+.hc-pv-st-soon { --st: var(--warn-t, #a85d06); }
+.hc-pv-st-never { --st: var(--mu, #5b6672); }
+.hc-pv-st-ok { --st: var(--ok, #15803d); }
+.hc-pv-st-done { --st: var(--blue, #1f6fa8); }
+.hc-pv-ico { width: 18px; height: 18px; flex: none; display: block; }
+
+/* ---------- hero: ring, counters ---------- */
+.hc-pv-hero h2 { margin-bottom: var(--sp-3, 12px); }
+.hc-pv-hero-grid { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: var(--sp-4, 16px); align-items: center; }
+.hc-pv-ring-svg { width: 124px; height: 124px; display: block; font-family: inherit; }
+.hc-pv-ring-track { stroke: color-mix(in srgb, var(--fg) 10%, transparent); }
+.hc-pv-ring-arc { transition: stroke-dasharray 1s cubic-bezier(.2, .8, .2, 1); }
+.hc-pv-tone-ok { stroke: var(--ok, #15803d); }
+.hc-pv-tone-soon { stroke: var(--warn-t, #a85d06); }
+.hc-pv-tone-overdue { stroke: var(--accent-t, #c4262c); }
+.hc-pv-ring-num { fill: var(--fg); font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hc-pv-ring-sub { fill: var(--mu); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.hc-pv-of { margin: 0 0 var(--sp-2, 8px); font-weight: 650; }
+.hc-pv-counters { list-style: none; margin: 0 0 var(--sp-2, 8px); padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.hc-pv-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; border-radius: 999px; font-size: 13px; color: var(--st); border: 1px solid color-mix(in srgb, var(--st) 55%, var(--line)); background: color-mix(in srgb, var(--st) 6%, var(--card)); }
+.hc-pv-count b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.hc-pv-count .hc-pv-ico { width: 16px; height: 16px; }
+.hc-pv-count.is-zero { color: var(--mu); border-color: var(--line); background: transparent; }
+.hc-pv-herorow { margin-bottom: 0; }
+.hc-pv-intro { margin: var(--sp-3, 12px) 0 0; }
+
+/* ---------- the timeline ---------- */
+.hc-pv-list-title { margin-bottom: var(--sp-3, 12px); }
+.hc-pv-list-title:focus { outline: none; }
+.hc-pv-list { list-style: none; margin: 0; padding: 0; }
+.hc-pv-item { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--sp-3, 12px); padding-bottom: var(--sp-4, 16px); }
+.hc-pv-item:last-child { padding-bottom: 0; }
+.hc-pv-item::before { content: ""; position: absolute; left: 15px; top: 36px; bottom: 4px; width: 2px; background: var(--line); border-radius: 1px; }
+.hc-pv-item:last-child::before { display: none; }
+.hc-pv-dot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--st); border: 2px solid var(--st); background: color-mix(in srgb, var(--st) 8%, var(--card)); z-index: 1; }
+.hc-pv-st-never .hc-pv-dot { border-style: dashed; }
+.hc-pv-dot .hc-pv-ico { width: 18px; height: 18px; }
+.hc-pv-body { min-width: 0; }
+.hc-pv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; justify-content: space-between; }
+.hc-pv-name { margin: 0; font-size: var(--fs-l, 17px); line-height: 1.25; overflow-wrap: anywhere; }
+.hc-pv-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 7px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--st); border: 1px solid var(--st); background: color-mix(in srgb, var(--st) 6%, var(--card)); white-space: nowrap; }
+.hc-pv-badge .hc-pv-ico { width: 15px; height: 15px; }
+.hc-pv-meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--mu); font-size: var(--fs-s, 13px); }
+.hc-pv-kindico { width: 15px; height: 15px; }
+.hc-pv-lines { display: flex; flex-direction: column; gap: 1px; margin-top: 6px; }
+.hc-pv-next { font-weight: 650; color: var(--st); }
+.hc-pv-st-ok .hc-pv-next, .hc-pv-st-done .hc-pv-next { color: var(--fg); font-weight: 500; }
+.hc-pv-lastnote, .hc-pv-note { margin: 4px 0 0; overflow-wrap: anywhere; }
+.hc-pv-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-3, 12px); }
+.hc-pv-actions .hc-btn { min-height: 36px; }
+.hc-pv-st-overdue .hc-pv-done, .hc-pv-st-soon .hc-pv-done, .hc-pv-st-never .hc-pv-done { border-color: var(--st); color: var(--st); }
+.hc-pv-hist { margin-top: var(--sp-2, 8px); font-size: var(--fs-s, 13px); }
+.hc-pv-hist summary { cursor: pointer; color: var(--mu); font-weight: 600; padding: 4px 0; }
+.hc-pv-hist-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.hc-pv-hist-list li { display: flex; align-items: center; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--line); }
+.hc-pv-hist-list time { font-variant-numeric: tabular-nums; font-weight: 600; }
+.hc-pv-hist-list li > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.hc-pv-rm { margin-left: auto; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--mu); font-size: 20px; line-height: 1; cursor: pointer; }
+.hc-pv-rm:hover { background: color-mix(in srgb, var(--accent-t, #c4262c) 12%, transparent); color: var(--accent-t, #c4262c); }
+
+/* ---------- forms ---------- */
+.hc-pv-form { display: grid; gap: var(--sp-3, 12px); margin-top: var(--sp-3, 12px); padding: var(--sp-3, 12px); border: 1px solid var(--line); border-radius: var(--rad-m, 14px); background: var(--bg); }
+.hc-pv-field { display: grid; gap: 4px; min-width: 0; }
+.hc-pv-flabel { font-size: var(--fs-s, 13px); color: var(--mu); }
+.hc-pv-form .hc-row { margin: 0; }
+.hc-pv-err { margin: 0; color: var(--accent-t, #c4262c); font-weight: 650; }
+.hc-pv-custom { margin-top: var(--sp-3, 12px); }
+.hc-pv-custom summary { cursor: pointer; font-weight: 650; padding: 6px 0; }
+@media (min-width: 560px) { .hc-pv-customform, .hc-pv-editform { grid-template-columns: 1fr 1fr; } .hc-pv-customform > .hc-row, .hc-pv-customform > .hc-pv-err, .hc-pv-editform > .hc-row, .hc-pv-editform > .hc-pv-err { grid-column: 1 / -1; } }
+
+/* ---------- add: kind switch and preset chips ---------- */
+.hc-pv-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; background: var(--bg); margin-bottom: var(--sp-3, 12px); max-width: 100%; }
+.hc-pv-segb { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: var(--mu); font: inherit; font-weight: 650; padding: 7px 14px; border-radius: 999px; cursor: pointer; min-height: 36px; }
+.hc-pv-segb[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.hc-pv-segb .hc-pv-ico { width: 16px; height: 16px; }
+.hc-pv-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; margin-bottom: var(--sp-3, 12px); }
+.hc-pv-addchip { display: grid; gap: 2px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 12px; padding: 9px 12px; font: inherit; cursor: pointer; min-height: 52px; }
+.hc-pv-addchip small { color: var(--mu); font-size: 12px; }
+.hc-pv-chipname { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 650; font-size: 14px; }
+.hc-pv-chipok { color: var(--ok, #15803d); width: 17px; height: 17px; }
+.hc-pv-addchip.is-added { border-style: dashed; cursor: default; background: transparent; }
+@media (hover: hover) { .hc-pv-addchip:not(.is-added):hover { border-color: var(--brand); } }
+.hc-pv-addchip:focus-visible, .hc-pv-segb:focus-visible { outline: 3px solid var(--focus, color-mix(in srgb, var(--brand) 60%, transparent)); outline-offset: 2px; }
+.hc-pv-disc { margin: var(--sp-2, 8px) 0; color: var(--fg); }
+.hc-pv-foot .hc-pv-disc { font-weight: 600; }
+
+/* ---------- empty ---------- */
+.hc-pv-empty-ico { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: var(--brand-t, #5b4bd6); background: color-mix(in srgb, var(--brand) 14%, var(--card)); }
+.hc-pv-empty-ico .hc-pv-ico { width: 30px; height: 30px; }
+
+/* ---------- settings: switch ---------- */
+.hc-pv-sw { position: relative; display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 32px; }
+.hc-pv-sw-in { position: absolute; opacity: 0; width: 44px; height: 26px; margin: 0; cursor: pointer; }
+.hc-pv-sw-track { flex: none; width: 44px; height: 26px; border-radius: 999px; background: var(--mu); position: relative; transition: background .2s; }
+.hc-pv-sw-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.hc-pv-sw-in:checked + .hc-pv-sw-track { background: var(--ok, #15803d); }
+.hc-pv-sw-in:checked + .hc-pv-sw-track::after { transform: translateX(18px); }
+.hc-pv-sw-in:focus-visible + .hc-pv-sw-track { outline: 3px solid var(--focus, color-mix(in srgb, var(--brand) 60%, transparent)); outline-offset: 2px; }
+.hc-pv-leadfield { margin-top: var(--sp-3, 12px); max-width: 320px; }
+
+/* ---------- entry cards (Today, More) ---------- */
+.hc-pv-mini { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; padding: 14px 16px; }
+.hc-pv-mini-ico { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: var(--brand-t, #5b4bd6); background: color-mix(in srgb, var(--brand) 14%, var(--card)); }
+.hc-pv-mini-ico .hc-pv-ico { width: 26px; height: 26px; }
+.hc-pv-mini-main { flex: 1 1 auto; min-width: 0; }
+.hc-pv-mini-title { font-weight: 750; }
+.hc-pv-mini-line { font-weight: 650; color: var(--st); }
+.hc-pv-mini-go { font-size: 26px; color: var(--mu); }
+.hc-pv-mini-overdue { --st: var(--accent-t, #c4262c); border-color: var(--st); }
+.hc-pv-mini-soon { --st: var(--warn-t, #a85d06); border-color: var(--st); }
+.hc-pv-mini-overdue .hc-pv-mini-ico, .hc-pv-mini-soon .hc-pv-mini-ico { color: var(--st); background: color-mix(in srgb, var(--st) 12%, var(--card)); }
+.hc-pv-mini:focus-visible { outline: 3px solid var(--focus, color-mix(in srgb, var(--brand) 60%, transparent)); outline-offset: 2px; }
+.hc-pv-todayslot:empty { display: none; }
+@media (hover: hover) { .hc-pv-mini:hover { box-shadow: var(--elev-2, var(--shadow-hi)); } }
+
+/* ---------- print preview and the vaccination record ---------- */
+.hc-pv-print-overlay { position: fixed; inset: 0; z-index: 1000; background: var(--bg); display: flex; flex-direction: column; }
+.hc-pv-print-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px calc(10px); border-bottom: 1px solid var(--line); background: var(--card); }
+.hc-pv-print-bar strong { margin-right: auto; }
+.hc-pv-print-scroll { flex: 1 1 auto; overflow: auto; padding: 16px 12px 32px; }
+.hc-pv-sheet { page: hc-pv; background: #fff; color: #111; max-width: 210mm; min-height: 120mm; margin: 0 auto; padding: 16mm 14mm; box-shadow: 0 8px 30px -10px rgba(0, 0, 0, .35); border-radius: 4px; font-size: 13px; line-height: 1.4; }
+.hc-pv-sheet-head h1 { margin: 0 0 2px; font-size: 24px; color: #111; }
+.hc-pv-sheet-head p { margin: 0 0 14px; color: #444; }
+.hc-pv-sheet-table { width: 100%; border-collapse: collapse; }
+.hc-pv-sheet-table th, .hc-pv-sheet-table td { border: 1px solid #8a8a8a; padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.hc-pv-sheet-table thead th { background: #eee; font-size: 12px; text-transform: none; }
+.hc-pv-sheet-table tbody th { font-weight: 700; width: 34%; }
+.hc-pv-sheet-table tr { break-inside: avoid; }
+.hc-pv-sheet-dates { list-style: none; margin: 0; padding: 0; }
+.hc-pv-sheet-dates time { font-variant-numeric: tabular-nums; font-weight: 600; }
+.hc-pv-sheet-note { color: #444; }
+.hc-pv-sheet-none { margin: 20px 0; color: #444; }
+.hc-pv-sheet-foot { margin-top: 16px; font-size: 11px; color: #444; border-top: 1px solid #bbb; padding-top: 8px; }
+@page hc-pv { size: A4 portrait; margin: 15mm; }
+@media print {
+  body.hc-pv-printing > *:not(.hc-pv-print-overlay) { display: none !important; }
+  body.hc-pv-printing { background: #fff !important; }
+  .hc-pv-print-overlay { position: static; background: #fff; display: block; }
+  .hc-pv-print-bar { display: none; }
+  .hc-pv-print-scroll { overflow: visible; padding: 0; }
+  .hc-pv-sheet { box-shadow: none; border-radius: 0; padding: 0; max-width: none; min-height: 0; margin: 0; font-size: 11pt; }
+  .hc-pv-sheet-head h1 { font-size: 20pt; }
+  .hc-pv-sheet-table thead th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hc-toast { display: none !important; }
+}
+
+/* ---------- dark: the paper stays white, the rest follows the tokens ---------- */
+@media (prefers-color-scheme: dark) {
+  .hc-pv-sheet { box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 14px 40px -12px rgba(0, 0, 0, .8); }
+  .hc-pv-ring-track { stroke: color-mix(in srgb, var(--fg) 16%, transparent); }
+  .hc-pv-sw-track::after { box-shadow: none; }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 480px) {
+  .hc-pv-hero-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .hc-pv-counters { justify-content: center; }
+  .hc-pv-herorow { justify-content: center; }
+  .hc-pv-item { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+  .hc-pv-dot { width: 28px; height: 28px; }
+  .hc-pv-dot .hc-pv-ico { width: 16px; height: 16px; }
+  .hc-pv-item::before { left: 13px; top: 32px; }
+  .hc-pv-actions .hc-btn { flex: 1 1 auto; min-height: 40px; }
+  .hc-pv-chips { grid-template-columns: 1fr 1fr; }
+  .hc-pv-sheet { padding: 18px 14px; }
+  .hc-pv-sheet-table tbody th { width: 38%; }
+  .hc-pv-print-bar strong { flex: 1 0 100%; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hc-pv-ring-arc, .hc-pv-sw-track, .hc-pv-sw-track::after { transition: none; }
+  .hc-pv .hc-card, .hc-pv-item { animation: none; }
+}

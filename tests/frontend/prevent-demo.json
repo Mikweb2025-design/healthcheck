@@ -1,0 +1,372 @@
+{
+    "today": "2026-12-17",
+    "items": [
+        {
+            "id": 1,
+            "kind": "vaccine",
+            "preset": "flu",
+            "name": "",
+            "interval": 12,
+            "next": null,
+            "note": "",
+            "done": [
+                {
+                    "date": "2025-10-05",
+                    "note": ""
+                }
+            ],
+            "last": "2025-10-05",
+            "lastNote": "",
+            "due": "2026-10-05",
+            "dueSource": "interval",
+            "days": -73,
+            "status": "overdue"
+        },
+        {
+            "id": 2,
+            "kind": "checkup",
+            "preset": "dentist",
+            "name": "",
+            "interval": 6,
+            "next": null,
+            "note": "",
+            "done": [
+                {
+                    "date": "2026-06-03",
+                    "note": ""
+                }
+            ],
+            "last": "2026-06-03",
+            "lastNote": "",
+            "due": "2026-12-03",
+            "dueSource": "interval",
+            "days": -14,
+            "status": "overdue"
+        },
+        {
+            "id": 4,
+            "kind": "checkup",
+            "preset": "eyes",
+            "name": "",
+            "interval": 24,
+            "next": null,
+            "note": "",
+            "done": [
+                {
+                    "date": "2024-12-30",
+                    "note": ""
+                }
+            ],
+            "last": "2024-12-30",
+            "lastNote": "",
+            "due": "2026-12-30",
+            "dueSource": "interval",
+            "days": 13,
+            "status": "soon"
+        },
+        {
+            "id": 3,
+            "kind": "vaccine",
+            "preset": "tbe",
+            "name": "",
+            "interval": 60,
+            "next": null,
+            "note": "",
+            "done": [
+                {
+                    "date": "2022-02-10",
+                    "note": ""
+                },
+                {
+                    "date": "2021-03-08",
+                    "note": ""
+                },
+                {
+                    "date": "2020-05-02",
+                    "note": ""
+                }
+            ],
+            "last": "2022-02-10",
+            "lastNote": "",
+            "due": "2027-02-10",
+            "dueSource": "interval",
+            "days": 55,
+            "status": "soon"
+        },
+        {
+            "id": 6,
+            "kind": "checkup",
+            "preset": "skin",
+            "name": "",
+            "interval": 24,
+            "next": "2027-01-12",
+            "note": "",
+            "done": [],
+            "last": null,
+            "lastNote": "",
+            "due": "2027-01-12",
+            "dueSource": "appointment",
+            "days": 26,
+            "status": "never"
+        },
+        {
+            "id": 5,
+            "kind": "vaccine",
+            "preset": "covid",
+            "name": "",
+            "interval": 12,
+            "next": null,
+            "note": "",
+            "done": [],
+            "last": null,
+            "lastNote": "",
+            "due": null,
+            "dueSource": null,
+            "days": null,
+            "status": "never"
+        },
+        {
+            "id": 8,
+            "kind": "checkup",
+            "preset": "gp",
+            "name": "",
+            "interval": 24,
+            "next": null,
+            "note": "",
+            "done": [
+                {
+                    "date": "2025-05-20",
+                    "note": ""
+                }
+            ],
+            "last": "2025-05-20",
+            "lastNote": "",
+            "due": "2027-05-20",
+            "dueSource": "interval",
+            "days": 154,
+            "status": "ok"
+        },
+        {
+            "id": 9,
+            "kind": "vaccine",
+            "preset": null,
+            "name": "Rabies booster",
+            "interval": 36,
+            "next": null,
+            "note": "Before the next trip",
+            "done": [
+                {
+                    "date": "2024-08-20",
+                    "note": "travel clinic"
+                }
+            ],
+            "last": "2024-08-20",
+            "lastNote": "travel clinic",
+            "due": "2027-08-20",
+            "dueSource": "interval",
+            "days": 246,
+            "status": "ok"
+        },
+        {
+            "id": 7,
+            "kind": "vaccine",
+            "preset": "tdap",
+            "name": "",
+            "interval": 120,
+            "next": null,
+            "note": "",
+            "done": [
+                {
+                    "date": "2019-04-12",
+                    "note": ""
+                },
+                {
+                    "date": "2009-03-20",
+                    "note": ""
+                }
+            ],
+            "last": "2019-04-12",
+            "lastNote": "",
+            "due": "2029-04-12",
+            "dueSource": "interval",
+            "days": 847,
+            "status": "ok"
+        },
+        {
+            "id": 11,
+            "kind": "vaccine",
+            "preset": "hepb",
+            "name": "",
+            "interval": 0,
+            "next": null,
+            "note": "",
+            "done": [
+                {
+                    "date": "2011-08-01",
+                    "note": ""
+                },
+                {
+                    "date": "2011-03-01",
+                    "note": ""
+                },
+                {
+                    "date": "2011-02-01",
+                    "note": ""
+                }
+            ],
+            "last": "2011-08-01",
+            "lastNote": "",
+            "due": null,
+            "dueSource": null,
+            "days": null,
+            "status": "done"
+        },
+        {
+            "id": 10,
+            "kind": "vaccine",
+            "preset": "mmr",
+            "name": "",
+            "interval": 0,
+            "next": null,
+            "note": "",
+            "done": [
+                {
+                    "date": "1996-09-20",
+                    "note": ""
+                },
+                {
+                    "date": "1996-05-14",
+                    "note": ""
+                }
+            ],
+            "last": "1996-09-20",
+            "lastNote": "",
+            "due": null,
+            "dueSource": null,
+            "days": null,
+            "status": "done"
+        }
+    ],
+    "summary": {
+        "total": 11,
+        "upToDate": 7,
+        "percent": 64,
+        "overdue": 2,
+        "soon": 2,
+        "never": 2,
+        "ok": 3,
+        "done": 2,
+        "attention": 4
+    },
+    "presets": [
+        {
+            "key": "tdap",
+            "kind": "vaccine",
+            "months": 120
+        },
+        {
+            "key": "tbe",
+            "kind": "vaccine",
+            "months": 60
+        },
+        {
+            "key": "flu",
+            "kind": "vaccine",
+            "months": 12
+        },
+        {
+            "key": "covid",
+            "kind": "vaccine",
+            "months": 12
+        },
+        {
+            "key": "mmr",
+            "kind": "vaccine",
+            "months": 0
+        },
+        {
+            "key": "hepa",
+            "kind": "vaccine",
+            "months": 0
+        },
+        {
+            "key": "hepb",
+            "kind": "vaccine",
+            "months": 0
+        },
+        {
+            "key": "hpv",
+            "kind": "vaccine",
+            "months": 0
+        },
+        {
+            "key": "pneumo",
+            "kind": "vaccine",
+            "months": 0
+        },
+        {
+            "key": "zoster",
+            "kind": "vaccine",
+            "months": 0
+        },
+        {
+            "key": "travel",
+            "kind": "vaccine",
+            "months": 0
+        },
+        {
+            "key": "gp",
+            "kind": "checkup",
+            "months": 24
+        },
+        {
+            "key": "dentist",
+            "kind": "checkup",
+            "months": 6
+        },
+        {
+            "key": "skin",
+            "kind": "checkup",
+            "months": 24
+        },
+        {
+            "key": "eyes",
+            "kind": "checkup",
+            "months": 24
+        },
+        {
+            "key": "colon",
+            "kind": "checkup",
+            "months": 120
+        },
+        {
+            "key": "gyn",
+            "kind": "checkup",
+            "months": 12
+        },
+        {
+            "key": "uro",
+            "kind": "checkup",
+            "months": 12
+        }
+    ],
+    "settings": {
+        "remind": true,
+        "lead": 30,
+        "leads": [
+            0,
+            14,
+            30,
+            60
+        ]
+    },
+    "limits": {
+        "items": 80,
+        "dates": 40,
+        "name": 60,
+        "note": 200,
+        "dateNote": 120,
+        "interval": 600
+    },
+    "soonDays": 60
+}

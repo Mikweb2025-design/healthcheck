@@ -41,6 +41,7 @@ class DataService {
 		private MedsService $meds,
 		private SymptomsService $symptoms,
 		private ITimeFactory $time,
+		private PreventService $prevent,
 	) {
 	}
 
@@ -586,11 +587,11 @@ class DataService {
 	public function export(string $uid): array {
 		return ['app' => 'healthcheck', 'exported_at' => gmdate('c'), 'units' => ['bp' => 'mmHg', 'glucose' => 'mg/dL', 'sleep' => 'minutes', 'lab_reports' => 'canonical unit of each analyte, see docs/LABS.md'],
 			'days' => $this->store->days($uid), 'workouts' => $this->store->workouts($uid),
-			'weights' => $this->store->weights($uid), 'measures' => $this->store->measures($uid), 'checkins' => $this->store->checkins($uid), 'lab_reports' => $this->labs->exportDoc($uid), 'medications' => $this->meds->exportDoc($uid), 'symptoms' => $this->symptoms->exportDoc($uid), 'ai_reports' => $this->store->aiReports($uid, 100)];
+			'weights' => $this->store->weights($uid), 'measures' => $this->store->measures($uid), 'checkins' => $this->store->checkins($uid), 'lab_reports' => $this->labs->exportDoc($uid), 'medications' => $this->meds->exportDoc($uid), 'symptoms' => $this->symptoms->exportDoc($uid), 'prevention' => $this->prevent->exportDoc($uid), 'ai_reports' => $this->store->aiReports($uid, 100)];
 	}
 
 	public function deleteAll(string $uid, bool $calendar): array {
-		$out = $this->store->deleteAll($uid) + $this->meds->deleteAll($uid) + $this->symptoms->deleteAll($uid);
+		$out = $this->store->deleteAll($uid) + $this->meds->deleteAll($uid) + $this->symptoms->deleteAll($uid) + $this->prevent->deleteAll($uid);
 		if ($calendar) {
 			$out['calendar'] = $this->calendar->remove($uid);
 		}

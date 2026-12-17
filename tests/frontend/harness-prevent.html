@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Check - check-ups and vaccinations harness</title>
+<link rel="stylesheet" href="../../css/hc.css">
+<link rel="stylesheet" href="../../css/hc-lab.css">
+<link rel="stylesheet" href="../../css/hc-blood.css">
+<link rel="stylesheet" href="../../css/hc-warn.css">
+<link rel="stylesheet" href="../../css/hc-replay.css">
+<link rel="stylesheet" href="../../css/hc-meds.css">
+<link rel="stylesheet" href="../../css/hc-body.css">
+<link rel="stylesheet" href="../../css/hc-emergency.css">
+<link rel="stylesheet" href="../../css/hc-prevent.css">
+<style>body.plain { padding: 12px 0 40px; }</style>
+</head>
+<body>
+<!-- Real app scripts with a fake API that serves SYNTHETIC data made by bin/demo-prevent.php (tests/frontend/prevent-demo.json, fixed date 2026-12-17).
+     POST/PUT/DELETE change an in-memory copy; the fake server re-computes due dates and statuses with a small port of Domain/Prevention.php (harness only).
+     URL: ?lang=de|en|it|es &shell=1 (the whole app shell with its tab bar, #prevent) &cards=1 (also the Today and More entry cards above the view)
+     &none=1 (no entries) &calm=1 (nothing overdue or due soon) &fail=1 (server error) &failpost=1 (POST answers 400 name) &remind=0 (reminders off) -->
+<div id="hc-root" data-base="/apps/healthcheck" data-requesttoken="x" data-home="#" data-icon="../../img/app.svg" data-lang="en"><div id="cards"></div><main id="main"></main></div>
+<script src="../../js/hc-i18n.js"></script>
+<script src="../../js/hc-i18n-090.js"></script>
+<script src="../../js/hc-i18n-091.js"></script>
+<script src="../../js/hc-i18n-replay.js"></script>
+<script src="../../js/hc-i18n-body.js"></script>
+<script src="../../js/hc-i18n-emergency.js"></script>
+<script src="../../js/hc-i18n-prevent.js"></script>
+<script src="../../js/hc-core.js"></script>
+<script src="../../js/hc-charts.js"></script>
+<script src="../../js/hc-qr.js"></script>
+<script src="../../js/hc-moon.js"></script>
+<script src="../../js/hc-impact.js"></script>
+<script src="../../js/hc-load.js"></script>
+<script src="../../js/hc-lab.js"></script>
+<script src="../../js/hc-blood.js"></script>
+<script src="../../js/hc-warn.js"></script>
+<script src="../../js/hc-replay.js"></script>
+<script src="../../js/hc-body.js"></script>
+<script src="../../js/hc-emergency.js"></script>
+<script src="../../js/hc-meds.js"></script>
+<script src="../../js/hc-android.js"></script>
+<script src="../../js/hc-ha.js"></script>
+<script src="../../js/hc-prevent.js"></script>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var lang = q.get('lang') || 'en';
+  document.getElementById('hc-root').setAttribute('data-lang', lang);
+  HC.i18n.setLang(lang);
+  window.__calls = []; window.__posts = []; window.__puts = []; window.__deletes = []; window.__toasts = [];
+  var json = function (o, status) { return Promise.resolve(new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } })); };
+
+  // ---- small port of Domain/Prevention.php (harness only) ----
+  function addMonths(iso, m) {
+    var p = iso.split('-').map(Number), t = p[0] * 12 + (p[1] - 1) + m, ny = Math.floor(t / 12), nm = t - ny * 12 + 1;
+    var dim = new Date(Date.UTC(ny, nm, 0)).getUTCDate(), d = Math.min(p[2], dim);
+    return ny + '-' + (nm < 10 ? '0' : '') + nm + '-' + (d < 10 ? '0' : '') + d;
+  }
+  function days(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
+  function validDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); if (!m) { return false; } var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] && +m[1] >= 1900; }
+  var RANK = { overdue: 0, soon: 1, never: 2, ok: 3, done: 4 };
+
+  fetch('prevent-demo.json').then(function (r) { return r.json(); }).then(function (demo) {
+    var real = window.fetch.bind(window), TODAY = demo.today, nextId = 1000;
+    var items = q.get('none') === '1' ? [] : JSON.parse(JSON.stringify(demo.items));
+    var presets = {}; demo.presets.forEach(function (p) { presets[p.key] = p; });
+    var settings = Object.assign({}, demo.settings);
+    if (q.get('remind') === '0') { settings.remind = false; }
+    if (q.get('calm') === '1') { items = items.filter(function (i) { return i.status !== 'overdue' && i.status !== 'soon'; }); }
+    function view(it) {
+      var done = it.done.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }), last = done.length ? done[0].date : null, d = null, src = null;
+      if (it.next && (!last || it.next > last)) { d = it.next; src = 'appointment'; } else if (it.interval > 0 && last) { d = addMonths(last, it.interval); src = 'interval'; }
+      var dd = d === null ? null : days(TODAY, d), st;
+      if (d === null) { st = last ? 'done' : 'never'; } else if (dd < 0) { st = 'overdue'; } else if (!last) { st = 'never'; } else { st = dd <= demo.soonDays ? 'soon' : 'ok'; }
+      var ln = ''; done.forEach(function (x) { if (x.date === last) { ln = x.note; } });
+      return { id: it.id, kind: it.kind, preset: it.preset, name: it.name, interval: it.interval, next: it.next, note: it.note, done: done, last: last, lastNote: ln, due: d, dueSource: src, days: dd, status: st };
+    }
+    function state() {
+      var vs = items.map(view).sort(function (a, b) { return RANK[a.status] - RANK[b.status] || ((a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : 0) || ((a.preset || a.name).toLowerCase() < (b.preset || b.name).toLowerCase() ? -1 : (a.preset || a.name).toLowerCase() > (b.preset || b.name).toLowerCase() ? 1 : 0) || a.id - b.id; });
+      var c = { overdue: 0, soon: 0, never: 0, ok: 0, done: 0 }; vs.forEach(function (v) { c[v.status]++; });
+      var up = c.ok + c.soon + c.done;
+      return { today: TODAY, items: vs, summary: { total: vs.length, upToDate: up, percent: vs.length ? Math.round(up * 100 / vs.length) : null, overdue: c.overdue, soon: c.soon, never: c.never, ok: c.ok, done: c.done, attention: c.overdue + c.soon },
+        presets: demo.presets, settings: settings, limits: demo.limits, soonDays: demo.soonDays };
+    }
+    function bad(field) { return json({ error: 'validation', fields: [field] }, 400); }
+    function find(id) { return items.filter(function (x) { return x.id === id; })[0]; }
+    window.fetch = function (url, init) {
+      var u = String(url), method = ((init && init.method) || 'GET').toUpperCase(), m, b = init && init.body ? JSON.parse(init.body) : {};
+      window.__calls.push(method + ' ' + u);
+      if (/\/api\/overview/.test(u)) { return json({ hasData: true, status: { today: TODAY }, settings: {} }); }
+      if (!/\/api\/prevent/.test(u)) { return real(url, init); }
+      if (q.get('fail') === '1' && method === 'GET') { return json({ error: 'server_error' }, 500); }
+      if (method === 'GET') { return json(state()); }
+      if (method === 'PUT' && /\/api\/prevent\/settings$/.test(u)) {
+        window.__puts.push(b);
+        if ('lead' in b && demo.settings.leads.indexOf(b.lead) < 0) { return bad('lead'); }
+        if ('remind' in b) { settings.remind = !!b.remind; } if ('lead' in b) { settings.lead = b.lead; }
+        return json(state());
+      }
+      if (method === 'POST' && /\/api\/prevent$/.test(u)) {
+        window.__posts.push(b);
+        if (q.get('failpost') === '1') { return bad('name'); }
+        var it;
+        if (b.preset) {
+          if (!presets[b.preset]) { return bad('preset'); }
+          if (items.some(function (x) { return x.preset === b.preset; })) { return json({ error: 'duplicate' }, 409); }
+          it = { id: ++nextId, kind: presets[b.preset].kind, preset: b.preset, name: '', interval: 'interval' in b ? b.interval : presets[b.preset].months, next: null, note: '', done: [] };
+        } else {
+          if (['vaccine', 'checkup'].indexOf(b.kind) < 0) { return bad('kind'); }
+          if (!String(b.name || '').trim() || String(b.name).length > 60 || /[<>]/.test(b.name)) { return bad('name'); }
+          it = { id: ++nextId, kind: b.kind, preset: null, name: String(b.name).trim(), interval: +b.interval || 0, next: b.next || null, note: b.note || '', done: (b.done || []).map(function (d) { return { date: d.date, note: d.note || '' }; }) };
+        }
+        if (items.length >= demo.limits.items) { return json({ error: 'limit' }, 409); }
+        items.push(it); return json(state());
+      }
+      if (method === 'PUT' && (m = u.match(/\/api\/prevent\/(\d+)$/))) {
+        window.__puts.push(b); var e = find(+m[1]); if (!e) { return json({ error: 'not_found' }, 404); }
+        if ('name' in b) { if (!String(b.name).trim() || /[<>]/.test(b.name)) { return bad('name'); } e.name = String(b.name).trim(); }
+        if ('kind' in b) { e.kind = b.kind; } if ('interval' in b) { e.interval = b.interval; }
+        if ('next' in b) { if (b.next && !validDate(b.next)) { return bad('next'); } e.next = b.next || null; } if ('note' in b) { e.note = b.note; }
+        return json(state());
+      }
+      if (method === 'DELETE' && (m = u.match(/\/api\/prevent\/(\d+)\/done\/(\d{4}-\d{2}-\d{2})$/))) {
+        window.__deletes.push(u); var e2 = find(+m[1]); if (!e2) { return json({ error: 'not_found' }, 404); }
+        var n0 = e2.done.length; e2.done = e2.done.filter(function (x) { return x.date !== m[2]; });
+        return n0 === e2.done.length ? json({ error: 'not_found' }, 404) : json(state());
+      }
+      if (method === 'DELETE' && (m = u.match(/\/api\/prevent\/(\d+)$/))) {
+        window.__deletes.push(u); var n1 = items.length; items = items.filter(function (x) { return x.id !== +m[1]; });
+        return n1 === items.length ? json({ error: 'not_found' }, 404) : json(state());
+      }
+      if (method === 'POST' && (m = u.match(/\/api\/prevent\/(\d+)\/done$/))) {
+        window.__posts.push(b); var e3 = find(+m[1]); if (!e3) { return json({ error: 'not_found' }, 404); }
+        var date = b.date || TODAY; if (!validDate(date) || date > '2026-12-18') { return bad('date'); }
+        var ex = e3.done.filter(function (x) { return x.date === date; })[0];
+        if (ex) { ex.note = b.note || ''; } else { e3.done.push({ date: date, note: b.note || '' }); }
+        return json(state());
+      }
+      return json({ error: 'not_found' }, 404);
+    };
+    var ui = {
+      card: function (title, body, opts) { opts = opts || {}; return HC.h('section', { class: 'hc-card ' + (opts.cls || ''), id: opts.id || null }, [title ? HC.h('h2', { text: title }) : null].concat(body)); },
+      btn: function (label, onclick, cls) { return HC.h('button', { type: 'button', class: 'hc-btn ' + (cls || ''), onclick: onclick, text: label }); },
+      toast: function (msg, bad) { window.__toasts.push(msg); var el = HC.h('div', { class: 'hc-toast' + (bad ? ' hc-toast-bad' : ''), role: 'status', text: msg }); document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2500); },
+      errText: function (e) { return 'Error: ' + (e && e.code); }
+    };
+    if (q.get('shell') === '1') {
+      location.hash = '#' + (q.get('tab') || 'prevent');
+      var sc = document.createElement('script'); sc.src = '../../js/hc-app.js'; document.body.appendChild(sc);
+      return;
+    }
+    document.body.classList.add('plain');
+    if (q.get('cards') === '1') { var host = document.getElementById('cards'); host.appendChild(HC.prevent.todayCard(ui)); host.appendChild(HC.prevent.moreCard(ui)); }
+    HC.prevent.view(document.getElementById('main'), ui);
+  });
+}());
+</script>
+</body>
+</html>
