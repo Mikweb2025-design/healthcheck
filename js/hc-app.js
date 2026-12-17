@@ -116,14 +116,15 @@
     var rawHash = (root.location.hash || '#today').slice(1);
     var hash = rawHash;
     if (/^blood-/.test(hash)) { hash = 'blood'; }
-    var tab = TABS.indexOf(hash) >= 0 ? hash : (hash === 'ai' || hash === 'hints' ? 'today' : 'today');
+    var tab = TABS.indexOf(hash) >= 0 || hash === 'emergency' ? hash : (hash === 'ai' || hash === 'hints' ? 'today' : 'today');
     state.tab = tab;
     Array.prototype.forEach.call(doc.querySelectorAll('.hc-tab'), function (a) { a.setAttribute('aria-selected', a.getAttribute('data-tab') === tab ? 'true' : 'false'); });
     var main = HC.clear(doc.getElementById('hc-main'));
     if (!state.ov) { return; }
     if (HC.lab) { HC.lab.destroy(); }
     if (HC.body) { HC.body.destroy(); }
-    ({ today: viewToday, trends: viewTrends, lab: function (m) { HC.lab.view(m, HC.ui); }, blood: function (m) { HC.blood.view(m, HC.ui); }, meds: function (m) { HC.meds.view(m, HC.ui); }, warn: function (m) { HC.warn.view(m, HC.ui); }, body: function (m) { HC.body.view(m, HC.ui); }, agent: viewAgent, ask: viewAsk, more: viewMore })[tab](main);
+    if (HC.emergency) { HC.emergency.destroy(); }
+    ({ today: viewToday, trends: viewTrends, lab: function (m) { HC.lab.view(m, HC.ui); }, blood: function (m) { HC.blood.view(m, HC.ui); }, meds: function (m) { HC.meds.view(m, HC.ui); }, warn: function (m) { HC.warn.view(m, HC.ui); }, body: function (m) { HC.body.view(m, HC.ui); }, emergency: function (m) { HC.emergency.view(m, HC.ui); }, agent: viewAgent, ask: viewAsk, more: viewMore })[tab](main);
     if (hash === 'ai' || hash === 'hints') { var el = doc.getElementById('hc-' + hash); if (el) { el.scrollIntoView(); } }
   }
 
@@ -182,6 +183,7 @@
     var ew = HC.warn && HC.warn.todayCard(HC.ui); if (ew) { main.appendChild(ew); }
     var tm = HC.replay && HC.replay.todayCard(); if (tm) { main.appendChild(tm); }
     var bm = HC.body && HC.body.todayCard(HC.ui); if (bm) { main.appendChild(bm); }
+    var em = HC.emergency && HC.emergency.todayCard(HC.ui); if (em) { main.appendChild(em); }
     var rc = radarCard(ov.radar); if (rc) { main.appendChild(rc); }
     var bd = HC.blood && HC.blood.todayCard(ov.labs, HC.ui); if (bd) { main.appendChild(bd); }
     var mc = HC.meds && HC.meds.todayCard(HC.ui); if (mc) { main.appendChild(mc); }
@@ -644,6 +646,7 @@
     sBody.push(h('details', { class: 'hc-how' }, [h('summary', { text: t('how_title') }), h('ol', {}, [1, 2, 3, 4, 5].map(function (i) { return h('li', { text: t('how_' + i) }); }))]));
     sBody.push(h('details', { class: 'hc-how' }, [h('summary', { text: t('how_android_title') }), h('ol', {}, [1, 2, 3, 4].map(function (i) { return h('li', { text: t('how_android_' + i) }); })), h('p', { class: 'hc-muted hc-small', text: t('how_csv') })]));
     main.appendChild(card(t('status_title'), sBody));
+    if (HC.emergency) { main.appendChild(HC.emergency.moreCard(HC.ui)); }
     HC.api('GET', '/api/status').then(function (s) {
       if (!s.imports.length) { return; }
       main.insertBefore(card(t('imports_title'), [h('table', { class: 'hc-table hc-small' }, [h('tbody', {}, s.imports.map(function (i) {

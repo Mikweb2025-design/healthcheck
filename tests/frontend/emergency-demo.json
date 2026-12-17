@@ -1,0 +1,155 @@
+{
+    "data": {
+        "name": "Anna",
+        "birthYear": 1980,
+        "blood": "A+",
+        "allergies": [
+            "Penicillin",
+            "Peanuts"
+        ],
+        "conditions": [
+            "Asthma",
+            "Diabetes type 1"
+        ],
+        "implants": [
+            "Insulin pump"
+        ],
+        "donor": "yes",
+        "medsLive": true,
+        "medsExtra": [
+            "Glucagon emergency kit"
+        ],
+        "none": {
+            "allergies": false,
+            "conditions": false,
+            "meds": false
+        },
+        "contacts": [
+            {
+                "name": "Marco",
+                "relation": "Husband",
+                "phone": "+39 333 123 4567"
+            },
+            {
+                "name": "Giulia",
+                "relation": "Sister",
+                "phone": "+39 06 1234567"
+            }
+        ],
+        "doctor": {
+            "name": "Dr. Rossi",
+            "phone": "0039 06 123456"
+        },
+        "lang": "auto",
+        "note": "Carries insulin in the left jacket pocket.",
+        "show": {
+            "name": true,
+            "age": true,
+            "blood": true,
+            "allergies": true,
+            "conditions": true,
+            "implants": true,
+            "donor": true,
+            "meds": true,
+            "contacts": true,
+            "doctor": true,
+            "note": true
+        }
+    },
+    "status": "active",
+    "link": {
+        "createdAt": 1797465600,
+        "expiresAt": null,
+        "revokedAt": null
+    },
+    "notify": true,
+    "opens": {
+        "count": 2,
+        "last": 1797469200,
+        "log": [
+            {
+                "at": 1797469200,
+                "device": "phone"
+            },
+            {
+                "at": 1797465660,
+                "device": "desktop"
+            }
+        ]
+    },
+    "completeness": {
+        "score": 100,
+        "hints": [],
+        "parts": {
+            "name": true,
+            "age": true,
+            "blood": true,
+            "allergies": true,
+            "conditions": true,
+            "implants": true,
+            "contacts": true,
+            "meds": true,
+            "doctor": true
+        }
+    },
+    "activeMeds": [
+        {
+            "name": "Ramipril",
+            "dose": 5,
+            "unit": "mg",
+            "text": "5 mg"
+        }
+    ],
+    "view": {
+        "updatedAt": 1797465600,
+        "name": "Anna",
+        "age": 46,
+        "blood": "A+",
+        "allergies": [
+            "Penicillin",
+            "Peanuts"
+        ],
+        "conditions": [
+            "Asthma",
+            "Diabetes type 1"
+        ],
+        "implants": [
+            "Insulin pump"
+        ],
+        "donor": "yes",
+        "meds": [
+            {
+                "name": "Ramipril",
+                "dose": 5,
+                "unit": "mg"
+            },
+            {
+                "name": "Glucagon emergency kit",
+                "dose": null,
+                "unit": ""
+            }
+        ],
+        "contacts": [
+            {
+                "name": "Marco",
+                "relation": "Husband",
+                "phone": "+39 333 123 4567",
+                "tel": "+393331234567"
+            },
+            {
+                "name": "Giulia",
+                "relation": "Sister",
+                "phone": "+39 06 1234567",
+                "tel": "+39061234567"
+            }
+        ],
+        "doctor": {
+            "name": "Dr. Rossi",
+            "phone": "0039 06 123456",
+            "tel": "+3906123456"
+        },
+        "note": "Carries insulin in the left jacket pocket."
+    },
+    "previewLang": "en",
+    "updatedAt": 1797465600
+}
