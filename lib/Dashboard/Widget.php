@@ -86,7 +86,7 @@ class Widget implements IAPIWidgetV2, IButtonWidget, IIconWidget {
 				);
 			}
 			$st = $this->data->status($userId);
-			$last = $st['lastImport']['lastDay'] ?? null;
+			$last = $st['lastImport']['lastDay'] ?? $st['newestDay'];
 			$items[] = new WidgetItem(
 				$st['stale'] ? Messages::t('w_stale', $lang, ['days' => $st['ageDays']]) : Messages::t('w_import', $lang, ['day' => $last === null ? '–' : Messages::day($last, $lang)]),
 				'', $link, $this->urls->linkToRouteAbsolute('healthcheck.page.ring', ['kind' => 'none', 'value' => $st['ageDays'] === null ? 'na' : (string)min(100, (int)$st['ageDays'])]), 'status',

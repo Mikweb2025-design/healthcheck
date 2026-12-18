@@ -151,7 +151,8 @@
 
   function statusBanner(st) {
     if (st.running) { return h('div', { class: 'hc-banner', text: t('import_running') }); }
-    if (!st.lastImport) {
+    // data from any channel counts: an Export.zip import, the Android sync or the daily push
+    if (!st.lastImport && !st.newestDay) {
       return h('div', { class: 'hc-banner hc-banner-info' }, [h('strong', { text: t('first_title') }), h('p', { text: t('first_text') }), btn(t('go_more'), function () { root.location.hash = '#more'; })]);
     }
     var sb = silentBanner(st); if (sb) { return sb; }
@@ -622,13 +623,21 @@
   }
 
   /* ------------------------------------------------------- more ------------------------------------------------------- */
+  /* "Last import": an Export.zip import if there is one, otherwise the newest delivery of the Android sync or the daily push */
+  function lastImportStat(st) {
+    var li = st.lastImport;
+    if (li) { return stat(t('st_last_import'), HC.dateTime(li.finishedAt), t('import_meta', { s: HC.num(li.durationMs / 1000, 1), mb: li.peakMb })); }
+    if (st.android && st.android.lastAt) { return stat(t('st_last_import'), HC.dateTime(st.android.lastAt), t('via_android')); }
+    if (st.push && st.push.lastAt) { return stat(t('st_last_import'), HC.dateTime(st.push.lastAt), t('via_push')); }
+    return stat(t('st_last_import'), '–', '');
+  }
   function viewMore(main) {
     var ov = state.ov, st = ov.status, se = ov.settings, rootEl = HC.rootEl();
     // data status
     var li = st.lastImport;
     var sBody = [h('div', { class: 'hc-grid4' }, [
       stat(t('st_last_day'), st.newestDay ? HC.day(st.newestDay) : (li ? HC.day(li.lastDay) : '–'), st.ageDays !== null ? t('age_days', { n: st.ageDays }) : '', st.stale ? COL.heart : COL.recovery),
-      stat(t('st_last_import'), li ? HC.dateTime(li.finishedAt) : '–', li ? t('import_meta', { s: HC.num(li.durationMs / 1000, 1), mb: li.peakMb }) : ''),
+      lastImportStat(st),
       stat(t('st_days'), ov.range ? HC.num(ov.range.days, 0) : '–', ov.range ? HC.day(ov.range.from) + ' – ' + HC.day(ov.range.to) : ''),
       stat(t('st_pending'), String(st.pending.length), st.pending.length ? st.pending[0].name : ''),
       stat(t('st_push'), st.push && st.push.lastAt ? HC.dateTime(st.push.lastAt) : '–', st.push && st.push.lastAt ? t('push_meta', { n: st.push.samples, day: HC.day(st.push.lastDay) }) + pushTypes(st.push.types) : (st.push && st.push.tokenSet ? t('push_waiting') : t('push_off')))

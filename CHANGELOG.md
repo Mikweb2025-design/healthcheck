@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.5 — 2026-12-18
+
+- **"No data yet" with a working Android sync (issue #3).** The Today tab showed
+  the welcome banner ("No data yet. Put Export.zip into /Health/Import") whenever
+  there was no Export.zip import, even when the Android sync or the daily push
+  was delivering data every day. Data from any channel now counts. "Last import"
+  in the Data tab shows the newest delivery of the Android sync (or the daily
+  push) when there is no zip import, and the dashboard widget names the newest
+  day instead of a dash.
+
 ## 0.13.4
 
 - App Store page: the animated tour has a new file name so the store fetches it again. No change to the app itself.
