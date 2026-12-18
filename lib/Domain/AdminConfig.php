@@ -20,6 +20,7 @@ final class AdminConfig {
 		'anthropic' => ['url' => 'https://api.anthropic.com/v1/messages', 'model' => 'claude-sonnet-5-5', 'key' => true],
 		'opencode' => ['url' => 'http://172.18.0.1:8788/v1/chat/completions', 'model' => 'opencode/big-pickle', 'key' => true],
 		'openrouter' => ['url' => 'https://openrouter.ai/api/v1/chat/completions', 'model' => 'openai/gpt-oss-120b:free', 'key' => true],
+		'gemini' => ['url' => 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', 'model' => 'gemini-3.8-flash', 'key' => true],
 		'ollama' => ['url' => 'http://localhost:11434/v1/chat/completions', 'model' => 'llama3.1', 'key' => false],
 		'custom' => ['url' => '', 'model' => '', 'key' => true],
 	];

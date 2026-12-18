@@ -14,3 +14,4 @@
 #hc-admin .hc-adm-status.ok, #hc-admin .hc-adm-ok { color: var(--color-success-text, #2d7b41); }
 #hc-admin .hc-adm-status.warn { color: var(--color-warning-text, #8a6100); }
 #hc-admin .hc-adm-bad { color: var(--color-error-text, #c62828); }
+#hc-admin .hc-adm-status.hc-adm-note { font-weight: 400; margin: 4px 0 10px; }

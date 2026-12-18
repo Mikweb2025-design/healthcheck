@@ -87,6 +87,16 @@ class AdminConfigTest extends TestCase {
 		$this->assertSame('https://api.anthropic.com/v1/messages', AdminConfig::PROVIDERS['anthropic']['url']);
 	}
 
+	public function testGeminiPresetUsesTheOpenAiCompatibleEndpoint(): void {
+		$g = AdminConfig::PROVIDERS['gemini'];
+		$this->assertSame('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', $g['url']);
+		$this->assertTrue($g['key']);
+		$this->assertFalse(Chat::isAnthropic($g['url']));
+		$this->assertSame('gemini', AdminConfig::validate(['ai_provider' => 'gemini'])['clean']['ai_provider']);
+		$this->assertTrue(AdminConfig::aiReady(true, 'gemini', $g['url'], $g['model'], true));
+		$this->assertFalse(AdminConfig::aiReady(true, 'gemini', $g['url'], $g['model'], false));
+	}
+
 	public function testAiLabsIsOffByDefaultAndValidated(): void {
 		$this->assertFalse(AdminConfig::DEFAULTS['ai_labs']);
 		$this->assertTrue(AdminConfig::validate(['ai_labs' => 'true'])['clean']['ai_labs']);

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.6 — 2026-12-18
+
+- **Google Gemini as an AI provider.** The administrator can pick "Google Gemini"
+  in the AI settings (it uses Gemini's OpenAI-compatible endpoint, default model
+  `gemini-3.8-flash`) and paste an API key from Google AI Studio. The settings
+  show a note in all four languages: a free key is for your own use only,
+  everything the AI sees goes to Google, and for other users Google's terms
+  require the paid tier in the EU, Switzerland and the UK. Signing in with a
+  Google account is not used: the free allowance belongs to an API key.
+
 ## 0.13.5 — 2026-12-18
 
 - **"No data yet" with a working Android sync (issue #3).** The Today tab showed
