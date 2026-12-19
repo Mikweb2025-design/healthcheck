@@ -309,7 +309,13 @@ final class AndroidSync {
 	}
 
 	/** the QR code / deep link the app scans */
-	public static function pairUrl(string $server, string $token): string {
-		return 'healthcheck://pair?server=' . rawurlencode(rtrim($server, '/')) . '&token=' . rawurlencode($token) . '&v=1';
+	public static function pairUrl(string $server, string $token, string $ingestUrl = ''): string {
+		$url = 'healthcheck://pair?server=' . rawurlencode(rtrim($server, '/')) . '&token=' . rawurlencode($token);
+		if ($ingestUrl !== '') {
+			// absolute ingest endpoint (index.php-aware): clients that understand
+			// it should use it verbatim instead of rebuilding the pretty path
+			$url .= '&ingest=' . rawurlencode($ingestUrl);
+		}
+		return $url . '&v=1';
 	}
 }

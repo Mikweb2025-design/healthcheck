@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.13.7 — 2026-12-19
+
+- **Pairing works on servers without pretty URLs (issue #4).** The pairing QR code now carries the exact,
+  absolute ingest URL (including `/index.php` when pretty URLs are off) as `ingest=…`, and the token endpoint
+  returns it as `ingestUrl` — clients no longer rebuild a pretty URL that 404s. Thanks to @Hayqe for the
+  diagnosis and the matching fallback in the Android sync app.
+- **Shortcut: blood oxygen is back.** SpO2 is collected again as the last type (7-day window), so an empty
+  week can no longer block the daily types that were sent before it.
+- **Shortcut no longer dies at the last step (issue #5).** The final notification now shows the raw server
+  response text instead of extracting a dictionary entry, which failed with "No conversion from 'Formatted
+  text' to 'Dictionary'" whenever the server answered with a non-JSON page (e.g. a 404 HTML page). The import
+  prompt now also shows the `/index.php` URL form. Re-download the shortcut after updating.
+
 ## 0.13.6 — 2026-12-18
 
 - **Google Gemini as an AI provider.** The administrator can pick "Google Gemini"

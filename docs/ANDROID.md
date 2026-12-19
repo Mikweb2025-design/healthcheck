@@ -105,7 +105,8 @@ are kept in `Import/done` and never replace each other.
 The same endpoint as the iPhone shortcut accepts samples from any automation app.
 
 1. In the app: **Data → Automatic push → Create token**. Copy the token (it is shown once) and the address
-   (`https://<your-cloud>/apps/healthcheck/api/ingest`).
+   (`https://<your-cloud>/apps/healthcheck/api/ingest`; on servers **without pretty URLs** insert `/index.php`
+   before `/apps/...` — the app shows you the exact address, and the pairing QR code now contains it).
 2. In your automation app create an HTTP request:
 
    * Method `POST`, URL = the address above
@@ -140,4 +141,5 @@ Test from a computer:
 curl -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"samples":[{"type":"blood_pressure","value":"128/82","start":"2026-11-28T07:30:00+01:00","source":"Test"}]}' \
   https://<your-cloud>/apps/healthcheck/api/ingest
+# servers without pretty URLs: https://<your-cloud>/index.php/apps/healthcheck/api/ingest
 ```

@@ -13,6 +13,10 @@ Content-Type: application/json
 Content-Encoding: gzip                                    (optional; the limits below apply after decompression)
 ```
 
+On servers without pretty URLs the path is `{server}/index.php/apps/healthcheck/api/ingest` (a 404 on the pretty
+form is the tell). The pairing QR now carries the exact absolute ingest URL as `ingest=…`; clients should prefer
+it when present and may fall back to retrying with `/index.php` inserted (healthcheck-sync ≥ 0.1.1 does this).
+
 * HTTPS only (the app refuses `http://` except for `localhost`/`10.0.2.2` in debug builds).
 * The token is the personal ingest token the user created in *Data → Android sync*. It is only handed over inside the
   pairing QR code.
@@ -27,7 +31,8 @@ Content-Encoding: gzip                                    (optional; the limits 
 
 ## Pairing QR code
 
-`healthcheck://pair?server=<https url, url-encoded, no trailing slash>&token=<hc_…>&v=1`
+`healthcheck://pair?server=<https url, url-encoded, no trailing slash>&token=<hc_…>&ingest=<absolute ingest url, url-encoded>&v=1`
+(`ingest` is optional for older pairings; when present it is the exact POST URL, already including `/index.php` when needed.)
 
 `server` is the Nextcloud base URL (e.g. `https://cloud.example.org`, may contain a sub-path such as `/nextcloud`).
 The app posts to `{server}/apps/healthcheck/api/ingest`. A `GET {server}/apps/healthcheck/api/ingest/ping` with the

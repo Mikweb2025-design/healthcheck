@@ -158,6 +158,10 @@ class AndroidSyncTest extends TestCase {
 		$this->assertNull(AndroidSync::staleHours('abc'));
 		$this->assertNull(AndroidSync::staleHours(721));
 		$this->assertSame('healthcheck://pair?server=https%3A%2F%2Fcloud.example.org%2Fnc&token=hc_abc&v=1', AndroidSync::pairUrl('https://cloud.example.org/nc/', 'hc_abc'));
+		// with the absolute ingest URL (index.php form on servers without pretty URLs)
+		$this->assertSame(
+			'healthcheck://pair?server=https%3A%2F%2Fcloud.example.org&token=hc_abc&ingest=https%3A%2F%2Fcloud.example.org%2Findex.php%2Fapps%2Fhealthcheck%2Fapi%2Fingest&v=1',
+			AndroidSync::pairUrl('https://cloud.example.org', 'hc_abc', 'https://cloud.example.org/index.php/apps/healthcheck/api/ingest'));
 		$log = [];
 		for ($i = 0; $i < 30; $i++) {
 			$log = AndroidSync::pushLog($log, ['at' => $i]);

@@ -62,7 +62,7 @@
           HC.clear(qrOut);
           var q = qrBox(r.pairUrl, function () { HC.clear(qrOut); });
           qrOut.appendChild(h('div', { class: 'hc-banner hc-banner-info' }, [h('strong', { text: t('and_scan') }), h('p', { class: 'hc-small', text: t('and_scan_once') }), q,
-            h('div', { class: 'hc-row' }, [h('code', { class: 'hc-secret', text: r.server }), copy(r.pairUrl)])]));
+            h('div', { class: 'hc-row' }, [h('code', { class: 'hc-secret', text: r.ingestUrl || r.server }), copy(r.pairUrl)])]));
           a.tokenSet = true;
           draw(a, true);
         }, function (e) { ui.toast(ui.errText(e), true); });

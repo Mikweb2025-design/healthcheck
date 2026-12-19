@@ -213,7 +213,10 @@ class ApiController extends Controller {
 		return $this->run(function ($uid) {
 			$token = $this->ingest->newToken($uid);
 			$server = rtrim($this->urls->getBaseUrl(), '/');
-			return ['token' => $token, 'server' => $server, 'pairUrl' => AndroidSync::pairUrl($server, $token)] + $this->ingest->info($uid);
+			// absolute, index.php-aware ingest URL: correct with and without pretty URLs
+			$ingestUrl = $this->urls->linkToRouteAbsolute('healthcheck.ingest.push');
+			return ['token' => $token, 'server' => $server, 'ingestUrl' => $ingestUrl,
+				'pairUrl' => AndroidSync::pairUrl($server, $token, $ingestUrl)] + $this->ingest->info($uid);
 		});
 	}
 

@@ -17,16 +17,18 @@ OBJ = "￼"
 
 # our key -> Health type as named in the Shortcuts filter (English identifiers stored in the file)
 TYPES = [
-    # Only types the watch writes every day: "Find Health Samples" stops the whole shortcut (with an alert) when a type has
-    # no sample in the period, so sparse types (blood oxygen, HRV, weight, body fat, VO2max, cycling) come from the weekly
-    # export or manual entry. Each type is POSTed right after it was read and the most reliable types come first: if a
-    # later type is ever empty, everything before it has already arrived.
+    # Daily types first: "Find Health Samples" stops the whole shortcut (with an alert) when a type has no sample in
+    # the period, so sparse types (HRV, weight, body fat, VO2max, cycling) still come from the weekly export or manual
+    # entry. Each type is POSTed right after it was read and the most reliable types come first: if a later type is
+    # ever empty, everything before it has already arrived. Blood oxygen is LAST for the same reason (it was dropped
+    # in 0.3.1 because an empty week killed the whole run; as the last type an empty result only loses the final
+    # notification, and a 7-day window makes empty weeks rare for anyone who wears the watch at night).
     ("steps", "Steps"), ("active_energy", "Active Calories"), ("distance", "Walking + Running Distance"), ("flights", "Flights Climbed"),
     # sleep and resting heart rate before heart rate: heart rate is the biggest list and was the one missing in Health.
-    ("sleep", "Sleep"), ("resting_hr", "Resting Heart Rate"), ("heart_rate", "Heart Rate"),
+    ("sleep", "Sleep"), ("resting_hr", "Resting Heart Rate"), ("heart_rate", "Heart Rate"), ("spo2", "Blood Oxygen"),
 ]
 # days read per type: the watch data reaches Apple Health with a delay, a wider window avoids an empty (= blocking) search
-DAYS = {"sleep": "3", "resting_hr": "7", "heart_rate": "3", "steps": "3", "active_energy": "3", "distance": "3", "flights": "3"}
+DAYS = {"sleep": "3", "resting_hr": "7", "heart_rate": "3", "steps": "3", "active_energy": "3", "distance": "3", "flights": "3", "spo2": "7"}
 DETAILS = [("values", "Value"), ("units", "Unit"), ("starts", "Start Date"), ("ends", "End Date"), ("sources", "Source")]
 
 
@@ -106,9 +108,11 @@ for key, hk in TYPES:
     u_post = post(json_items)
 
 # the answer to the last request carries the outcome of the whole run ("✓ 1234 samples sent: steps 120, ..." or what to check when
-# Health gave the shortcut nothing): show it, so an empty run is no longer silent
-u_notice = add("is.workflow.actions.getvalueforkey", {"WFInput": token(u_post, "Contents of URL"), "WFDictionaryKey": "notice", "CustomOutputName": "Health Check notice"})
-add("is.workflow.actions.notification", {"WFNotificationActionTitle": "Health Check", "WFNotificationActionBody": tstring(OBJ, (u_notice, "Health Check notice"))})
+# Health gave the shortcut nothing): show it, so an empty run is no longer silent. Show the raw response text instead of
+# extracting the "notice" dictionary entry: when the server answers with a non-JSON page (e.g. the 404 HTML of a wrong,
+# pretty-URL-less address) dictionary extraction dies with "No conversion from 'Formatted text' to 'Dictionary'"
+# and kills the shortcut at the very last step (issue #5). Plain text always displays.
+add("is.workflow.actions.notification", {"WFNotificationActionTitle": "Health Check", "WFNotificationActionBody": tstring("Health Check — risposta server: ￼", (u_post, "Contents of URL"))})
 
 wf = {
     "WFWorkflowClientVersion": "2607.0.2",
@@ -117,7 +121,7 @@ wf = {
     "WFWorkflowIcon": {"WFWorkflowIconStartColor": 4282601983, "WFWorkflowIconGlyphNumber": 59511},
     "WFWorkflowImportQuestions": [
         {"ActionIndex": 0, "Category": "Parameter", "ParameterKey": "WFTextActionText", "DefaultValue": "https://",
-         "Text": "Indirizzo di invio (da Health Check → Dati → Invio automatico), es. https://cloud.example.org/apps/healthcheck/api/ingest"},
+         "Text": "Indirizzo di invio (mostrato in Health Check → Dati → Invio automatico), es. https://cloud.example.org/apps/healthcheck/api/ingest — se il server non usa URL pulite: https://cloud.example.org/index.php/apps/healthcheck/api/ingest"},
         {"ActionIndex": 1, "Category": "Parameter", "ParameterKey": "WFTextActionText", "DefaultValue": "",
          "Text": "Token personale (Health Check → Dati → Invio automatico → «Crea token»)"},
     ],
