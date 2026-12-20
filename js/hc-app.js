@@ -196,6 +196,7 @@
     var pv = HC.prevent && HC.prevent.todayCard(HC.ui); if (pv) { main.appendChild(pv); }
     var pb = HC.records && HC.records.todayCard(HC.ui); if (pb) { main.appendChild(pb); }
     var pt = HC.turns && HC.turns.todayCard(HC.ui); if (pt) { main.appendChild(pt); }
+    var chg = HC.challenge && HC.challenge.todayCard(HC.ui); if (chg) { main.appendChild(chg); }
     var bf = HC.brief && HC.brief.todayCard(HC.ui); if (bf) { main.appendChild(bf); }
     var rc = radarCard(ov.radar); if (rc) { main.appendChild(rc); }
     var bd = HC.blood && HC.blood.todayCard(ov.labs, HC.ui); if (bd) { main.appendChild(bd); }
@@ -671,6 +672,7 @@
     if (HC.prevent) { main.appendChild(HC.prevent.moreCard(HC.ui)); }
     if (HC.records) { main.appendChild(HC.records.moreCard(HC.ui)); }
     if (HC.turns) { main.appendChild(HC.turns.moreCard(HC.ui)); }
+    if (HC.challenge) { main.appendChild(HC.challenge.moreCard(HC.ui)); }
     if (HC.brief) { main.appendChild(HC.brief.moreCard(HC.ui)); }
     HC.api('GET', '/api/status').then(function (s) {
       if (!s.imports.length) { return; }

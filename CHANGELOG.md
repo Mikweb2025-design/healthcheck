@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0 — 2026-12-20
+
+- **Personal challenge (Sfida personale).** Pick a daily target — steps or sleep duration — for 7, 14 or 30 days and follow it on Today and under More: progress bar, days reached, current and best streak, today's value and days left. The target suggestion comes from the median of your last 28 days (rounded up to the next 500 steps or 5 minutes); a finished challenge shows its result and can be replaced with one click. Evaluated live from your own daily rows, local only, never sent to an AI, never a judgement ([docs](docs/CHALLENGE.md)).
+
 ## 0.14.1 — 2026-12-20
 
 - **New store pictures.** A headline image that says what Health Check does at a glance ("Your body. Your server."),

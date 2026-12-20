@@ -88,11 +88,11 @@ final class StandalonePage {
 
 	/** @return list<string> */
 	public static function scripts(): array {
-		return ['hc-i18n', 'hc-i18n-090', 'hc-i18n-091', 'hc-i18n-replay', 'hc-i18n-body', 'hc-i18n-emergency', 'hc-i18n-prevent', 'hc-i18n-records', 'hc-i18n-brief', 'hc-i18n-turns', 'hc-core', 'hc-charts', 'hc-qr', 'hc-moon', 'hc-impact', 'hc-load', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-replay', 'hc-body', 'hc-emergency', 'hc-meds', 'hc-records', 'hc-android', 'hc-ha', 'hc-prevent', 'hc-brief', 'hc-turns', 'hc-app'];
+		return ['hc-i18n', 'hc-i18n-090', 'hc-i18n-091', 'hc-i18n-replay', 'hc-i18n-body', 'hc-i18n-emergency', 'hc-i18n-prevent', 'hc-i18n-records', 'hc-i18n-brief', 'hc-i18n-turns', 'hc-i18n-challenge', 'hc-core', 'hc-charts', 'hc-qr', 'hc-moon', 'hc-impact', 'hc-load', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-replay', 'hc-body', 'hc-emergency', 'hc-meds', 'hc-records', 'hc-android', 'hc-ha', 'hc-prevent', 'hc-brief', 'hc-turns', 'hc-challenge', 'hc-app'];
 	}
 
 	/** @return list<string> */
 	public static function styles(): array {
-		return ['hc', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-replay', 'hc-meds', 'hc-body', 'hc-emergency', 'hc-prevent', 'hc-records', 'hc-brief', 'hc-turns'];
+		return ['hc', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-replay', 'hc-meds', 'hc-body', 'hc-emergency', 'hc-prevent', 'hc-records', 'hc-brief', 'hc-turns', 'hc-challenge'];
 	}
 }

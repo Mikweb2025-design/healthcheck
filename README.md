@@ -43,6 +43,7 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 ## Features
 
+- **Personal challenge** *(new in 0.15)*: pick a daily target (steps or sleep) for 7, 14 or 30 days and follow it on Today — progress, streak, today’s value, days left, with a target suggested from your last 28 days ([docs](docs/CHALLENGE.md)).
 - **Turning points** *(new in 0.14)*: sustained level shifts in your own daily values over up to two years (resting heart rate, HRV, sleep, steps, weight, SpO2) — a new level that lasted for weeks, not a single unusual day. Step chart timeline, strongest shift on Today, honest states while data is still too short; computed on request, never sent to the AI ([docs](docs/TURNS.md)).
 - **Visit brief** *(new in 0.13)*: before you see a doctor, the app picks from all its parts what is worth mentioning since your last visit (warning episodes, blood values, medications, complaints, weight, blood pressure, trends, due check-ups), most important first, with your own questions, notes and a one-page printout. Never stored, never sent to the AI, no diagnosis ([docs](docs/VISIT-BRIEF.md)).
 - **Check-ups & vaccinations** *(new in 0.13)*: a private vaccination record and preventive-care planner with typical-interval presets, a progress ring, optional reminders and a printable record ([docs](docs/PREVENTION.md)).
