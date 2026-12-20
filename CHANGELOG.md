@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1 — 2026-12-20
+
+- **New store pictures.** A headline image that says what Health Check does at a glance ("Your body. Your server."),
+  a strain radar with a heartbeat line and cards for body age, a turning point, sleep and a lab value, plus a fresh set of
+  screenshots. No code changes. Source in `docs/screenshots/src/store-hero.html`.
+
 ## 0.14.0 — 2026-12-20
 
 - **Turning points (Svolte / Wendepunkte).** A new view and a card on Today that find sustained level shifts in your own daily

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Health Check store hero</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:900px;overflow:hidden;background:#06121a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:#eafaf6}
+.stage{position:relative;width:1600px;height:900px;overflow:hidden;background:radial-gradient(1100px 700px at 80% 5%,#0f4a52 0%,transparent 60%),radial-gradient(900px 600px at 0% 100%,#4a1536 0%,transparent 60%),#06121a}
+.blob{position:absolute;border-radius:50%;filter:blur(100px)}
+.b1{width:520px;height:520px;left:-140px;top:-160px;background:#14b8a6;opacity:.38}
+.b2{width:480px;height:480px;left:560px;top:380px;background:#6366f1;opacity:.22}
+.b3{width:520px;height:420px;right:-140px;bottom:-140px;background:#fb7185;opacity:.3}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(70% 70% at 50% 50%,#000,transparent)}
+h1{position:absolute;left:84px;top:62px;font-size:96px;line-height:1.02;font-weight:850;letter-spacing:-.04em;background:linear-gradient(95deg,#fff 5%,#99f6e4 55%,#fda4af);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{position:absolute;left:88px;top:288px;font-size:29px;font-weight:500;color:#a7e3d8;max-width:880px;line-height:1.38}
+.sub b{color:#fff}
+.badge{position:absolute;right:84px;top:70px;display:flex;align-items:center;gap:12px;padding:11px 20px;border-radius:999px;background:rgba(20,184,166,.16);border:1px solid rgba(94,234,212,.5);font-size:20px;font-weight:650;color:#99f6e4}
+.badge svg{width:22px;height:22px}
+svg.art{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+.card{position:absolute;left:1010px;width:510px;height:100px;border-radius:22px;padding:15px 22px;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);box-shadow:0 20px 40px rgba(0,0,0,.35);display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.ico{width:48px;height:48px;border-radius:15px;display:grid;place-items:center}
+.ico svg{width:26px;height:26px}
+.card .t{font-size:21px;font-weight:700;line-height:1.2}
+.card .d{font-size:15px;color:#8fd9cc;margin-top:3px}
+.card .r{text-align:right;font-size:34px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1}
+.card .r small{display:block;font-size:14px;font-weight:650;margin-top:5px}
+.src{position:absolute;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);font-size:19px;font-weight:650;color:#d5f7f0}
+.src svg{width:22px;height:22px}
+.chips{position:absolute;left:84px;right:84px;bottom:46px;display:flex;gap:14px;flex-wrap:wrap}
+.chip{padding:11px 20px;border-radius:999px;font-size:21px;font-weight:650;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#d5f7f0;display:flex;gap:9px;align-items:center}
+.chip i{width:10px;height:10px;border-radius:50%}
+</style></head><body>
+<div class="stage">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div>
+
+  <h1>Your body.<br>Your server.</h1>
+  <div class="sub"><b>Body age, sleep, vitals and blood work</b> from Apple Health or Android - read for you, on your own Nextcloud.</div>
+  <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-5"/></svg>Private · health data never leaves your Nextcloud</div>
+
+  <svg class="art" viewBox="0 0 1600 900">
+    <defs>
+      <linearGradient id="ecg" x1="0" x2="1"><stop offset="0" stop-color="#5eead4" stop-opacity="0"/><stop offset=".18" stop-color="#5eead4" stop-opacity=".95"/><stop offset=".55" stop-color="#99f6e4"/><stop offset="1" stop-color="#fda4af" stop-opacity=".9"/></linearGradient>
+      <radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#5eead4"/><stop offset="1" stop-color="#0d9488"/></radialGradient>
+      <linearGradient id="poly" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".75"/><stop offset="1" stop-color="#fb7185" stop-opacity=".6"/></linearGradient>
+      <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+
+    <!-- strain radar (centre) -->
+    <g transform="translate(790 590)">
+      <circle r="190" fill="rgba(45,212,191,.06)"/>
+      <g fill="none" stroke="rgba(153,246,228,.35)" stroke-width="1.5">
+        <polygon points="0,-180 156,-90 156,90 0,180 -156,90 -156,-90"/>
+        <polygon points="0,-135 117,-67 117,67 0,135 -117,67 -117,-67"/>
+        <polygon points="0,-90 78,-45 78,45 0,90 -78,45 -78,-45"/>
+        <polygon points="0,-45 39,-22 39,22 0,45 -39,22 -39,-22"/>
+        <path d="M0 0L0 -180M0 0L156 -90M0 0L156 90M0 0L0 180M0 0L-156 90M0 0L-156 -90" stroke-dasharray="3 6"/>
+      </g>
+      <polygon points="0,-150 128,-60 104,72 0,118 -112,84 -130,-70" fill="url(#poly)" stroke="#99f6e4" stroke-width="3" filter="url(#glow)" stroke-linejoin="round"/>
+      <g fill="#fff"><circle cx="0" cy="-150" r="7"/><circle cx="128" cy="-60" r="7"/><circle cx="104" cy="72" r="7"/><circle cx="0" cy="118" r="7"/><circle cx="-112" cy="84" r="7"/><circle cx="-130" cy="-70" r="7"/></g>
+      <circle r="44" fill="url(#core)" filter="url(#glow)"/>
+      <path d="M0 18C-30 -2 -26 -26 -12 -26C-4 -26 0 -20 0 -20C0 -20 4 -26 12 -26C26 -26 30 -2 0 18Z" fill="#06121a" opacity=".85" transform="translate(0 2) scale(.8)"/>
+    </g>
+
+    <!-- the heartbeat line from the devices through the radar to the results -->
+    <path d="M110 640 L250 640 L282 640 L300 600 L318 690 L340 540 L362 700 L384 640 L470 640 C560 640 600 600 700 600 L760 600 L774 566 L790 640 L810 520 L828 660 L846 600 L930 600 C970 600 980 520 1010 480" fill="none" stroke="url(#ecg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+    <g fill="#e6fffa"><circle cx="470" cy="640" r="5"/><circle cx="640" cy="606" r="4"/><circle cx="930" cy="600" r="5"/></g>
+  </svg>
+
+  <div class="src" style="left:90px;top:440px"><svg viewBox="0 0 24 24" fill="#fb7185"><path d="M12 21s-7-4.6-9.2-9C1.4 9 3 5.5 6.3 5.5c2 0 3.2 1.1 3.9 2.3.7-1.2 1.9-2.3 3.9-2.3 3.3 0 4.9 3.5 3.5 6.5C19 16.400 12 21 12 21z"/></svg>Apple Health</div>
+  <div class="src" style="left:90px;top:510px"><svg viewBox="0 0 24 24" fill="#5eead4"><rect x="6" y="2" width="12" height="20" rx="3"/></svg>Android</div>
+
+  <div class="card" style="top:200px"><div class="ico" style="background:rgba(94,234,212,.2);color:#5eead4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></div><div><div class="t">Body age</div><div class="d">Calculated from your own values</div></div><div class="r" style="color:#5eead4">34<small style="color:#99f6e4">3 years younger</small></div></div>
+  <div class="card" style="top:340px"><div class="ico" style="background:rgba(253,164,175,.2);color:#fda4af"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg></div><div><div class="t">Turning point found</div><div class="d">Resting heart rate · 6 weeks ago</div></div><div class="r" style="color:#fda4af">58<small style="color:#fda4af">bpm · lower</small></div></div>
+  <div class="card" style="top:480px"><div class="ico" style="background:rgba(196,181,253,.2);color:#c4b5fd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 3.500 7 7 0 0 0 20 14.500z"/></svg></div><div><div class="t">Sleep last night</div><div class="d">Deep 1 h 32 · REM 1 h 51</div></div><div class="r" style="color:#c4b5fd">7:42<small style="color:#c4b5fd">score 88</small></div></div>
+  <div class="card" style="top:620px"><div class="ico" style="background:rgba(252,211,77,.2);color:#fcd34d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg></div><div><div class="t">Blood work: LDL</div><div class="d">Lab result · within range</div></div><div class="r" style="color:#fcd34d">112<small style="color:#fde68a">mg/dl</small></div></div>
+
+  <div class="chips">
+    <span class="chip"><i style="background:#5eead4"></i>Body age</span>
+    <span class="chip"><i style="background:#fb7185"></i>Strain radar</span>
+    <span class="chip"><i style="background:#c4b5fd"></i>Sleep coach</span>
+    <span class="chip"><i style="background:#fcd34d"></i>Lab results</span>
+    <span class="chip"><i style="background:#93c5fd"></i>Turning points</span>
+    <span class="chip"><i style="background:#f0abfc"></i>Emergency card</span>
+    <span class="chip"><i style="background:#86efac"></i>Doctor report</span>
+  </div>
+</div>
+</body></html>
