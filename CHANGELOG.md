@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.0 — 2026-12-20
+
+- **Turning points (Svolte / Wendepunkte).** A new view and a card on Today that find sustained level shifts in your own daily
+  values over up to two years — a new level that lasted for weeks, not a single unusual day. Six metrics (resting heart rate,
+  HRV, sleep, steps, weight, SpO2), weekly medians, an eight-week window on each side with a rank test as confirmation, at most
+  three turning points per metric at least 13 weeks apart, slow drifts below the thresholds deliberately produce none. Animated
+  step chart timeline, the strongest shift as spotlight, honest states while there are fewer than 17 weeks of data, and the
+  answer is computed on request, never stored and never sent to an AI ([docs](docs/TURNS.md)).
+
 ## 0.13.7 — 2026-12-19
 
 - **Pairing works on servers without pretty URLs (issue #4).** The pairing QR code now carries the exact,

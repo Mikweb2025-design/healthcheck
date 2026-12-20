@@ -17,9 +17,9 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 *All screenshots use a synthetic demo dataset (a fictional person, generated with `bin/demo-export.py`).*
 
-| Visit brief | Check-ups & vaccinations | Personal bests |
-|---|---|---|
-| ![Visit brief](docs/screenshots/brief-light.png) | ![Check-ups & vaccinations](docs/screenshots/prevent-light.png) | ![Personal bests](docs/screenshots/records-dark.png) |
+| Visit brief | Check-ups & vaccinations | Personal bests | Turning points |
+|---|---|---|---|
+| ![Visit brief](docs/screenshots/brief-light.png) | ![Check-ups & vaccinations](docs/screenshots/prevent-light.png) | ![Personal bests](docs/screenshots/records-dark.png) | ![Turning points: sustained level shifts](docs/screenshots/turns-dark.png) |
 
 | Today | Body age | Body radar | Your year |
 |---|---|---|---|
@@ -43,6 +43,7 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 ## Features
 
+- **Turning points** *(new in 0.14)*: sustained level shifts in your own daily values over up to two years (resting heart rate, HRV, sleep, steps, weight, SpO2) — a new level that lasted for weeks, not a single unusual day. Step chart timeline, strongest shift on Today, honest states while data is still too short; computed on request, never sent to the AI ([docs](docs/TURNS.md)).
 - **Visit brief** *(new in 0.13)*: before you see a doctor, the app picks from all its parts what is worth mentioning since your last visit (warning episodes, blood values, medications, complaints, weight, blood pressure, trends, due check-ups), most important first, with your own questions, notes and a one-page printout. Never stored, never sent to the AI, no diagnosis ([docs](docs/VISIT-BRIEF.md)).
 - **Check-ups & vaccinations** *(new in 0.13)*: a private vaccination record and preventive-care planner with typical-interval presets, a progress ring, optional reminders and a printable record ([docs](docs/PREVENTION.md)).
 - **Personal bests** *(new in 0.13)*: all-time records (steps, sleep, resting heart rate, HRV, VO2max, best week, longest workout, streaks) and milestones, with the previous record and how long each one has stood ([docs](docs/RECORDS.md)).
