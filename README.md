@@ -17,6 +17,8 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 *All screenshots use a synthetic demo dataset (a fictional person, generated with `bin/demo-export.py`).*
 
+![Body clock: your nights on a 24-hour dial](docs/screenshots/store-clock.png)
+
 | Visit brief | Check-ups & vaccinations | Personal bests | Turning points |
 |---|---|---|---|
 | ![Visit brief](docs/screenshots/brief-light.png) | ![Check-ups & vaccinations](docs/screenshots/prevent-light.png) | ![Personal bests](docs/screenshots/records-dark.png) | ![Turning points: sustained level shifts](docs/screenshots/turns-dark.png) |
@@ -43,6 +45,7 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 ## Features
 
+- **Body clock** *(new in 0.16)*: your nights on a 24-hour dial with the middle of sleep on work days and free days, social jet lag, regularity, your most active hours and a slider that shows how the rhythm moves week by week ([docs](docs/CLOCK.md)).
 - **Personal challenge** *(new in 0.15)*: pick a daily target (steps or sleep) for 7, 14 or 30 days and follow it on Today — progress, streak, today’s value, days left, with a target suggested from your last 28 days ([docs](docs/CHALLENGE.md)).
 - **Turning points** *(new in 0.14)*: sustained level shifts in your own daily values over up to two years (resting heart rate, HRV, sleep, steps, weight, SpO2) — a new level that lasted for weeks, not a single unusual day. Step chart timeline, strongest shift on Today, honest states while data is still too short; computed on request, never sent to the AI ([docs](docs/TURNS.md)).
 - **Visit brief** *(new in 0.13)*: before you see a doctor, the app picks from all its parts what is worth mentioning since your last visit (warning episodes, blood values, medications, complaints, weight, blood pressure, trends, due check-ups), most important first, with your own questions, notes and a one-page printout. Never stored, never sent to the AI, no diagnosis ([docs](docs/VISIT-BRIEF.md)).

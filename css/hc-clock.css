@@ -1,0 +1,106 @@
+/* Health Check – Body clock (Innere Uhr / Orologio interno / Reloj interno). The dial is a dark watch face in both schemes; everything
+ * around it uses the variables of hc.css. Work days and free days differ by colour and by shape (free nights have round end points, the
+ * free middle is a ring on a dashed line). Motion is one-shot and off with prefers-reduced-motion. */
+.hc-bc { --bc-work: #6a58e0; --bc-free: #b26a00; --bc-act: #0f8f82; }
+@media (prefers-color-scheme: dark) { .hc-bc { --bc-work: #a99dff; --bc-free: #ffc36b; --bc-act: #3fd6c4; } }
+.hc-bc .hc-card { animation: none; }
+.hc-bc-find { margin: 2px 0 0; font-size: 25px; line-height: 1.22; font-weight: 750; letter-spacing: -.015em; text-wrap: balance; }
+.hc-bc-proof { margin: 6px 0 0; }
+.hc-bc-stage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 30px; align-items: center; margin: 18px 0 14px; }
+
+/* ---------- the dial ---------- */
+.hc-bc-dial { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; filter: drop-shadow(0 18px 30px rgba(24, 18, 70, .28)); font-variant-numeric: tabular-nums; }
+.hc-bc-f0 { stop-color: #2b2664; } .hc-bc-f1 { stop-color: #15143a; } .hc-bc-f2 { stop-color: #0a0b1e; }
+.hc-bc-rim { stroke: rgba(169, 157, 255, .34); stroke-width: 1.5; }
+.hc-bc-tick { stroke: rgba(222, 220, 255, .4); stroke-width: 1.5; }
+.hc-bc-hour { fill: #a3a3cc; font-size: 17px; font-weight: 600; }
+.hc-bc-hour.is-main { fill: #f1f0ff; font-weight: 750; }
+.hc-bc-track { fill: none; stroke: rgba(222, 220, 255, .1); stroke-width: 1; }
+.hc-bc-glow { fill: #7a66ff; opacity: .36; }
+.hc-bc-band { fill: rgba(134, 116, 255, .07); stroke: rgba(196, 188, 255, .3); stroke-width: 1; }
+.hc-bc-arc { fill: none; stroke-width: 1.5; stroke-linecap: round; opacity: .62; }
+.hc-bc-veil { opacity: .013; }
+.is-work > .hc-bc-arc { stroke: #b3a8ff; } .is-work > .hc-bc-veil { fill: #b3a8ff; }
+.is-free > .hc-bc-arc { stroke: #ffc36b; stroke-width: 2; opacity: .95; } .is-free > .hc-bc-veil { fill: #ffc36b; }
+.hc-bc-end { fill: #ffc36b; }
+.is-aside > .hc-bc-arc { stroke-dasharray: 3 6; opacity: .5; } .is-aside > .hc-bc-end { opacity: .5; }
+.hc-bc-night.is-in { animation: hc-bc-in .6s var(--ease) both; }
+@keyframes hc-bc-in { from { opacity: 0; } to { opacity: 1; } }
+.hc-bc-night:hover > .hc-bc-arc { stroke-width: 3.4; opacity: 1; }
+.hc-bc-ghost { fill: none; stroke: #e6e4ff; stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .75; }
+.hc-bc-act { transition: opacity .3s ease; } .hc-bc-act.is-off { opacity: .12; }
+.hc-bc-bar { fill: rgba(63, 214, 196, .42); } .hc-bc-bar.is-peak { fill: #3fd6c4; }
+.hc-bc-m { pointer-events: none; }
+.hc-bc-m.is-work line { stroke: #dcd7ff; stroke-width: 2; } .hc-bc-m.is-work path { fill: #dcd7ff; stroke: #15143a; stroke-width: 1.5; }
+.hc-bc-m.is-free line { stroke: #ffd391; stroke-width: 2; stroke-dasharray: 5 5; } .hc-bc-m.is-free circle { fill: #15143a; stroke: #ffd391; stroke-width: 3; }
+.hc-bc-hand { pointer-events: none; }
+.hc-bc-hand line { stroke: rgba(255, 255, 255, .62); stroke-width: 1.6; stroke-linecap: round; } .hc-bc-hand circle { fill: #fff; filter: drop-shadow(0 0 6px #fff); }
+.hc-bc-c1, .hc-bc-c3 { fill: #b9b8dd; font-size: 16px; } .hc-bc-c2 { fill: #fff; font-size: 32px; font-weight: 800; letter-spacing: -.02em; } .hc-bc-c4 { fill: #fff; font-size: 14px; opacity: .72; }
+
+/* ---------- facts ---------- */
+.hc-bc-span { margin: 0 0 4px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.hc-bc-facts { margin: 0; }
+.hc-bc-fact { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 14px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
+.hc-bc-fact dt { display: flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 600; min-width: 0; }
+.hc-bc-fact dd { margin: 0; }
+.hc-bc-v { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.hc-bc-sub, .hc-bc-was { font-size: 12.5px; color: var(--mu); }
+.hc-bc-was { text-align: right; font-variant-numeric: tabular-nums; }
+.is-active > .hc-bc-sub { grid-column: 1 / -1; }
+.hc-bc-sw { display: none; flex: none; width: 9px; height: 9px; }
+.is-work > dt .hc-bc-sw { display: block; background: var(--bc-work); transform: rotate(45deg); }
+.is-free > dt .hc-bc-sw { display: block; border: 2.5px solid var(--bc-free); border-radius: 50%; }
+.is-active > dt .hc-bc-sw { display: block; background: var(--bc-act); border-radius: 2px; }
+
+/* ---------- legend ---------- */
+.hc-bc-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--mu); }
+.hc-bc-key { display: inline-flex; align-items: center; gap: 8px; }
+.hc-bc-key i { position: relative; flex: none; width: 24px; height: 0; border-top: 2.5px solid var(--bc-work); }
+.hc-bc-key.is-free i { border-color: var(--bc-free); }
+.hc-bc-key.is-free i::before, .hc-bc-key.is-free i::after { content: ""; position: absolute; top: -5px; width: 7px; height: 7px; border-radius: 50%; background: var(--bc-free); left: -1px; }
+.hc-bc-key.is-free i::after { left: auto; right: -1px; }
+.hc-bc-key.is-ghost i { border-top: 2.5px dotted var(--mu); }
+.hc-bc-key.is-act i { width: 10px; height: 12px; border: 0; border-radius: 2px; background: var(--bc-act); }
+.hc-bc-key.is-now i { width: 9px; height: 9px; border: 2px solid var(--fg); border-radius: 50%; }
+
+/* ---------- week by week ---------- */
+.hc-bc-scrub { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.hc-bc-scrubhead { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.hc-bc-scrubtext { flex: 1; min-width: 0; } .hc-bc-scrubtext h3 { margin: 0; } .hc-bc-scrubtext p { margin: 1px 0 0; }
+.hc-bc-ago { flex: none; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hc-bc-play { flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+.hc-bc-pico { width: 20px; height: 20px; display: block; }
+.hc-bc-tracebox { width: 100%; min-width: 0; overflow: hidden; }
+.hc-bc-trace { display: block; font-variant-numeric: tabular-nums; }
+.hc-bc-grid { stroke: var(--line); stroke-width: 1; }
+.hc-bc-tt { fill: var(--mu); font-size: 11.5px; }
+.hc-bc-line { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; stroke: var(--bc-work); }
+.hc-bc-line.is-free { stroke: var(--bc-free); stroke-dasharray: 6 6; }
+.hc-bc-dot { fill: var(--bc-work); } .hc-bc-dot.is-free { fill: var(--card); stroke: var(--bc-free); stroke-width: 2; }
+.hc-bc-cur { stroke: var(--mu); stroke-width: 1.5; }
+.hc-bc-range { display: block; height: 44px; margin: 0; padding: 0; cursor: pointer; appearance: none; -webkit-appearance: none; background: transparent; border-radius: 12px; }
+.hc-bc-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--mu) 38%, var(--card)); }
+.hc-bc-range::-moz-range-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--mu) 38%, var(--card)); }
+.hc-bc-range::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; border: 3px solid var(--card); background: var(--bc-work); box-shadow: 0 0 0 1.5px var(--bc-work); }
+.hc-bc-range::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--card); background: var(--bc-work); box-shadow: 0 0 0 1.5px var(--bc-work); }
+
+/* ---------- the rest ---------- */
+.hc-bc-notes .hc-list li:last-child { border-bottom: 0; } .hc-bc-notes ul { margin-bottom: 0; }
+.hc-bc-details summary { cursor: pointer; font-weight: 700; min-height: 28px; display: list-item; }
+.hc-bc-table { margin-top: 8px; } .hc-bc-table caption { text-align: left; padding: 4px 0; }
+.hc-bc-table td, .hc-bc-table th { font-variant-numeric: tabular-nums; }
+.hc-bc-method p { margin: 8px 0 0; }
+
+@media (max-width: 720px) {
+  .hc-bc-stage { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 14px; }
+  .hc-bc-find { font-size: 21px; }
+}
+@media (max-width: 460px) {
+  .hc-bc-hour { font-size: 23px; }
+  .hc-bc-c1, .hc-bc-c3 { font-size: 21px; } .hc-bc-c4 { font-size: 20px; }
+  .hc-bc-legend { gap: 6px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-bc-night.is-in { animation: none; }
+  .hc-bc-act { transition: none; }
+}

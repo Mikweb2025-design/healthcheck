@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Health Check store picture: Body clock</title>
+<!-- The dial is the real view (js/hc-clock.js) with synthetic data (tests/frontend/clock-demo.json). Rendered by tests/frontend/tools/clock_check.py -->
+<link rel="stylesheet" href="../../../css/hc-clock.css">
+<style>
+html,body{width:1600px;height:900px;margin:0;overflow:hidden;background:#090a1c;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;color:#f4f2ff}
+.stage{position:relative;width:1600px;height:900px;overflow:hidden;background:radial-gradient(820px 820px at 73% 50%,#2c2470 0%,transparent 70%),radial-gradient(700px 500px at 0% 100%,#0f4a52 0%,transparent 65%),#090a1c}
+#main{position:absolute;left:-3000px;width:1000px}
+.stage .hc-bc-dial{position:absolute;left:762px;top:46px;width:808px;height:808px;max-width:none}
+h1{position:absolute;left:80px;top:96px;margin:0;font-size:104px;line-height:1;font-weight:850;letter-spacing:-.045em;color:#fff}
+.sub{position:absolute;left:84px;top:226px;width:620px;margin:0;font-size:31px;line-height:1.35;color:#cfcaf5}
+.f{position:absolute;left:84px;top:366px;width:610px;margin:0}
+.f div{display:flex;align-items:center;gap:18px;padding:19px 0;border-top:1px solid rgba(255,255,255,.17)}
+.f dt{font-size:27px;font-weight:600;color:#ece9ff}
+.f dd{margin:0 0 0 auto;font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.f i{width:22px;height:22px;flex:none;box-sizing:border-box}
+.w{background:#a99bff;transform:rotate(45deg) scale(.8)}.fr{border:5px solid #ffc46b;border-radius:50%}.a{background:#3fd9c4;border-radius:5px}.j{border-left:6px solid #a99bff;border-right:6px solid #ffc46b}
+.p{position:absolute;left:84px;bottom:62px;margin:0;font-size:23px;color:#aaa5d6}
+</style></head><body>
+<div class="stage" id="hc-root" data-lang="en" data-base="/x"><div id="main"></div>
+<h1>Body clock</h1>
+<p class="sub">Your last 28 nights on a 24-hour dial, and how the rhythm moves week by week.</p>
+<dl class="f"></dl>
+<p class="p">Computed on your own Nextcloud. Demo data.</p></div>
+<script src="../../../js/hc-i18n.js"></script><script src="../../../js/hc-i18n-clock.js"></script><script src="../../../js/hc-core.js"></script><script src="../../../js/hc-charts.js"></script><script src="../../../js/hc-clock.js"></script>
+<script>
+fetch('../../../tests/frontend/clock-demo.json').then(function (r) { return r.json(); }).then(function (demo) {
+  HC.i18n.setLang('en');
+  window.fetch = function () { return Promise.resolve(new Response(JSON.stringify(demo.full), { headers: { 'Content-Type': 'application/json' } })); };
+  HC.clockdial.view(document.getElementById('main'), { errText: String });
+  var icon = { work: 'w', free: 'fr', jetlag: 'j', active: 'a' };
+  HC.clockdial._pure.facts(demo.full, demo.full.frames.length - 1).filter(function (x) { return icon[x.key]; }).forEach(function (x) {
+    document.querySelector('.f').appendChild(HC.h('div', {}, [HC.h('i', { class: icon[x.key] }), HC.h('dt', { text: x.label }), HC.h('dd', { text: x.v })]));
+  });
+  setTimeout(function () { document.querySelector('.stage').appendChild(document.querySelector('.hc-bc-dial')); document.body.dataset.ready = '1'; }, 1500);
+});
+</script></body></html>

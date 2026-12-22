@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.0 — 2026-12-22
+
+- **Body clock (Innere Uhr / Orologio interno / Reloj interno).** Your own rhythm on a glowing 24-hour dial: every night of the last four
+  weeks is a fine arc, free days have another colour and round ends, the usual sleep window glows behind them, the outer ring shows the hours
+  with the most steps (or workouts), and a hand shows now. Beside it the middle of sleep on work days and free days, the social jet lag, the
+  spread from night to night and the comparison with the four weeks before; one plain sentence on top says what stands out, with its numbers.
+  A slider and a play button move the four weeks through up to six months. All averages are circular (23:50 and 00:10 meet at midnight), summer
+  time is handled per night, a week that lies hours off (a trip, shifts) is named and set aside, and at least 14 nights are needed. Open it from
+  Today, More or the Sleep Coach. No database change, computed when you open it, never sent to an AI ([docs](docs/CLOCK.md)).
+
 ## 0.15.0 — 2026-12-20
 
 - **Personal challenge (Sfida personale).** Pick a daily target — steps or sleep duration — for 7, 14 or 30 days and follow it on Today and under More: progress bar, days reached, current and best streak, today's value and days left. The target suggestion comes from the median of your last 28 days (rounded up to the next 500 steps or 5 minutes); a finished challenge shows its result and can be replaced with one click. Evaluated live from your own daily rows, local only, never sent to an AI, never a judgement ([docs](docs/CHALLENGE.md)).

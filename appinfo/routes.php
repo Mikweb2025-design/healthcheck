@@ -110,6 +110,7 @@ return [
 		['name' => 'prevent#removeDone', 'url' => '/api/prevent/{id}/done/{date}', 'verb' => 'DELETE', 'requirements' => ['id' => '\\d+', 'date' => '\\d{4}-\\d{2}-\\d{2}']],
 		['name' => 'records#get', 'url' => '/api/records', 'verb' => 'GET'],
 		['name' => 'turns#get', 'url' => '/api/turns', 'verb' => 'GET'],
+		['name' => 'clock#get', 'url' => '/api/clock', 'verb' => 'GET'],
 		['name' => 'challenge#get', 'url' => '/api/challenge', 'verb' => 'GET'],
 		['name' => 'challenge#save', 'url' => '/api/challenge', 'verb' => 'POST'],
 		['name' => 'challenge#clear', 'url' => '/api/challenge', 'verb' => 'DELETE'],

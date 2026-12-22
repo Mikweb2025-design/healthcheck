@@ -678,6 +678,30 @@ class Store {
 		return $q->executeQuery()->fetchAll();
 	}
 
+	/** only what the body clock needs of the nights, without weights and measurements */
+	public function nightRows(string $uid, string $from): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('day', 'sleep_total', 'sleep_start', 'sleep_end', 'sleep_seg')->from('hc_day')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+			->andWhere($q->expr()->gte('day', $q->createNamedParameter($from)))
+			->andWhere($q->expr()->isNotNull('sleep_start'))
+			->orderBy('day', 'ASC');
+		return $q->executeQuery()->fetchAll();
+	}
+
+	/** @return \Generator<array{0:int,1:int,2:float,3:string}> pushed step samples since $from, newest first, at most $limit */
+	public function stepSamples(string $uid, int $from, int $limit): \Generator {
+		$q = $this->db->getQueryBuilder();
+		$q->select('start_ts', 'end_ts', 'value', 'source')->from('hc_raw')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+			->andWhere($q->expr()->gte('start_ts', $q->createNamedParameter($from, IQueryBuilder::PARAM_INT)))
+			->andWhere($q->expr()->eq('type', $q->createNamedParameter('HKQuantityTypeIdentifierStepCount')))
+			->orderBy('start_ts', 'DESC')->setMaxResults($limit);
+		$res = $q->executeQuery();
+		while ($r = $res->fetch()) {
+			yield [(int)$r['start_ts'], (int)$r['end_ts'], (float)$r['value'], (string)$r['source']];
+		}
+		$res->closeCursor();
+	}
+
 	/**
 	 * Merges daily rows computed from phone samples. A row that came from the phone before is replaced (the raw data
 	 * only grows); a row from a zip import is only completed: empty columns are filled, sums take the larger value,

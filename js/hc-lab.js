@@ -164,6 +164,7 @@
     }
     c.appendChild(h('ul', { class: 'hc-list hc-small' }, lines.map(function (x) { return h('li', { text: x }); })));
     if (sc.score) { c.appendChild(p(t('lab_sleep_score', { v: sc.score.value }) + ' · ' + sc.score.keys.map(function (k) { return t(k); }).join(' '), 'hc-muted hc-small')); }
+    c.appendChild(h('div', { class: 'hc-row' }, [h('a', { class: 'hc-btn', href: '#clock', text: t('clk.title') + ' ›' })]));
     c.appendChild(bedtimeBox(ui));
     c.appendChild(p(t('lab_sleep_note'), 'hc-muted hc-small'));
     return c;
