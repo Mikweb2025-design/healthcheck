@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.18.0 — 2026-12-23
+
+- **Experiment (Selbstversuch / Esperimento / Experimento).** A real randomised experiment on yourself. Pick a change (no alcohol, no late
+  caffeine, no screens, earlier to bed, a walk, or your own), one value that decides (sleep, deep sleep, HRV, resting heart rate or steps)
+  and 14, 20 or 28 days; the setup says from your own day-to-day swings how large an effect each length can find. For every pair of days a
+  coin on your server chooses which one gets the change. Each day opens one envelope, the future ones stay sealed and no measured value is
+  shown until the end. Opening the result runs an exact randomisation test: a chart of every way the coins could have fallen with yours
+  marked, the difference pair by pair, the measured days, the other values labelled as not asked for, and what you marked as not followed.
+  Up to twelve results are kept. Open it from Today or Data. No database change, never sent to an AI. A statement about you and this period,
+  not a diagnosis; never for changing medication.
+
 ## 0.17.0 — 2026-12-23
 
 - **Echoes (Echos / Echi / Ecos).** Your last days have happened before. The app compares the last 3, 7 or 14 complete days (resting heart rate,

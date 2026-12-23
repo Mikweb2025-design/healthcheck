@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Health Check store picture: Experiment</title>
+<!-- The charts are the real view (js/hc-experiment.js) with a result on synthetic data (tests/frontend/experiment-demo.json). Render at 1600x900 in the dark colour scheme. -->
+<link rel="stylesheet" href="../../../css/hc.css"><link rel="stylesheet" href="../../../css/hc-experiment.css">
+<style>
+html,body{width:1600px;height:900px;margin:0;padding:0;overflow:hidden;background:#090a1c;color:#f4f2ff}
+#hc-root{position:relative;width:1600px;height:900px;max-width:none;margin:0;padding:0;overflow:hidden;background:radial-gradient(800px 700px at 72% 45%,#2c2470 0%,transparent 72%),radial-gradient(800px 520px at 0% 100%,#0f4a52 0%,transparent 65%),#090a1c}
+#main{position:absolute;left:-3000px;width:820px}
+h1{position:absolute;left:80px;top:74px;margin:0;font-size:88px;line-height:1;font-weight:850;letter-spacing:-.045em;color:#fff}
+.sub{position:absolute;left:84px;top:196px;width:600px;margin:0;font-size:36px;line-height:1.25;font-weight:700;color:#fff}
+.sub2{position:absolute;left:84px;top:316px;width:560px;margin:0;font-size:23px;line-height:1.45;color:#cfcaf5}
+.env{position:absolute;left:84px;top:470px;display:grid;grid-template-columns:repeat(4,104px);gap:24px 26px}
+.env svg{display:block;width:104px;height:auto;overflow:visible}
+.verdict{position:absolute;left:84px;top:760px;margin:0;font-size:34px;font-weight:800;color:#7ff0e2}
+.p{position:absolute;left:84px;top:830px;margin:0;font-size:18px;color:#8e8db8}
+.hc-ex.panel{position:absolute;left:730px;top:128px;width:790px;padding:30px 30px 20px;border-radius:30px;background:rgba(11,12,32,.82);border:1px solid rgba(169,157,255,.3)}
+.panel h2{margin:0 0 8px;font-size:30px}
+.panel .lead{margin:0 0 18px;font-size:22px;line-height:1.4;color:#cfcaf5}
+.panel .hc-ex-coins .hc-ex-tt{font-size:17px}
+.panel .hc-ex-coins .hc-ex-tt.is-strong{font-size:21px}
+.panel .hc-ex-stats{margin:24px 0 10px;gap:16px}
+.panel .hc-ex-stat{padding:18px 20px}
+.panel .hc-ex-stat strong{font-size:46px}
+.panel .hc-ex-stat span{font-size:17px}
+*{animation:none !important}
+</style></head><body>
+<div id="hc-root" class="hc-ex" data-lang="en" data-base="/x"><div id="main"></div>
+<h1>Experiment</h1>
+<p class="sub">Does it really work for you?<br>Let a coin decide.</p>
+<p class="sub2">The coin picks which days get the change. The envelopes stay sealed, the result stays hidden until the end.</p>
+<div class="env"></div>
+<p class="verdict"></p>
+<p class="p">Computed on your own Nextcloud. Demo data. Not a diagnosis.</p>
+<div class="panel hc-ex"><h2></h2><p class="lead"></p><div class="slot"></div></div></div>
+<script src="../../../js/hc-i18n.js"></script><script src="../../../js/hc-i18n-experiment.js"></script><script src="../../../js/hc-core.js"></script><script src="../../../js/hc-experiment.js"></script>
+<script>
+fetch('../../../tests/frontend/experiment-demo.json').then(function (r) { return r.json(); }).then(function (res) {
+  HC.i18n.setLang('en');
+  var demo = { today: res.opened, current: null, results: [res], setup: { levers: ['alcohol'], outcomes: ['sleep_total'], lengths: [14], start: res.opened, detectable: { sleep_total: { 14: null } } } };
+  window.fetch = function () { return Promise.resolve(new Response(JSON.stringify(demo), { headers: { 'Content-Type': 'application/json' } })); };
+  HC.experiment.view(document.getElementById('main'), { errText: String });
+  setTimeout(function () {
+    var q = function (s) { return document.querySelector(s); };
+    q('.verdict').textContent = q('#main .hc-ex-hero .hc-ex-big').textContent;
+    q('.panel h2').textContent = q('#main .hc-ex-night h2').textContent;
+    q('.panel .lead').textContent = document.querySelectorAll('#main .hc-ex-hero .hc-ex-sub')[1].textContent;
+    var art = document.querySelectorAll('#main .hc-ex-art svg');
+    [0, 2, 1, 3, 1, 0, 3, 2].forEach(function (i, k) { var e = art[i].cloneNode(true); e.style.transform = 'rotate(' + [-6, 4, 5, -4, 3, -5, -3, 6][k] + 'deg)'; q('.env').appendChild(e); });
+    q('.slot').appendChild(q('#main .hc-ex-night .hc-ex-chartbox'));
+    q('.slot').appendChild(q('#main .hc-ex-stats'));
+    // draw again at the width of the picture
+    window.dispatchEvent(new Event('resize'));
+    document.body.dataset.ready = '1';
+  }, 600);
+});
+</script></body></html>

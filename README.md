@@ -17,6 +17,8 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 *All screenshots use a synthetic demo dataset (a fictional person, generated with `bin/demo-export.py`).*
 
+![Experiment: let a coin decide, then see whether it really works for you](docs/screenshots/store-experiment.png)
+
 ![Echoes: your last days have happened before, see what came next](docs/screenshots/store-echoes.png)
 
 ![Body clock: your nights on a 24-hour dial](docs/screenshots/store-clock.png)
@@ -47,6 +49,7 @@ Any watch that writes into Apple Health works. It was built and tested with a **
 
 ## Features
 
+- **Experiment** *(new in 0.18)*: test a habit on yourself. A coin picks which days get the change, envelopes and result stay sealed until the end, then an exact randomisation test shows whether chance alone could explain the difference. One deciding value chosen up front; not a diagnosis, never for changing medication.
 - **Echoes** *(new in 0.17)*: your last 3, 7 or 14 days are compared with every past stretch of up to three years; the closest ones light up on a spiral of your history, and a chart shows what your values did in the ten days after each. A look back, never a forecast ([docs](docs/ECHOES.md)).
 - **Body clock** *(new in 0.16)*: your nights on a 24-hour dial with the middle of sleep on work days and free days, social jet lag, regularity, your most active hours and a slider that shows how the rhythm moves week by week ([docs](docs/CLOCK.md)).
 - **Personal challenge** *(new in 0.15)*: pick a daily target (steps or sleep) for 7, 14 or 30 days and follow it on Today — progress, streak, today’s value, days left, with a target suggested from your last 28 days ([docs](docs/CHALLENGE.md)).
@@ -263,6 +266,7 @@ The workflow runs every Monday at 07:00 (Europe/Berlin) and after every import. 
 | POST | `/api/calendar/sync`, `/api/calendar/remove` | calendar |
 | GET/POST | `/api/chat` | ask your data |
 | GET | `/api/echoes?window=3\|7\|14` | past stretches like the last days and what followed ([docs/ECHOES.md](docs/ECHOES.md)) |
+| GET/POST/DELETE | `/api/experiment`, POST `/api/experiment/day`, `/api/experiment/open` | the coin trial: plan, envelopes up to today, results (own data only) |
 | POST | `/api/ai/request` | trigger the automation now |
 | DELETE | `/api/data` | delete all own data (and the calendar) |
 | GET/POST | `/api/measures`, DELETE `/api/measures/{id}` | blood pressure / glucose readings, manual entry (`kind` bp: `sys`, `dia`, `pulse`; glucose: `value`, `unit`, `context`; `day`, `time`) |
