@@ -801,6 +801,15 @@ class Store {
 		return $v === false || $v === null ? null : (string)$v;
 	}
 
+	/** last day with heart rate, resting heart rate or sleep, whatever channel brought it */
+	public function lastVitalDay(string $uid): ?string {
+		$q = $this->db->getQueryBuilder();
+		$q->select($q->func()->max('day'))->from('hc_day')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+			->andWhere($q->expr()->orX($q->expr()->isNotNull('hr_avg'), $q->expr()->isNotNull('resting_hr'), $q->expr()->isNotNull('sleep_total')));
+		$v = $q->executeQuery()->fetchOne();
+		return $v === false || $v === null ? null : (string)$v;
+	}
+
 	// ---- share links ----------------------------------------------------------------------------------------------
 	private static function shareRow(array $r): array {
 		return ['id' => (int)$r['id'], 'uid' => (string)$r['uid'], 'label' => $r['label'] === null ? null : (string)$r['label'],

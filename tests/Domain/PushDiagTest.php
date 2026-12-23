@@ -29,6 +29,26 @@ class PushDiagTest extends TestCase {
 		$this->assertNull(PushDiag::silent(self::NOW, null, self::NOW));
 	}
 
+	public function testCutOnlyWhenHeartRateAndSleepAreReallyMissing(): void {
+		$cut = fn (array $types, ?string $vital, ?string $export = null, int $ago = 3600) =>
+			PushDiag::cut($types, self::NOW - $ago, self::NOW, $vital, $export, '2026-12-12', 9);
+		$steps = ['steps' => 120, 'flights' => 4];
+		$this->assertTrue($cut($steps, null), 'steps only, nothing stored');
+		$this->assertTrue($cut($steps, '2026-12-09'), 'steps only, the newest heart rate or sleep is 3 days old');
+		// issue #7: the same run, but an Export.zip has heart rate and sleep up to yesterday
+		$this->assertTrue(!$cut($steps, '2026-12-11', '2026-12-11'), 'the export has the values');
+		$this->assertTrue(!$cut($steps, '2026-12-10'), 'values of the last two days, any channel');
+		$this->assertTrue(!$cut($steps, '2026-12-06', '2026-12-06'), 'weekly export: no warning between two exports');
+		$this->assertTrue($cut($steps, '2026-12-01', '2026-12-11'), 'a fresh export without heart rate and sleep does not hide it');
+		$this->assertTrue($cut($steps, '2026-11-20', '2026-11-20'), 'an old export does not hide it');
+		foreach (['heart_rate', 'resting_hr', 'sleep'] as $k) {
+			$this->assertTrue(!$cut($steps + [$k => 3], null), $k . ' arrived in the run');
+		}
+		$this->assertTrue(!$cut([], null), 'no steps: not a cut-off run');
+		$this->assertTrue(!$cut($steps, null, null, 5 * 86400), 'the shortcut is no longer in use');
+		$this->assertTrue(!PushDiag::cut($steps, null, self::NOW, null, null, '2026-12-12', 9), 'never pushed');
+	}
+
 	public function testStandInIsTheEndOfTheNewestDay(): void {
 		$tz = new \DateTimeZone('Europe/Rome');
 		$this->assertSame((new \DateTimeImmutable('2026-12-04 00:00', $tz))->getTimestamp(), PushDiag::standIn('2026-12-03', $tz));

@@ -171,6 +171,7 @@ class IngestService {
 		}
 		$this->settings->set($uid, 'ingest_last_types', json_encode($types));
 		$this->settings->set($uid, 'ingest_last', (string)$now);
+		$this->settings->set($uid, 'ingest_last_via', $android ? 'android' : 'shortcut');
 		$runSamples = ($sameRun ? (int)$this->settings->get($uid, 'ingest_last_samples', '0') : 0) + count($samples);
 		$this->settings->set($uid, 'ingest_last_samples', (string)$runSamples);
 		if (!$android && $samples !== []) {

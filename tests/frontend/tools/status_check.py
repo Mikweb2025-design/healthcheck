@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser check for the data status (issue #3): `python3 -I tests/frontend/tools/status_check.py` (needs Playwright + Chrome).
+"""Browser check for the data status (issues #3 and #7): `python3 -I tests/frontend/tools/status_check.py` (needs Playwright + Chrome).
 Opens tests/frontend/harness-records.html as the whole app shell with a fake overview. Data that arrives only through the Android sync
 (no Export.zip import) must not show the "Welcome! No data yet" banner, "Last import" must name the sync, and a user without any
 data still gets the welcome banner."""
@@ -42,6 +42,9 @@ with sync_playwright() as p:
     more = text(b, 'sync', 'more')
     check('sync only: "Last import" names the Android sync', 'via Android sync' in more)
     check('no data at all: welcome banner', 'Welcome!' in text(b, 'none', 'today'))
+    cut = text(b, 'cut', 'today')
+    check('steps-only shortcut: banner without a watch brand', 'not sending heart rate or sleep' in cut and 'Huawei' not in cut)
+    check('steps-only shortcut, values from the export: no banner', 'not sending heart rate or sleep' not in text(b, 'export', 'today'))
     b.close()
 print('status check:', 'OK' if not fails else '%d failed' % len(fails))
 sys.exit(1 if fails else 0)

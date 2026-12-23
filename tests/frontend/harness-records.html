@@ -15,7 +15,7 @@
 <body>
 <!-- Real app scripts with a fake API that serves SYNTHETIC data made by bin/demo-records.php (tests/frontend/records-demo.json).
      URL: ?theme=dark|light &lang=de|en|it|es &v=full|empty|short|quiet (which answer GET /api/records gives) &fail=1 (server error)
-          &shell=1 (the whole app shell with its tab bar; #records) &today=1 (also the entry card of the Today tab) &status=sync|none (the data status of the overview: Android sync only / no data at all) &more=1 (the entry card of the More tab) -->
+          &shell=1 (the whole app shell with its tab bar; #records) &today=1 (also the entry card of the Today tab) &status=sync|none|cut|export (the data status of the overview: Android sync only / no data at all / shortcut without heart rate and sleep / the same with an export that has them) &more=1 (the entry card of the More tab) -->
 <div id="hc-root" data-base="/apps/healthcheck" data-requesttoken="x" data-home="#" data-icon="../../img/app.svg" data-lang="en"><div id="today"></div><div id="more"></div><main id="main"></main></div>
 <script src="../../js/hc-i18n.js"></script>
 <script src="../../js/hc-i18n-090.js"></script>
@@ -60,6 +60,10 @@
           st.lastImport = null; st.newestDay = demo.full.today; st.ageDays = 0; st.stale = false;
           st.android = { paired: true, stale: false, lastAt: 1797500000, hoursSince: 2, staleHours: 36, error: null };
           st.push = { lastAt: null, tokenSet: false };
+        } else if (q.get('status') === 'cut' || q.get('status') === 'export') {
+          // issue #7: the last run of the shortcut brought only steps; "export": heart rate and sleep are there from an Export.zip
+          st.lastImport = { lastDay: demo.full.today }; st.newestDay = demo.full.today; st.ageDays = 0; st.stale = false;
+          st.push = { lastAt: 1797500000, tokenSet: true, types: { steps: 120 }, cut: q.get('status') === 'cut' };
         } else if (q.get('status') === 'none') { st.lastImport = null; st.newestDay = null; st.ageDays = null; st.stale = false; }
         return json({ hasData: true, status: st, settings: {}, range: { days: 24, from: '2026-11-13', to: demo.full.today } });
       }

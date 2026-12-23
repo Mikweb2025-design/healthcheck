@@ -172,12 +172,11 @@
       return h('div', { class: 'hc-banner hc-banner-warn' }, [h('strong', { text: t('stale_title', { days: st.ageDays }) }), h('p', { text: t('stale_text') }), btn(t('upload'), function () { root.location.hash = '#more'; })]);
     }
     if (st.pending && st.pending.length) { return h('div', { class: 'hc-banner', text: t('pending', { n: st.pending.length }) }); }
-    // the shortcut stops at the first Health type without samples: steps arrived, heart rate/sleep did not
     if (st.push && st.push.badTokenAt) {
       return h('div', { class: 'hc-banner hc-banner-warn' }, [h('strong', { text: t('push_badtoken_title', { at: HC.dateTime(st.push.badTokenAt) }) }), h('p', { text: t('push_badtoken_text') }), btn(t('go_more'), function () { root.location.hash = '#more'; })]);
     }
-    var ty = (st.push && st.push.types) || {};
-    if (ty.steps && !ty.heart_rate) {
+    // the shortcut brought steps but no heart rate or sleep, and no other channel has them (decided by the server)
+    if (st.push && st.push.cut) {
       return h('div', { class: 'hc-banner hc-banner-warn' }, [h('strong', { text: t('push_cut_title') }), h('p', { text: t('push_cut_text') })]);
     }
     return null;

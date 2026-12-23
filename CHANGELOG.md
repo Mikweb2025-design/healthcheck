@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.1 — 2026-12-23
+
+- **Fixed: "Heart rate and sleep are not arriving" although both are on the dashboard (#7).** The warning looked only at the last run of the
+  iPhone shortcut. It now also looks at the stored values: no warning when heart rate, resting heart rate or sleep are there from an Export.zip,
+  the Android sync or an earlier run, when the shortcut is no longer in use, or after an Android sync that carried only steps.
+- The text no longer assumes a Huawei watch and says where to allow the shortcut to read Health. English, German, Italian and Spanish.
+
 ## 0.18.0 — 2026-12-23
 
 - **Experiment (Selbstversuch / Esperimento / Experimento).** A real randomised experiment on yourself. Pick a change (no alcohol, no late

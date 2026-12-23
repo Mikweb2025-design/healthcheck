@@ -63,6 +63,9 @@ class DataService {
 		$dataAt = (int)$this->settings->get($uid, 'ingest_data_at', '0') ?: PushDiag::standIn($push['lastDay'], new \DateTimeZone($this->settings->tz($uid)));
 		$push['dataAt'] = $dataAt ?: null;
 		$push['silent'] = PushDiag::silent($push['lastAt'], $dataAt ?: null, $nowTs);
+		// steps came, heart rate and sleep did not, and no other channel has them either (an Android push is not a run of the shortcut)
+		$push['cut'] = $this->settings->get($uid, 'ingest_last_via') !== 'android'
+			&& PushDiag::cut((array)$push['types'], $push['lastAt'], $nowTs, $this->store->lastVitalDay($uid), $last['lastDay'] ?? null, $today, ImportService::STALE_DAYS);
 		// a push with a wrong token after the last good one: the shortcut holds an old or mistyped token
 		$bad = $this->settings->unauthPush();
 		$push['badTokenAt'] = $push['tokenSet'] && $bad > (int)$push['lastAt'] ? $bad : null;

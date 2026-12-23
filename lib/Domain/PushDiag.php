@@ -18,6 +18,9 @@ final class PushDiag {
 	/** a phone that has not pushed for this long is simply "not pushing", not "pushing empty" */
 	public const PUSHING_WITHIN_S = 3 * 86400;
 
+	/** heart rate or sleep this recent are arriving, whatever the last run of the shortcut brought */
+	public const VITALS_WITHIN_DAYS = 2;
+
 	private const SHORT = [
 		'steps' => ['de' => 'Schritte', 'en' => 'steps', 'it' => 'passi', 'es' => 'pasos'],
 		'active_energy' => ['de' => 'Energie', 'en' => 'energy', 'it' => 'energia', 'es' => 'energía'],
@@ -44,6 +47,29 @@ final class PushDiag {
 		}
 		$age = $now - $dataAt;
 		return $age > self::SILENT_AFTER_S ? ['hours' => intdiv($age, 3600)] : null;
+	}
+
+	/**
+	 * Cut-off run: the shortcut brought steps but no heart rate, resting heart rate or sleep. Only worth a warning when those values are really
+	 * missing: not when another channel (Export.zip, Android) has them, and not for a run that is long over.
+	 *
+	 * @param array<string,int> $types samples per type in the last run of the shortcut
+	 * @param string|null $vitalDay newest stored day with heart rate, resting heart rate or sleep, from any channel
+	 * @param string|null $exportDay newest day of the last Export.zip import
+	 * @param int $exportDays an export this recent counts as the user's way to deliver these values
+	 */
+	public static function cut(array $types, ?int $lastAt, int $now, ?string $vitalDay, ?string $exportDay, string $today, int $exportDays): bool {
+		if (($types['steps'] ?? 0) <= 0 || ($types['heart_rate'] ?? 0) > 0 || ($types['resting_hr'] ?? 0) > 0 || ($types['sleep'] ?? 0) > 0) {
+			return false;
+		}
+		if ($lastAt === null || $lastAt < $now - self::PUSHING_WITHIN_S) {
+			return false;
+		}
+		if ($vitalDay === null) {
+			return true;
+		}
+		$window = $exportDay !== null && $exportDay >= Insights::addDays($today, -$exportDays) ? $exportDays : self::VITALS_WITHIN_DAYS;
+		return $vitalDay < Insights::addDays($today, -$window);
 	}
 
 	/** stand-in for a missing "last data" time: the day after the newest pushed day (the push of that day may be the last one) */
