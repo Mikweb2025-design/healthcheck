@@ -120,6 +120,7 @@
     if (hash === 'records') { tab = 'records'; }
     if (hash === 'turns') { tab = 'turns'; }
     if (hash === 'clock') { tab = 'clock'; }
+    if (hash === 'echoes') { tab = 'echoes'; }
     state.tab = tab;
     Array.prototype.forEach.call(doc.querySelectorAll('.hc-tab'), function (a) { a.setAttribute('aria-selected', a.getAttribute('data-tab') === tab ? 'true' : 'false'); });
     var main = HC.clear(doc.getElementById('hc-main'));
@@ -132,6 +133,8 @@
     if (HC.turns) { HC.turns.destroy(); }
     if (HC.clockdial) { HC.clockdial.destroy(); }
     if (HC.brief) { HC.brief.destroy(); }
+    if (HC.echoes) { HC.echoes.destroy(); }
+    if (tab === 'echoes' && HC.echoes) { HC.echoes.view(main, HC.ui); return; }
     if (tab === 'records' && HC.records) { HC.records.view(main, HC.ui); return; }
     if (tab === 'turns' && HC.turns) { HC.turns.view(main, HC.ui); return; }
     if (tab === 'clock' && HC.clockdial) { HC.clockdial.view(main, HC.ui); return; }
@@ -193,6 +196,7 @@
     main.appendChild(card(t('today_title'), [rings, explain], { cls: 'hc-hero' }));
     var wb = wrappedButton(ov.years); if (wb) { main.appendChild(wb); }
     var ew = HC.warn && HC.warn.todayCard(HC.ui); if (ew) { main.appendChild(ew); }
+    if (HC.echoes) { main.appendChild(HC.echoes.entryCard()); }
     var tm = HC.replay && HC.replay.todayCard(); if (tm) { main.appendChild(tm); }
     var bm = HC.body && HC.body.todayCard(HC.ui); if (bm) { main.appendChild(bm); }
     var em = HC.emergency && HC.emergency.todayCard(HC.ui); if (em) { main.appendChild(em); }
@@ -675,6 +679,7 @@
     if (HC.emergency) { main.appendChild(HC.emergency.moreCard(HC.ui)); }
     if (HC.prevent) { main.appendChild(HC.prevent.moreCard(HC.ui)); }
     if (HC.records) { main.appendChild(HC.records.moreCard(HC.ui)); }
+    if (HC.echoes) { main.appendChild(HC.echoes.entryCard()); }
     if (HC.turns) { main.appendChild(HC.turns.moreCard(HC.ui)); }
     if (HC.clockdial) { main.appendChild(HC.clockdial.entryCard()); }
     if (HC.challenge) { main.appendChild(HC.challenge.moreCard(HC.ui)); }

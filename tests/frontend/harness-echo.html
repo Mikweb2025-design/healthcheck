@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Check - Echoes harness</title>
+<link rel="stylesheet" href="../../css/hc.css">
+<link rel="stylesheet" href="../../css/hc-turns.css">
+<link rel="stylesheet" href="../../css/hc-clock.css">
+<link rel="stylesheet" href="../../css/hc-echo.css">
+<style>
+  body.plain { padding: 12px 0 40px; }
+</style>
+</head>
+<body>
+<!-- Real app scripts with a fake API that serves SYNTHETIC data made with bin/demo-echoes.py and Domain/Echoes.php (tests/frontend/echo-demo.json).
+     URL: ?lang=de|en|it|es &v=noecho|short|few|empty|stale (default: a full history) &fail=1 &shell=1 &today=1 -->
+<div id="hc-root" data-base="/apps/healthcheck" data-requesttoken="x" data-home="#" data-icon="../../img/app.svg" data-lang="en"><div id="today"></div><div id="more"></div><main id="main"></main></div>
+<script src="../../js/hc-i18n.js"></script>
+<script src="../../js/hc-i18n-090.js"></script>
+<script src="../../js/hc-i18n-091.js"></script>
+<script src="../../js/hc-i18n-replay.js"></script>
+<script src="../../js/hc-i18n-body.js"></script>
+<script src="../../js/hc-i18n-emergency.js"></script>
+<script src="../../js/hc-i18n-records.js"></script>
+<script src="../../js/hc-i18n-brief.js"></script>
+<script src="../../js/hc-i18n-turns.js"></script>
+<script src="../../js/hc-i18n-prevent.js"></script>
+<script src="../../js/hc-i18n-clock.js"></script>
+<script src="../../js/hc-i18n-echo.js"></script>
+<script src="../../js/hc-core.js"></script>
+<script src="../../js/hc-charts.js"></script>
+<script src="../../js/hc-moon.js"></script>
+<script src="../../js/hc-impact.js"></script>
+<script src="../../js/hc-load.js"></script>
+<script src="../../js/hc-lab.js"></script>
+<script src="../../js/hc-blood.js"></script>
+<script src="../../js/hc-warn.js"></script>
+<script src="../../js/hc-replay.js"></script>
+<script src="../../js/hc-body.js"></script>
+<script src="../../js/hc-meds.js"></script>
+<script src="../../js/hc-records.js"></script>
+<script src="../../js/hc-android.js"></script>
+<script src="../../js/hc-ha.js"></script>
+<script src="../../js/hc-turns.js"></script>
+<script src="../../js/hc-clock.js"></script>
+<script src="../../js/hc-echo.js"></script>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var lang = q.get('lang') || 'en';
+  document.getElementById('hc-root').setAttribute('data-lang', lang);
+  HC.i18n.setLang(lang);
+  window.__calls = [];
+  var json = function (o, status) { return Promise.resolve(new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } })); };
+  fetch('echo-demo.json').then(function (r) { return r.json(); }).then(function (demo) {
+    var real = window.fetch.bind(window);
+    window.fetch = function (url, init) {
+      var u = String(url), method = ((init && init.method) || 'GET').toUpperCase();
+      window.__calls.push(method + ' ' + u);
+      if (/\/api\/overview/.test(u)) {
+        return json({ hasData: true, status: { today: demo.w7.today, pending: [], running: false }, settings: {}, range: { days: 24, from: '2026-11-28', to: demo.w7.today } });
+      }
+      if (/\/api\/echoes/.test(u)) {
+        if (q.get('fail') === '1') { return json({ error: 'server_error' }, 500); }
+        return json(demo[q.get('v') || 'w' + new URLSearchParams(u.split('?')[1]).get('window')]);
+      }
+      return real(url, init);
+    };
+    var ui = {
+      card: function (title, body, opts) { opts = opts || {}; return HC.h('section', { class: 'hc-card ' + (opts.cls || ''), id: opts.id || null }, [title ? HC.h('h2', { text: title }) : null].concat(body)); },
+      toast: function (msg) { window.__toasts = (window.__toasts || []).concat([msg]); },
+      errText: function (e) { return 'Error: ' + (e && e.code); }
+    };
+    if (q.get('shell') === '1') {
+      location.hash = '#' + (q.get('tab') || 'echoes');
+      var s = document.createElement('script'); s.src = '../../js/hc-app.js'; document.body.appendChild(s);
+      return;
+    }
+    document.body.classList.add('plain');
+    if (q.get('today') === '1') { document.getElementById('today').appendChild(HC.echoes.entryCard()); }
+    if (q.get('more') === '1') { document.getElementById('more').appendChild(HC.echoes.entryCard()); }
+    HC.echoes.view(document.getElementById('main'), ui);
+  });
+}());
+</script>
+</body>
+</html>

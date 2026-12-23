@@ -10,7 +10,7 @@ const app = ['hc-app.js', 'hc-charts.js', 'hc-android.js', 'hc-ha.js', 'hc-lab.j
 
 const LANGS = ['de', 'it', 'es'];
 // later feature files add their own strings to the same dictionary: they must carry every language too
-['hc-i18n-090.js', 'hc-i18n-091.js', 'hc-i18n-body.js', 'hc-i18n-prevent.js', 'hc-i18n-records.js', 'hc-i18n-brief.js', 'hc-i18n-turns.js', 'hc-i18n-challenge.js', 'hc-i18n-clock.js'].forEach((f) => { if (fs.existsSync(path.join(JS, f))) { require(path.join(JS, f)); } });
+['hc-i18n-090.js', 'hc-i18n-091.js', 'hc-i18n-body.js', 'hc-i18n-prevent.js', 'hc-i18n-records.js', 'hc-i18n-brief.js', 'hc-i18n-turns.js', 'hc-i18n-challenge.js', 'hc-i18n-clock.js', 'hc-i18n-echo.js'].forEach((f) => { if (fs.existsSync(path.join(JS, f))) { require(path.join(JS, f)); } });
 test('i18n: de/en/it/es have the same keys', () => {
   const k = (l) => Object.keys(i18n.dict[l]).sort();
   LANGS.forEach((l) => assert.deepStrictEqual(k(l), k('en'), l));

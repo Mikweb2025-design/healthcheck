@@ -111,6 +111,7 @@ return [
 		['name' => 'records#get', 'url' => '/api/records', 'verb' => 'GET'],
 		['name' => 'turns#get', 'url' => '/api/turns', 'verb' => 'GET'],
 		['name' => 'clock#get', 'url' => '/api/clock', 'verb' => 'GET'],
+		['name' => 'echo#get', 'url' => '/api/echoes', 'verb' => 'GET'],
 		['name' => 'challenge#get', 'url' => '/api/challenge', 'verb' => 'GET'],
 		['name' => 'challenge#save', 'url' => '/api/challenge', 'verb' => 'POST'],
 		['name' => 'challenge#clear', 'url' => '/api/challenge', 'verb' => 'DELETE'],

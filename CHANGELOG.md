@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.17.0 — 2026-12-23
+
+- **Echoes (Echos / Echi / Ecos).** Your last days have happened before. The app compares the last 3, 7 or 14 complete days (resting heart rate,
+  HRV, sleep, steps, blood oxygen, each against your own normal of the 56 days before) with every past stretch of up to three years. A spiral holds
+  all of them, light arcs join today to the closest five, and a chart lays your days over each echo and lets the ten days that followed run out to
+  the right, with their middle and your usual range. It says in plain words in how many echoes the value that stands out was back in its usual range,
+  shows the habit tags and workouts of those days, and every line can be checked in a table of measured values. Honest states for ordinary weeks,
+  no match, short history and gaps. A look back, not a forecast or a diagnosis. Open it from Today or More. No database change, computed when you
+  open it, never sent to an AI ([docs](docs/ECHOES.md)).
+
 ## 0.16.0 — 2026-12-22
 
 - **Body clock (Innere Uhr / Orologio interno / Reloj interno).** Your own rhythm on a glowing 24-hour dial: every night of the last four

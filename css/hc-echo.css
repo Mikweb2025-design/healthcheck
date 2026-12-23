@@ -1,0 +1,113 @@
+/* Health Check – Echoes (Echos / Echi / Ecos). The hero with the spiral is a dark night sky in both schemes; the chart and the cards
+ * use the variables of hc.css. "Now" is teal and solid, echoes are violet, their middle is amber and dashed. Motion is one-shot and off
+ * with prefers-reduced-motion. */
+.hc-ec { --ec-now: #0f8f82; --ec-echo: #6a58e0; --ec-med: #b26a00; }
+@media (prefers-color-scheme: dark) { .hc-ec { --ec-now: #3fd6c4; --ec-echo: #a99dff; --ec-med: #ffc36b; } }
+.hc-ec .hc-card { animation: none; }
+
+/* ---------- hero ---------- */
+.hc-ec .hc-ec-hero { color: #f4f2ff; border-color: rgba(169, 157, 255, .28); background: radial-gradient(520px 460px at 26% 52%, #2c2470 0%, transparent 72%), radial-gradient(600px 380px at 100% 0%, #0f3f4d 0%, transparent 70%), #0b0c20; padding: 18px; }
+.hc-ec-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.hc-ec-top h2 { margin: 0; }
+.hc-ec-win { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #b9b8dd; }
+.hc-ec-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hc-ec-chip { min-height: 36px; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.hc-ec-chip[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.hc-ec-hero .hc-ec-chip { border-color: rgba(222, 220, 255, .26); color: #e6e4ff; }
+.hc-ec-hero .hc-ec-chip[aria-pressed="true"] { background: #f4f2ff; border-color: #f4f2ff; color: #15143a; }
+.hc-ec-stage { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 26px; align-items: center; margin-top: 8px; }
+.hc-ec-sky { display: block; width: 100%; max-width: 500px; height: auto; margin: 0 auto; font-variant-numeric: tabular-nums; }
+.hc-ec-cap { margin: 4px auto 0; max-width: 380px; text-align: center; font-size: 12.5px; color: #a3a3cc; }
+.hc-ec-find { margin: 6px 0 0; font-size: 25px; line-height: 1.2; font-weight: 780; letter-spacing: -.015em; color: #fff; text-wrap: balance; }
+.hc-ec-proof { margin: 8px 0 0; color: #cfcaf5; }
+.hc-ec-note, .hc-ec-stale { margin: 12px 0 0; font-size: 12.5px; color: #a3a3cc; }
+.hc-ec-stale { color: #ffc36b; }
+.hc-ec-hero .hc-btn { background: transparent; color: #f4f2ff; border-color: rgba(222, 220, 255, .3); }
+
+.hc-ec-thread { fill: none; stroke: rgba(222, 220, 255, .13); stroke-width: 1; }
+.hc-ec-dot { fill: #8f89c9; animation: hc-ec-in .5s ease both; }
+.hc-ec-dot.is-mid { fill: #b3a8ff; }
+.hc-ec-dot.is-near { fill: #7ff0e2; filter: drop-shadow(0 0 3px #3fd6c4); }
+.hc-ec-arc { fill: none; stroke: #b3a8ff; stroke-width: 1.6; stroke-linecap: round; opacity: .75; stroke-dasharray: 1; animation: hc-ec-draw .9s var(--ease, ease) both; animation-delay: inherit; }
+.hc-ec-halo { fill: #7a66ff; opacity: .28; }
+.hc-ec-node { fill: #d9d4ff; stroke: #15143a; stroke-width: 2; }
+.hc-ec-nn { fill: #15143a; font-size: 12px; font-weight: 800; }
+.hc-ec-link { cursor: pointer; animation: hc-ec-in .4s ease both; }
+.hc-ec-link.is-dim { opacity: .28; }
+.hc-ec-link.is-sel .hc-ec-arc { stroke: #ffc36b; stroke-width: 3; opacity: 1; }
+.hc-ec-link.is-sel .hc-ec-node { fill: #ffc36b; } .hc-ec-link.is-sel .hc-ec-halo { fill: #ffc36b; }
+.hc-ec-cur { fill: none; stroke: #3fd6c4; stroke-width: 5; stroke-linecap: round; }
+.hc-ec-now { fill: #3fd6c4; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 0 7px #3fd6c4); }
+.hc-ec-nowt { fill: #7ff0e2; font-size: 16px; font-weight: 750; }
+.hc-ec-core { fill: #15143a; stroke: rgba(196, 188, 255, .35); }
+.hc-ec-big { fill: #fff; font-size: 44px; font-weight: 850; }
+.hc-ec-unit { fill: #b9b8dd; font-size: 15px; }
+.hc-ec-turn { fill: #8e8db8; font-size: 13px; }
+@keyframes hc-ec-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hc-ec-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.hc-ec-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+.hc-ec-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 7px 12px; border-radius: 14px; border: 1px solid rgba(222, 220, 255, .14); background: rgba(255, 255, 255, .045); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hc-ec-item:hover { background: rgba(255, 255, 255, .09); }
+.hc-ec-item[aria-pressed="true"] { border-color: #ffc36b; background: rgba(255, 195, 107, .12); }
+.hc-ec-no { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: #d9d4ff; color: #15143a; }
+.hc-ec-item[aria-pressed="true"] .hc-ec-no { background: #ffc36b; }
+.hc-ec-when, .hc-ec-score { display: flex; flex-direction: column; min-width: 0; font-variant-numeric: tabular-nums; }
+.hc-ec-when { flex: 1; } .hc-ec-when strong { font-size: 14px; } .hc-ec-when span, .hc-ec-score span { font-size: 12px; color: #a3a3cc; }
+.hc-ec-score { flex: none; text-align: right; } .hc-ec-score strong { font-size: 19px; line-height: 1.1; }
+
+/* ---------- chart ---------- */
+.hc-ec-next-card h2 { margin-bottom: 2px; }
+.hc-ec-next-card > p { margin: 0 0 10px; }
+.hc-ec-chartbox { width: 100%; min-width: 0; overflow: hidden; margin-top: 8px; }
+.hc-ec-chart { display: block; font-variant-numeric: tabular-nums; }
+.hc-ec-future { fill: var(--ec-echo); opacity: .055; }
+.hc-ec-band { fill: var(--ec-now); opacity: .1; }
+.hc-ec-grid { stroke: var(--line); stroke-width: 1; } .hc-ec-grid.is-zero { stroke: var(--mu); stroke-dasharray: 2 4; }
+.hc-ec-tt { fill: var(--mu); font-size: 11.5px; } .hc-ec-tt.is-strong { fill: var(--fg); font-weight: 750; }
+.hc-ec-nowline { stroke: var(--fg); stroke-width: 1.5; }
+.hc-ec-past, .hc-ec-next, .hc-ec-med, .hc-ec-mine { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.hc-ec-past { stroke: var(--ec-echo); stroke-width: 1.3; opacity: .38; }
+.hc-ec-next { stroke: var(--ec-echo); stroke-width: 1.8; opacity: .72; }
+.hc-ec-pt { fill: var(--ec-echo); opacity: .8; }
+.hc-ec-e.is-dim { opacity: .3; }
+.hc-ec-e.is-sel .hc-ec-past { opacity: .9; stroke-width: 2.4; } .hc-ec-e.is-sel .hc-ec-next { opacity: 1; stroke-width: 3; } .hc-ec-e.is-sel .hc-ec-pt { opacity: 1; }
+.hc-ec-tag { fill: var(--ec-echo); font-size: 13px; font-weight: 800; }
+.hc-ec-med { stroke: var(--ec-med); stroke-width: 3; stroke-dasharray: 7 6; }
+.hc-ec-mine { stroke: var(--ec-now); stroke-width: 3.6; }
+.hc-ec-mp { fill: var(--card); stroke: var(--ec-now); stroke-width: 2.4; }
+.hc-ec-legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--mu); }
+.hc-ec-key { display: inline-flex; align-items: center; gap: 8px; }
+.hc-ec-key i { flex: none; width: 24px; height: 0; border-top: 3.5px solid var(--ec-now); }
+.hc-ec-key.is-each i { border-top: 2px solid var(--ec-echo); }
+.hc-ec-key.is-med i { border-top: 3px dashed var(--ec-med); }
+.hc-ec-key.is-band i { height: 12px; border: 0; border-radius: 3px; background: color-mix(in srgb, var(--ec-now) 22%, transparent); }
+
+/* ---------- cards ---------- */
+.hc-ec-cards { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.hc-ec-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px 16px; min-width: 0; }
+.hc-ec-cardhead { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.hc-ec-cardhead h3 { margin: 0; flex: 1 1 auto; font-variant-numeric: tabular-nums; }
+.hc-ec-cardhead .hc-ec-no { background: var(--ec-echo); color: var(--card); }
+.hc-ec-badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); }
+.hc-ec-week { margin: 10px 0 2px; font-weight: 650; } .hc-ec-card p.hc-small { margin: 0; }
+.hc-ec-noted { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 10px 0; font-size: 13px; }
+.hc-ec-noted dt { color: var(--mu); } .hc-ec-noted dd { margin: 0; overflow-wrap: anywhere; }
+.hc-ec-more summary { cursor: pointer; font-weight: 650; font-size: 13px; min-height: 28px; }
+.hc-ec-scroll { overflow-x: auto; margin-top: 6px; }
+.hc-ec-scroll table { font-variant-numeric: tabular-nums; } .hc-ec-scroll td:first-child { white-space: nowrap; }
+.hc-ec-scroll tr.is-after td { background: color-mix(in srgb, var(--ec-echo) 8%, transparent); }
+.hc-ec-method p { margin: 8px 0 0; }
+
+@media (max-width: 760px) {
+  .hc-ec-stage { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .hc-ec-cards { grid-template-columns: minmax(0, 1fr); }
+  .hc-ec-find { font-size: 21px; }
+}
+@media (max-width: 460px) {
+  .hc-ec .hc-ec-hero { padding: 14px 12px; }
+  .hc-ec-nowt { font-size: 24px; } .hc-ec-turn { font-size: 20px; } .hc-ec-unit { font-size: 21px; } .hc-ec-nn { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-ec-dot, .hc-ec-link, .hc-ec-arc { animation: none; }
+}

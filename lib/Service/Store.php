@@ -127,6 +127,25 @@ class Store {
 		return $this->withMeasures($uid, $this->withManualWeights($uid, $out, $from, $to), $from, $to);
 	}
 
+	/** the daily values Echoes compares, without the sleep segments and the joins of days() */
+	public function metricRows(string $uid, string $from): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('day', 'resting_hr', 'hrv', 'sleep_total', 'steps', 'spo2_avg')->from('hc_day')
+			->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+			->andWhere($q->expr()->gte('day', $q->createNamedParameter($from)))->orderBy('day', 'ASC');
+		$res = $q->executeQuery();
+		$out = [];
+		while ($r = $res->fetch()) {
+			$row = ['day' => (string)$r['day']];
+			foreach (['resting_hr', 'hrv', 'sleep_total', 'steps', 'spo2_avg'] as $c) {
+				$row[$c] = $r[$c] === null ? null : (float)$r[$c];
+			}
+			$out[] = $row;
+		}
+		$res->closeCursor();
+		return $out;
+	}
+
 	/**
 	 * Daily blood pressure / glucose values come from the single readings (hc_measure) whenever a day has any: an
 	 * export, a CSV, the daily push and manual entries can each add readings to the same day, and the day shows the

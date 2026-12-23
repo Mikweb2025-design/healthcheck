@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Health Check store picture: Echoes</title>
+<!-- Spiral and chart are the real view (js/hc-echo.js) with synthetic data (tests/frontend/echo-demo.json). Render at 1600x900 in the dark colour scheme. -->
+<link rel="stylesheet" href="../../../css/hc.css"><link rel="stylesheet" href="../../../css/hc-echo.css">
+<style>
+html,body{width:1600px;height:900px;margin:0;padding:0;overflow:hidden;background:#090a1c;color:#f4f2ff}
+#hc-root{position:relative;width:1600px;height:900px;max-width:none;margin:0;padding:0;overflow:hidden;background:radial-gradient(760px 760px at 74% 50%,#2c2470 0%,transparent 72%),radial-gradient(800px 520px at 0% 100%,#0f4a52 0%,transparent 65%),#090a1c}
+#main{position:absolute;left:-3000px;width:782px}
+h1{position:absolute;left:80px;top:62px;margin:0;font-size:96px;line-height:1;font-weight:850;letter-spacing:-.045em;color:#fff}
+.sub{position:absolute;left:84px;top:180px;width:760px;margin:0;font-size:34px;line-height:1.3;font-weight:650;color:#fff}
+.sub2{position:absolute;left:84px;top:282px;width:760px;margin:0;font-size:24px;line-height:1.4;color:#cfcaf5}
+.panel{position:absolute;left:80px;top:396px;width:790px;padding:22px 20px 14px;border-radius:24px;background:rgba(20,27,35,.92);border:1px solid rgba(255,255,255,.1)}
+.panel h2{margin:0 0 6px 4px;font-size:24px}
+.panel .hc-ec-legend{font-size:15px;margin-left:4px}
+.sky{position:absolute;left:890px;top:60px;width:680px;height:680px}
+.sky .hc-ec-sky{max-width:none;width:680px;height:680px}
+.sky .hc-ec-turn{display:none}
+.cap{position:absolute;left:890px;top:772px;width:680px;margin:0;text-align:center;font-size:23px;color:#cfcaf5}
+.p{position:absolute;left:890px;top:836px;width:680px;margin:0;text-align:center;font-size:18px;color:#8e8db8}
+</style></head><body>
+<div id="hc-root" data-lang="en" data-base="/x"><div id="main"></div>
+<h1>Echoes</h1>
+<p class="sub">Your last days have happened before.<br>See what came next.</p>
+<p class="sub2"></p>
+<div class="panel hc-ec"><h2>What came next: resting heart rate</h2><div class="slot"></div></div>
+<div class="sky hc-ec"></div>
+<p class="cap">Every past week of your history, searched for days like these.</p>
+<p class="p">Computed on your own Nextcloud. Demo data. Not a forecast or diagnosis.</p></div>
+<script src="../../../js/hc-i18n.js"></script><script src="../../../js/hc-i18n-echo.js"></script><script src="../../../js/hc-core.js"></script><script src="../../../js/hc-echo.js"></script>
+<script>
+fetch('../../../tests/frontend/echo-demo.json').then(function (r) { return r.json(); }).then(function (demo) {
+  HC.i18n.setLang('en');
+  window.fetch = function () { return Promise.resolve(new Response(JSON.stringify(demo.w7), { headers: { 'Content-Type': 'application/json' } })); };
+  HC.echoes.view(document.getElementById('main'), { errText: String });
+  setTimeout(function () {
+    document.querySelector('.sub2').textContent = document.querySelector('.hc-ec-proof').textContent;
+    document.querySelector('.slot').appendChild(document.querySelector('.hc-ec-chartbox'));
+    document.querySelector('.slot').appendChild(document.querySelector('.hc-ec-legend'));
+    document.querySelector('.sky').appendChild(document.querySelector('.hc-ec-sky'));
+    document.body.dataset.ready = '1';
+  }, 600);
+});
+</script></body></html>
