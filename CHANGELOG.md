@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.18.2 — 2026-12-23
+
+- **Android sync: a corrected workout now updates the stored one (#6, thanks to @Hayqe).** A workout that was sent again, for example after the
+  calories permission was granted or a distance was fixed, used to be skipped. Activity, end, duration, distance, calories and heart rate now follow the
+  newer version, and so does the calendar event. A value the phone no longer sends is kept. Unchanged workouts are left alone, workouts from an iPhone or an import are
+  never overwritten by the Android app, and two phone apps that recorded the same workout do not overwrite each other.
+- `/api/ingest` returns `workouts_updated`.
+
 ## 0.18.1 — 2026-12-23
 
 - **Fixed: "Heart rate and sleep are not arriving" although both are on the dashboard (#7).** The warning looked only at the last run of the

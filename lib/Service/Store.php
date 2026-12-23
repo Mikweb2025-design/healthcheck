@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\HealthCheck\Service;
 
 use OCA\HealthCheck\Domain\Aggregator;
+use OCA\HealthCheck\Domain\WorkoutMerge;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -768,43 +769,34 @@ class Store {
 	}
 
 	/**
-	 * Stores workouts: an existing workout starting within 2 minutes is updated when it comes from the same source or
-	 * from an Android sync (re-sending a corrected workout replaces stale values); a workout of another source stays.
+	 * Stores workouts. One that starts within 2 minutes of a stored workout is not added again; it updates the stored one when both come from
+	 * the same source (see WorkoutMerge). Only real changes count as updated, and one call never writes the same stored workout twice:
+	 * two apps on the phone that recorded the same run do not overwrite each other, the first one stays.
+	 *
 	 * @return array{added:list<array>,updated:list<array>}
 	 */
 	public function addWorkouts(string $uid, array $workouts): array {
 		$added = [];
 		$updated = [];
+		$seen = [];
 		foreach ($workouts as $w) {
-			$q = $this->db->getQueryBuilder();
-			$q->select('*')->from('hc_workout')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
-				->andWhere($q->expr()->gte('start_ts', $q->createNamedParameter($w['start_ts'] - 120, IQueryBuilder::PARAM_INT)))
-				->andWhere($q->expr()->lte('start_ts', $q->createNamedParameter($w['start_ts'] + 120, IQueryBuilder::PARAM_INT)))
-				->orderBy('start_ts', 'ASC')->setMaxResults(1);
-			$res = $q->executeQuery();
-			$old = $res->fetch();
-			$res->closeCursor();
-			if (is_array($old)) {
-				$oldSource = (string)($old['source'] ?? '');
-				if ($oldSource !== (string)$w['source'] && !str_starts_with($oldSource, 'Health Connect · ')) {
-					continue; // a workout of another source (shortcut, import) stays as it is
-				}
-				$u = $this->db->getQueryBuilder();
-				$u->update('hc_workout')->where($u->expr()->eq('id', $u->createNamedParameter((int)$old['id'], IQueryBuilder::PARAM_INT)));
-				$u->set('day', $u->createNamedParameter((string)$w['day']));
-				$u->set('activity', $u->createNamedParameter(substr((string)$w['activity'], 0, 64)));
-				$u->set('source', $u->createNamedParameter(substr((string)$w['source'], 0, 64)));
-				$u->set('end_ts', $u->createNamedParameter((int)$w['end_ts'], IQueryBuilder::PARAM_INT));
-				$u->set('duration_min', $u->createNamedParameter((string)(float)$w['duration_min']));
-				foreach (['distance_m', 'kcal', 'hr_avg'] as $f) {
-					if (($w[$f] ?? null) !== null) {
-						$u->set($f, $u->createNamedParameter((int)$w[$f], IQueryBuilder::PARAM_INT));
+			$near = $this->workoutsNear($uid, (int)$w['start_ts']);
+			$old = WorkoutMerge::match($near, $w);
+			if ($old !== null) {
+				$set = isset($seen[$old['wkey']]) ? [] : WorkoutMerge::changes($old, $w);
+				$seen[$old['wkey']] = true;
+				if ($set !== []) {
+					$u = $this->db->getQueryBuilder();
+					$u->update('hc_workout')->where($u->expr()->eq('id', $u->createNamedParameter((int)$old['id'], IQueryBuilder::PARAM_INT)));
+					foreach ($set as $c => $v) {
+						$u->set($c, $u->createNamedParameter(is_float($v) ? (string)$v : $v, is_int($v) ? IQueryBuilder::PARAM_INT : IQueryBuilder::PARAM_STR));
 					}
+					$u->executeStatement();
+					$updated[] = $w;
 				}
-				$u->executeStatement();
-				$updated[] = $w;
 				continue;
 			}
+			$seen[$w['wkey']] = true;
 			$i = $this->db->getQueryBuilder();
 			$i->insert('hc_workout')->values([
 				'uid' => $i->createNamedParameter($uid), 'wkey' => $i->createNamedParameter($w['wkey']), 'day' => $i->createNamedParameter($w['day']),
@@ -818,6 +810,22 @@ class Store {
 			$added[] = $w;
 		}
 		return ['added' => $added, 'updated' => $updated];
+	}
+
+	/** @return list<array> stored workouts starting within 2 minutes of $start */
+	private function workoutsNear(string $uid, int $start): array {
+		$q = $this->db->getQueryBuilder();
+		$q->select('*')->from('hc_workout')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+			->andWhere($q->expr()->gte('start_ts', $q->createNamedParameter($start - WorkoutMerge::NEAR_S, IQueryBuilder::PARAM_INT)))
+			->andWhere($q->expr()->lte('start_ts', $q->createNamedParameter($start + WorkoutMerge::NEAR_S, IQueryBuilder::PARAM_INT)))
+			->orderBy('start_ts', 'ASC');
+		$res = $q->executeQuery();
+		$rows = [];
+		while ($r = $res->fetch()) {
+			$rows[] = $r;
+		}
+		$res->closeCursor();
+		return $rows;
 	}
 
 	/** last day that has any imported or pushed data */

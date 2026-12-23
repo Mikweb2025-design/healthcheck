@@ -80,7 +80,7 @@ All keys except `v` are optional; empty arrays may be omitted. Unknown keys are 
 | `samples.bloodPressure` | `sys` 60–260, `dia` 30–160 mmHg, `pulse` optional |
 | `samples.glucose` | `mgdl` or `mmol`; `meal`: `fasting`, `before_meal`, `after_meal`, `general` (Health Connect `relationToMeal`) |
 | `samples.weight` | `kg`, optional `fatPct` |
-| `samples.workouts` | `type` is the Health Connect exercise type name or a readable label (`Running`, `Walking`, `Biking`, `Swimming`, `StrengthTraining`, `Yoga`, `Hiking`, other text accepted). `distanceM`, `kcal`, `hrAvg` optional. A re-sent workout (start within ±2 min of a stored workout from the same source or from an Android source) **updates** the stored one: activity, end, duration and every non-null `distanceM`/`kcal`/`hrAvg` replace the old value, so corrected data from a later sync wins |
+| `samples.workouts` | `type` is the Health Connect exercise type name or a readable label (`Running`, `Walking`, `Biking`, `Swimming`, `StrengthTraining`, `Yoga`, `Hiking`, other text accepted). `distanceM`, `kcal`, `hrAvg` optional. A re-sent workout (start within ±2 min of a stored workout that also came from the Android app) **updates** the stored one: activity, end, duration and every non-null `distanceM`/`kcal`/`hrAvg` replace the old value, so corrected data from a later sync wins. Unchanged workouts are not counted in `workouts_updated`; workouts of another source (iPhone, import) are never touched; if two workouts of one request match the same stored one, the first counts |
 
 Time window accepted by the server: from 45 days ago to 1 hour in the future (items outside are counted in
 `rejected`). The first run of the app sends a 30 day backfill in 7-day chunks.

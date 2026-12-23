@@ -25,6 +25,8 @@ final class AndroidSync {
 	public const SYNC_HINT_SECONDS = 21600;
 
 	/** our sample type => metric shown in the freshness list */
+	/** every sample and workout of the Android app has a source that starts like this */
+	public const SOURCE_PREFIX = 'Health Connect · ';
 	public const METRICS = ['steps', 'distance', 'active_energy', 'flights', 'heart_rate', 'resting_hr', 'hrv', 'spo2', 'vo2max', 'sleep', 'weight', 'body_fat', 'blood_pressure', 'glucose', 'workouts'];
 
 	private const STAGES = [
@@ -59,7 +61,7 @@ final class AndroidSync {
 	/** "Health Connect · Pixel 8 Phone": the word Phone ranks it like any phone source (a watch source wins per hour) */
 	public static function source(?string $label): string {
 		$l = self::clean((string)$label, 40);
-		return 'Health Connect · ' . ($l === '' ? 'Android' : $l) . ' Phone';
+		return self::SOURCE_PREFIX . ($l === '' ? 'Android' : $l) . ' Phone';
 	}
 
 	private static function clean(string $s, int $max): string {

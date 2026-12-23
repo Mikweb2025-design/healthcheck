@@ -147,7 +147,7 @@ def main():
     if a.check and sent:
         st, r = post(base, token, sent[-1], a.gzip)
         print('resend newest chunk ->', st, 'stored_new=%s workouts_added=%s' % (r.get('stored_new'), r.get('workouts_added')))
-        idem = st == 200 and r.get('stored_new') == 0 and r.get('workouts_added') == 0
+        idem = st == 200 and r.get('stored_new') == 0 and r.get('workouts_added') == 0 and r.get('workouts_updated') == 0
         print('idempotent:', idem)
         ok &= idem
         for name, body, want_status, want_err in [
