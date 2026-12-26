@@ -27,6 +27,7 @@ node tests/frontend/challenge.test.js >/dev/null
 node tests/frontend/clock.test.js >/dev/null
 node tests/frontend/echo.test.js >/dev/null
 node tests/frontend/experiment.test.js >/dev/null
+node tests/frontend/ripple.test.js >/dev/null
 xmllint --noout appinfo/info.xml 2>/dev/null || true
 
 # the App Store rejects summaries longer than 128 characters

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.19.0 — 2026-12-26
+
+- **Ripples (Nachwirkung / Onda lunga / Estela).** How long does a short night stay with you? The app lays every short night, long workout, big step
+  day or evening you tagged on top of each other and shows what resting heart rate, HRV, sleep, steps and blood oxygen did in the seven days after.
+  A pond with one ring per day colours only what stands out from days picked by chance, a chart shows every single time, their middle and the chance
+  band from three days before, and each time is listed with its measured values. It says so when something was already different before, when nothing
+  is to be seen and when there are too few times. An observation, not a proof of cause and not a diagnosis. Open it from Today or Data. No database
+  change, computed when you open it, never sent to an AI ([docs](docs/RIPPLES.md)).
+
 ## 0.18.2 — 2026-12-23
 
 - **Android sync: a corrected workout now updates the stored one (#6, thanks to @Hayqe).** A workout that was sent again, for example after the

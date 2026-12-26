@@ -122,6 +122,7 @@
     if (hash === 'clock') { tab = 'clock'; }
     if (hash === 'echoes') { tab = 'echoes'; }
     if (hash === 'experiment') { tab = 'experiment'; }
+    if (hash === 'ripples') { tab = 'ripples'; }
     state.tab = tab;
     Array.prototype.forEach.call(doc.querySelectorAll('.hc-tab'), function (a) { a.setAttribute('aria-selected', a.getAttribute('data-tab') === tab ? 'true' : 'false'); });
     var main = HC.clear(doc.getElementById('hc-main'));
@@ -136,6 +137,8 @@
     if (HC.brief) { HC.brief.destroy(); }
     if (HC.echoes) { HC.echoes.destroy(); }
     if (HC.experiment) { HC.experiment.destroy(); }
+    if (HC.ripples) { HC.ripples.destroy(); }
+    if (tab === 'ripples' && HC.ripples) { HC.ripples.view(main, HC.ui); return; }
     if (tab === 'experiment' && HC.experiment) { HC.experiment.view(main, HC.ui); return; }
     if (tab === 'echoes' && HC.echoes) { HC.echoes.view(main, HC.ui); return; }
     if (tab === 'records' && HC.records) { HC.records.view(main, HC.ui); return; }
@@ -198,6 +201,7 @@
     main.appendChild(card(t('today_title'), [rings, explain], { cls: 'hc-hero' }));
     var wb = wrappedButton(ov.years); if (wb) { main.appendChild(wb); }
     var ew = HC.warn && HC.warn.todayCard(HC.ui); if (ew) { main.appendChild(ew); }
+    if (HC.ripples) { main.appendChild(HC.ripples.entryCard()); }
     if (HC.experiment) { main.appendChild(HC.experiment.entryCard()); }
     if (HC.echoes) { main.appendChild(HC.echoes.entryCard()); }
     var tm = HC.replay && HC.replay.todayCard(); if (tm) { main.appendChild(tm); }
@@ -682,6 +686,7 @@
     if (HC.emergency) { main.appendChild(HC.emergency.moreCard(HC.ui)); }
     if (HC.prevent) { main.appendChild(HC.prevent.moreCard(HC.ui)); }
     if (HC.records) { main.appendChild(HC.records.moreCard(HC.ui)); }
+    if (HC.ripples) { main.appendChild(HC.ripples.entryCard()); }
     if (HC.experiment) { main.appendChild(HC.experiment.entryCard()); }
     if (HC.echoes) { main.appendChild(HC.echoes.entryCard()); }
     if (HC.turns) { main.appendChild(HC.turns.moreCard(HC.ui)); }
