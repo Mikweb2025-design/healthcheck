@@ -1350,12 +1350,12 @@
   function years(v) { return HC.signed(v, 1) + ' ' + t('u_years_short'); }
   function factorValue(f) {
     switch (f.key) {
-      case 'vo2max': return HC.num(f.value, 1) + ' ml/kg/min' + (f.fitnessAge ? ' · ' + t('ba_fitness_age', { n: f.fitnessAge }) : '');
+      case 'vo2max': return HC.num(f.value, 1) + ' ml/kg/min' + (f.fitnessAge ? ' · ' + t('ba_fitness_age', { n: f.fitnessAge }) : '') + ' · ' + t('ba_typical', { v: HC.num(f.ref, 1) });
       case 'resting_hr': return HC.num(f.value, 0) + ' bpm';
       case 'hrv': return HC.num(f.value, 0) + ' ms · ' + t('ba_typical', { v: HC.num(f.ref, 0) + ' ms' });
       case 'sleep_duration': return HC.hm(f.value);
       case 'sleep_regularity': return '± ' + HC.num(f.value, 0) + ' min';
-      default: return HC.num(f.value, 0) + ' ' + t('u_steps');
+      default: return HC.num(f.value, 0) + ' ' + t('u_steps') + ' · ' + t('ba_daily_avg', { n: f.n });
     }
   }
   function bodyAgeCard(b) {

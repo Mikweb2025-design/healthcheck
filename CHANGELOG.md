@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.1 — 2026-12-28
+
+- **Body age says what it compares with (#10, thanks to @pulsaris-bit).** VO₂max now shows the typical value for your age next to yours, and steps are
+  labelled as the daily average with the number of days, not the steps of one workout. The calculation is unchanged.
+
 ## 0.19.0 — 2026-12-26
 
 - **Ripples (Nachwirkung / Onda lunga / Estela).** How long does a short night stay with you? The app lays every short night, long workout, big step
