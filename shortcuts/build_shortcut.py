@@ -23,9 +23,12 @@ TYPES = [
     # ever empty, everything before it has already arrived. Blood oxygen is LAST for the same reason (it was dropped
     # in 0.3.1 because an empty week killed the whole run; as the last type an empty result only loses the final
     # notification, and a 7-day window makes empty weeks rare for anyone who wears the watch at night).
-    ("steps", "Steps"), ("active_energy", "Active Calories"), ("distance", "Walking + Running Distance"), ("flights", "Flights Climbed"),
+    ("steps", "Steps"), ("distance", "Walking + Running Distance"), ("flights", "Flights Climbed"),
     # sleep and resting heart rate before heart rate: heart rate is the biggest list and was the one missing in Health.
     ("sleep", "Sleep"), ("resting_hr", "Resting Heart Rate"), ("heart_rate", "Heart Rate"), ("spo2", "Blood Oxygen"),
+    # Active energy at the very end: on some iPhones (iOS 27) reading its "Value" aborts the shortcut (issue #9). Here it
+    # can only take itself and the final notification with it.
+    ("active_energy", "Active Calories"),
 ]
 # days read per type: the watch data reaches Apple Health with a delay, a wider window avoids an empty (= blocking) search
 DAYS = {"sleep": "3", "resting_hr": "7", "heart_rate": "3", "steps": "3", "active_energy": "3", "distance": "3", "flights": "3", "spo2": "7"}

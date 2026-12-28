@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.2 — 2026-12-28
+
+- **iPhone shortcut: active energy is read last (#9, thanks to @hansano and @pulsaris-bit).** On some iPhones the shortcut aborts while reading active
+  energy, and took everything after it along (distance, floors, sleep, heart rate, blood oxygen). Those now arrive first. The abort itself can still happen;
+  then there is no final notification. **Delete the old shortcut and install it again.**
+
 ## 0.19.1 — 2026-12-28
 
 - **Body age says what it compares with (#10, thanks to @pulsaris-bit).** VO₂max now shows the typical value for your age next to yours, and steps are
