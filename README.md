@@ -1,5 +1,9 @@
 # Health Check – your private health agent inside Nextcloud
 
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=info%40daniele-michelin.com&currency_code=EUR&no_recurring=1)
+
+If this project helps you, you can support it with a **one-time donation** via PayPal (info@daniele-michelin.com). No subscription.
+
 **Health Check** turns the Apple Health data of your iPhone and watch – or the Health Connect data of an Android phone –
 into a private health dashboard and agent inside your own Nextcloud. Nothing goes to a vendor cloud: data, calendar,
 reports and AI summaries stay on your server.
