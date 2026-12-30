@@ -7,9 +7,10 @@ The shortcut collects the health samples of the last 2 days per type with "Find 
 No loop over single samples (that would take minutes for ~700 heart-rate samples).
 One Import Question, asked once when the shortcut is added: the connection line "<address>#<token>". The part after "#" is never sent
 as part of a URL; the header carries the whole line and the server picks the token out of it (Ingest::findToken).
-Run on a Mac: python3 shortcuts/build_shortcut.py"""
+Run on a Mac: python3 shortcuts/build_shortcut.py [--plus-only]"""
 import plistlib
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 
@@ -119,37 +120,71 @@ for key, hk in TYPES:
 # extracting the "notice" dictionary entry: when the server answers with a non-JSON page (e.g. the 404 HTML of a wrong,
 # pretty-URL-less address) dictionary extraction dies with "No conversion from 'Formatted text' to 'Dictionary'"
 # and kills the shortcut at the very last step (issue #5). Plain text always displays.
-add("is.workflow.actions.notification", {"WFNotificationActionTitle": "Health Check", "WFNotificationActionBody": tstring("Health Check — risposta server: ￼", (u_post, "Contents of URL"))})
+add_note = lambda u: add("is.workflow.actions.notification", {"WFNotificationActionTitle": "Health Check", "WFNotificationActionBody": tstring("Health Check — risposta server: ￼", (u, "Contents of URL"))})
 
-wf = {
-    "WFWorkflowClientVersion": "2607.0.2",
-    "WFWorkflowMinimumClientVersion": 900,
-    "WFWorkflowMinimumClientVersionString": "900",
-    "WFWorkflowIcon": {"WFWorkflowIconStartColor": 4282601983, "WFWorkflowIconGlyphNumber": 59511},
-    "WFWorkflowImportQuestions": [
-        {"ActionIndex": 0, "Category": "Parameter", "ParameterKey": "WFTextActionText", "DefaultValue": "",
-         "Text": "Health Check: paste the copied line here / kopierte Zeile hier einfügen / incolla qui la riga copiata / pega aquí la línea copiada (https://…#hc_…)"},
-    ],
-    "WFWorkflowTypes": [],
-    "WFWorkflowInputContentItemClasses": [],
-    "WFWorkflowHasShortcutInputVariables": False,
-    "WFWorkflowHasOutputFallback": False,
-    "WFWorkflowOutputContentItemClasses": [],
-    "WFQuickActionSurfaces": [],
-    "WFWorkflowActions": actions,
-}
-unsigned = HERE / "Health-Check-Invio.unsigned.shortcut"
-signed = HERE / "Health-Check-Invio.shortcut"
-with open(unsigned, "wb") as f:
-    plistlib.dump(wf, f, fmt=plistlib.FMT_BINARY)
-print(len(actions), "actions ->", unsigned)
-# `shortcuts sign` fails with "The file doesn't exist" when the output is already there: sign next to it, then replace
-fresh = HERE / "fresh.shortcut"
-fresh.unlink(missing_ok=True)
-r = subprocess.run(["shortcuts", "sign", "--mode", "anyone", "--input", str(unsigned), "--output", str(fresh)], capture_output=True, text=True)
-print("sign:", r.returncode, r.stdout.strip(), r.stderr.strip()[:500])
-if r.returncode == 0:
-    fresh.chmod(0o644)
-    fresh.replace(signed)
-    unsigned.unlink()
-    print(signed, signed.stat().st_size, "bytes")
+
+def workouts():
+    """Health Check Plus: Shortcuts has no action that reads workouts, so the free open source app Pulse Commit (github.com/gaiverrr/pulsecommit)
+    hands them over, one day per call. Everything goes into ONE request (the server allows 60 per hour). Last on purpose: without the app or
+    its consent the run stops here, after everything else has been sent."""
+    group = uid()
+    add("is.workflow.actions.repeat.count", {"GroupingIdentifier": group, "WFControlFlowMode": 0, "WFRepeatCount": 7})
+    var = {"Value": {"Type": "Variable", "VariableName": "Repeat Index"}, "WFSerializationType": "WFTextTokenAttachment"}
+    u_n = add("is.workflow.actions.math", {"WFInput": var, "WFMathOperation": "-", "WFMathOperand": 1})
+    now = {"Value": {"string": OBJ, "attachmentsByRange": {"{0, 1}": {"Type": "CurrentDate"}}}, "WFSerializationType": "WFTextTokenString"}
+    u_day = add("is.workflow.actions.adjustdate", {"WFDate": now, "WFAdjustOperation": "Subtract",
+                "WFDuration": {"Value": {"Unit": "days", "Magnitude": out(u_n, "Calculation Result")}, "WFSerializationType": "WFQuantityFieldValue"}})
+    # the date must be a text token: as a plain attachment it arrives empty (checked on iOS 27.3)
+    add("app.pulsecommit.GetHealthDataIntent", {
+        "AppIntentDescriptor": {"TeamIdentifier": "BDV4JKBRYU", "BundleIdentifier": "app.pulsecommit", "Name": "Pulse Commit", "AppIntentIdentifier": "GetHealthDataIntent"},
+        "day": "date", "date": tstring(OBJ, (u_day, "Adjusted Date")), "output": "summaryJSON"})
+    u_all = add("is.workflow.actions.repeat.count", {"GroupingIdentifier": group, "WFControlFlowMode": 2})
+    u_txt = add("is.workflow.actions.text.combine", {"text": token(u_all, "Repeat Results"), "WFTextSeparator": "New Lines", "CustomOutputName": "workout_days"})
+    return post([("client", tstring("shortcut-7")), ("token", tstring(OBJ, (u_url, "Health Check URL"))), ("workout_days", tstring(OBJ, (u_txt, "workout_days")))])
+
+
+def workflow(acts):
+    return {
+        "WFWorkflowClientVersion": "2607.0.2",
+        "WFWorkflowMinimumClientVersion": 900,
+        "WFWorkflowMinimumClientVersionString": "900",
+        "WFWorkflowIcon": {"WFWorkflowIconStartColor": 4282601983, "WFWorkflowIconGlyphNumber": 59511},
+        "WFWorkflowImportQuestions": [
+            {"ActionIndex": 0, "Category": "Parameter", "ParameterKey": "WFTextActionText", "DefaultValue": "",
+             "Text": "Health Check: paste the copied line here / kopierte Zeile hier einfügen / incolla qui la riga copiata / pega aquí la línea copiada (https://…#hc_…)"},
+        ],
+        "WFWorkflowTypes": [],
+        "WFWorkflowInputContentItemClasses": [],
+        "WFWorkflowHasShortcutInputVariables": False,
+        "WFWorkflowHasOutputFallback": False,
+        "WFWorkflowOutputContentItemClasses": [],
+        "WFQuickActionSurfaces": [],
+        "WFWorkflowActions": acts,
+    }
+
+
+def build(name, acts):
+    unsigned = HERE / (name + ".unsigned.shortcut")
+    signed = HERE / (name + ".shortcut")
+    with open(unsigned, "wb") as f:
+        plistlib.dump(workflow(acts), f, fmt=plistlib.FMT_BINARY)
+    print(len(acts), "actions ->", unsigned)
+    # `shortcuts sign` fails with "The file doesn't exist" when the output is already there: sign next to it, then replace
+    fresh = HERE / "fresh.shortcut"
+    fresh.unlink(missing_ok=True)
+    r = subprocess.run(["shortcuts", "sign", "--mode", "anyone", "--input", str(unsigned), "--output", str(fresh)], capture_output=True, text=True)
+    print("sign:", r.returncode, r.stdout.strip(), r.stderr.strip()[:500])
+    if r.returncode == 0:
+        fresh.chmod(0o644)
+        fresh.replace(signed)
+        unsigned.unlink()
+        print(signed, signed.stat().st_size, "bytes")
+
+
+common = list(actions)
+if "--plus-only" not in sys.argv:
+    add_note(u_post)
+    build("Health-Check-Invio", actions)
+    actions[:] = common
+add_note(workouts())
+build("Health-Check-Plus", actions)

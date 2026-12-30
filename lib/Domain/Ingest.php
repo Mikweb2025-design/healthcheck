@@ -393,7 +393,51 @@ final class Ingest {
 		return $t === '' ? 'Other' : mb_substr((string)preg_replace('/[^\pL\pN]+/u', '', ucwords($t)), 0, 60);
 	}
 
+	/** days of workouts in one text: only the shortcut "Health Check Plus" sends this field */
+	public static function hasWorkoutDays(array $p): bool {
+		return is_string($p['workout_days'] ?? null);
+	}
+
+	/** activity names of the day summary that are not simply the HealthKit name in snake case */
+	private const DAY_NAMES = ['outdoor_run' => 'Running', 'indoor_run' => 'Running', 'outdoor_cycling' => 'Cycling', 'indoor_cycling' => 'Cycling'];
+
+	/**
+	 * Apple Shortcuts cannot read workouts. "Health Check Plus" gets them from the action "Get Health Data" of the free app Pulse Commit:
+	 * one JSON object per day, joined with new lines. Only the workouts are taken, everything else is read by the shortcut itself.
+	 */
+	private static function dayWorkouts(string $text, \DateTimeZone $tz): array {
+		$out = [];
+		foreach (preg_split('/(?<=\})[ \t\r]*\n\s*(?=\{)/', trim($text)) ?: [] as $day) {
+			$day = json_decode($day, true);
+			foreach (is_array($day) && is_array($day['workouts'] ?? null) ? $day['workouts'] : [] as $w) {
+				if (!is_array($w)) {
+					continue;
+				}
+				$s = self::date($w['start_date'] ?? null, $tz);
+				$e = self::date($w['end_date'] ?? null, $tz);
+				if ($s === null || $e === null || $e <= $s || $e - $s > 24 * 3600) {
+					continue;
+				}
+				$num = static fn (string $k, float $max): ?float => is_numeric($w[$k] ?? null) && $w[$k] > 0 && $w[$k] <= $max ? (float)$w[$k] : null;
+				$name = is_string($w['type'] ?? null) ? trim($w['type']) : '';
+				$type = self::DAY_NAMES[$name] ?? mb_substr((string)preg_replace('/[^\pL\pN]+/u', '', ucwords($name, '_ ')), 0, 60);
+				$sec = $num('duration_seconds', 86400);
+				$m = $num('distance_meters', 2000000);
+				$km = $num('distance_km', 2000);
+				$kcal = $num('active_energy_kcal', 20000);
+				$hr = $num('avg_hr', 260);
+				$out[] = ['activity' => $type === '' ? 'Other' : $type, 'source' => (is_string($w['source_name'] ?? null) ? mb_substr(trim($w['source_name']), 0, 64) : '') ?: 'iPhone',
+					'start_ts' => $s, 'end_ts' => $e, 'duration_min' => round(($sec ?? $e - $s) / 60, 1),
+					'distance_m' => $m !== null ? round($m) : ($km === null ? null : round($km * 1000)), 'kcal' => $kcal === null ? null : round($kcal), 'hr_avg' => $hr === null ? null : (int)round($hr)];
+			}
+		}
+		return $out;
+	}
+
 	private static function workouts(array $p, \DateTimeZone $tz): array {
+		if (self::hasWorkoutDays($p)) {
+			return self::dayWorkouts($p['workout_days'], $tz);
+		}
 		$list = is_array($p['workouts'] ?? null) ? $p['workouts'] : [];
 		if (isset($p['workout_starts'])) {
 			$starts = self::lines($p['workout_starts']);

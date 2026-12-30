@@ -774,6 +774,7 @@
         HC.clear(tokOut).appendChild(h('div', { class: 'hc-banner hc-banner-info' }, [
           h('strong', { text: t('push_line_once') }), h('code', { class: 'hc-secret', text: line }), copyBtn(line),
           h('p', { text: t('push_line_then') }), h('a', { class: 'hc-btn hc-btn-primary', href: base + '/shortcut', text: t('push_install') }),
+          h('p', { text: t('push_plus_or') }), h('a', { class: 'hc-btn', href: base + '/shortcut?plus=1', text: t('push_plus_install') }),
           h('details', { class: 'hc-how' }, [h('summary', { text: t('push_token_only') }), h('code', { class: 'hc-secret', text: r.token }), copyBtn(r.token)])]));
         p.tokenSet = true;
       }, function (e) { toast(errText(e), true); });
@@ -793,6 +794,8 @@
       h('p', { class: 'hc-muted', text: t('push_install_hint') }),
       h('details', { class: 'hc-how' }, [h('summary', { text: t('push_how_install') }), steps('push_i', 5)]),
       h('details', { class: 'hc-how' }, [h('summary', { text: t('push_how_auto') }), steps('push_a', 6), h('p', { class: 'hc-muted', text: t('push_locked') })]),
+      h('details', { class: 'hc-how', id: 'hc-push-plus' }, [h('summary', { text: t('push_how_plus') }), h('p', { class: 'hc-muted', text: t('push_p_why') }),
+        h('p', {}, [h('a', { class: 'hc-btn', href: 'https://apps.apple.com/app/id6830329627', target: '_blank', rel: 'noopener noreferrer', text: t('push_p_get') })]), steps('push_p', 5), h('p', { class: 'hc-muted', text: t('push_p_old') })]),
       h('details', { class: 'hc-how' }, [h('summary', { text: t('push_how_manual') }), steps('push_m', 9), h('p', { class: 'hc-muted', text: t('push_keys') })])
     ], { id: 'hc-push' });
   }

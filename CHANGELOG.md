@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.0 — 2026-12-30
+
+- **Workouts with the shortcut: "Health Check Plus".** Apple Shortcuts cannot read workouts. The new second shortcut does everything "Health Check iPhone" does
+  and gets the workouts of the last 7 days (type, times, distance, energy, average heart rate) through the action "Get Health Data" of the free open source app
+  Pulse Commit (third party, needed on the iPhone). Setup under *Data → Automatic push*. "Health Check iPhone" stays as it is and needs no app.
+
 ## 0.21.1 — 2026-12-30
 
 - **The iPhone shortcut is now called "Health Check iPhone".** Copies with the old name stay on the phone when iOS offers "Replace", and the old one was started

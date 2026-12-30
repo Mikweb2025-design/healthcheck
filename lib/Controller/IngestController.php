@@ -173,11 +173,12 @@ class IngestController extends Controller {
 	/** the signed shortcut file */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
-	public function shortcut(): Response {
-		$f = dirname(__DIR__, 2) . '/shortcuts/Health-Check-Invio.shortcut';
+	public function shortcut(string $plus = ''): Response {
+		// "Health Check Plus" also sends workouts; it needs the free app Pulse Commit on the iPhone
+		$f = dirname(__DIR__, 2) . '/shortcuts/' . ($plus === '1' ? 'Health-Check-Plus' : 'Health-Check-Invio') . '.shortcut';
 		if (!is_file($f)) {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
-		return new DataDownloadResponse((string)file_get_contents($f), 'Health Check iPhone.shortcut', 'application/octet-stream');
+		return new DataDownloadResponse((string)file_get_contents($f), $plus === '1' ? 'Health Check Plus.shortcut' : 'Health Check iPhone.shortcut', 'application/octet-stream');
 	}
 }

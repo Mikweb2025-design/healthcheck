@@ -29,6 +29,7 @@ final class PushDiag {
 		'sleep' => ['de' => 'Schlaf', 'en' => 'sleep', 'it' => 'sonno', 'es' => 'sueño'],
 		'resting_hr' => ['de' => 'Ruhepuls', 'en' => 'resting HR', 'it' => 'battito a riposo', 'es' => 'FC en reposo'],
 		'heart_rate' => ['de' => 'Puls', 'en' => 'heart rate', 'it' => 'battito', 'es' => 'pulso'],
+		'workout' => ['de' => 'Trainings', 'en' => 'workouts', 'it' => 'allenamenti', 'es' => 'entrenamientos'],
 		'spo2' => ['de' => 'Blutsauerstoff', 'en' => 'blood oxygen', 'it' => 'ossigeno', 'es' => 'oxígeno'],
 	];
 

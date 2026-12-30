@@ -25,6 +25,9 @@ use Psr\Log\LoggerInterface;
  * re-aggregated with the same Aggregator as the zip import.
  */
 class IngestService {
+	/** workouts of "Health Check Plus": a workout is a single row, so a longer look back does no harm */
+	private const WORKOUT_MAX_AGE_DAYS = 400;
+
 	public function __construct(
 		private IConfig $config,
 		private Settings $settings,
@@ -152,8 +155,9 @@ class IngestService {
 			$this->store->saveMeasures($uid, array_values(array_filter($agg->measurements(), fn ($m) => isset($days[$m['day']]))), null, null, $now);
 		}
 		$workouts = [];
+		$workoutAge = !$android && Ingest::hasWorkoutDays($payload) ? self::WORKOUT_MAX_AGE_DAYS : $maxAge;
 		foreach ($p['workouts'] as $w) {
-			if ($w['start_ts'] > $now + 3600 || $w['start_ts'] < $now - $maxAge * 86400) {
+			if ($w['start_ts'] > $now + 3600 || $w['start_ts'] < $now - $workoutAge * 86400) {
 				$p['rejected']++;
 				continue;
 			}
@@ -170,6 +174,9 @@ class IngestService {
 		$types = $sameRun ? (json_decode($this->settings->get($uid, 'ingest_last_types', '{}'), true) ?: []) : [];
 		foreach ($samples as $s) {
 			$types[$s['type']] = ($types[$s['type']] ?? 0) + 1;
+		}
+		if (!$android && $workouts !== []) {
+			$types['workout'] = ($types['workout'] ?? 0) + count($workouts);
 		}
 		$this->settings->set($uid, 'ingest_last_types', json_encode($types));
 		$this->settings->set($uid, 'ingest_last', (string)$now);

@@ -227,7 +227,13 @@ add a personal automation: *Alarm → When the alarm is stopped → Run immediat
 release Health data while the phone is locked, so unlock soon after or add a second automation when an app is opened.
 The app also contains a step-by-step guide to build the shortcut by hand. Payload: flat JSON with
 `<type>_values|_starts|_ends|_units|_sources` (newline separated), or `samples: [{type, value, unit, start, end, source}]`.
-Regenerate and sign the file on a Mac with `python3 shortcuts/build_shortcut.py`.
+
+**Workouts:** Shortcuts has no action that reads them. The second shortcut **Health Check Plus**
+(`shortcuts/Health-Check-Plus.shortcut`) does the same and adds the workouts of the last 7 days, read by the action
+*Get Health Data* of the free open source app [Pulse Commit](https://github.com/gaiverrr/pulsecommit) (third party).
+They are sent as `workout_days`: the day summaries of that app, joined with new lines; the server takes only the workouts.
+
+Regenerate and sign the files on a Mac with `python3 shortcuts/build_shortcut.py`.
 
 ## Installation
 

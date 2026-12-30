@@ -146,4 +146,23 @@ class IngestTest extends TestCase {
 		$this->assertSame(31.0, round((float)Aggregator::normalize('active_kcal', (float)$by['active_energy']['value'], $by['active_energy']['unit']), 3));
 		$this->assertSame(0.98, Aggregator::normalize('spo2', (float)$by['spo2']['value'], $by['spo2']['unit']));
 	}
+
+	public function testWorkoutDaysOfHealthCheckPlus(): void {
+		$day = static fn (string $d, array $w): string => json_encode(['date' => $d, 'metrics' => ['steps' => ['total' => 5000]], 'workouts' => $w, 'state_of_mind' => []], JSON_PRETTY_PRINT);
+		$text = $day('2026-12-30', [
+			['id' => 'a', 'type' => 'outdoor_run', 'start_date' => '2026-12-30T07:00:00Z', 'end_date' => '2026-12-30T07:50:00Z', 'duration_minutes' => 45, 'duration_seconds' => 2730.0, 'distance_km' => 8.04,
+				'distance_meters' => 8041.6, 'active_energy_kcal' => 412.3, 'avg_hr' => 151.2, 'source_name' => 'HUAWEI Health'],
+			['id' => 'b', 'type' => 'functional_strength_training', 'start_date' => '2026-12-30T09:00:00Z', 'end_date' => '2026-12-30T09:30:00Z', 'duration_minutes' => 30],
+		]) . "\n" . $day('2026-12-29', []) . "\n" . $day('2026-12-28', [
+			['type' => 'high_intensity_interval_training', 'start_date' => '2026-12-28T09:00:00Z', 'end_date' => '2026-12-28T09:20:00Z', 'distance_km' => -1, 'avg_hr' => 'x'],
+			['type' => 'yoga', 'start_date' => '2026-12-28T09:00:00Z', 'end_date' => '2026-12-28T08:00:00Z'], 7]);
+		$r = Ingest::parse(['client' => 'shortcut-7', 'token' => 'x', 'workout_days' => $text], new \DateTimeZone('Europe/Berlin'));
+		$this->assertSame([], $r['samples']);
+		$this->assertCount(3, $r['workouts']);
+		$w = $r['workouts'][0];
+		$this->assertSame(['Running', 'HUAWEI Health', 45.5, 8042.0, 412.0, 151], [$w['activity'], $w['source'], $w['duration_min'], $w['distance_m'], $w['kcal'], $w['hr_avg']]);
+		$this->assertSame(['FunctionalStrengthTraining', 'iPhone'], [$r['workouts'][1]['activity'], $r['workouts'][1]['source']]);
+		$this->assertSame(['HighIntensityIntervalTraining', null, null], [$r['workouts'][2]['activity'], $r['workouts'][2]['distance_m'], $r['workouts'][2]['hr_avg']]);
+		$this->assertSame([], Ingest::parse(['workout_days' => ''], new \DateTimeZone('UTC'))['workouts']);
+	}
 }
