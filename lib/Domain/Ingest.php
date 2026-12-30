@@ -450,6 +450,11 @@ final class Ingest {
 		return preg_match('/hc_[A-Za-z0-9]{45}(?=hc_|[^A-Za-z0-9]|$)/', $raw, $m) === 1 ? $m[0] : null;
 	}
 
+	/** one text field of a JSON body that is not trusted yet: found without decoding the (possibly large) body */
+	public static function peek(string $body, string $key): string {
+		return preg_match('/"' . preg_quote($key, '/') . '"\s*:\s*"([^"]{0,600})"/', $body, $m) === 1 ? str_replace('\\/', '/', $m[1]) : '';
+	}
+
 	/** token: 48 random chars; only the sha256 is stored */
 	public static function tokenHash(string $token): string {
 		return hash('sha256', 'hc-ingest|' . $token);

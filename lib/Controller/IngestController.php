@@ -43,11 +43,18 @@ class IngestController extends Controller {
 		if ($token === '' && preg_match('/^Bearer\s+(\S+)$/i', (string)$this->request->getHeader('Authorization'), $m)) {
 			$token = $m[1];
 		}
+		$client = '';
+		if (Ingest::findToken($token) === null && !$this->isAndroid(null) && $this->request->getMethod() === 'POST') {
+			// the shortcut sends its line in the body too
+			$raw = (string)file_get_contents('php://input', false, null, 0, Ingest::MAX_BYTES + 1);
+			$client = Ingest::peek($raw, 'client');
+			$token = Ingest::peek($raw, 'token') ?: $token;
+		}
 		$uid = $token === '' ? null : $this->ingest->userOf($token);
 		if ($uid === null) {
 			$this->settings->unauthPush(time());
 			// the shortcut shows the raw answer: say first what is wrong with the token field (only its form, never whether a token exists)
-			$body = $this->isAndroid(null) ? [] : ['notice' => PushDiag::tokenNotice((string)$this->request->getHeader('Accept-Language'), $token)];
+			$body = $this->isAndroid(null) ? [] : ['notice' => PushDiag::tokenNotice((string)$this->request->getHeader('Accept-Language'), $token, $client)];
 			$r = new JSONResponse($body + ['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 			$r->throttle(['action' => 'hc_ingest']);
 			return $r;
@@ -171,6 +178,6 @@ class IngestController extends Controller {
 		if (!is_file($f)) {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
-		return new DataDownloadResponse((string)file_get_contents($f), 'Health Check – Invio.shortcut', 'application/octet-stream');
+		return new DataDownloadResponse((string)file_get_contents($f), 'Health Check iPhone.shortcut', 'application/octet-stream');
 	}
 }

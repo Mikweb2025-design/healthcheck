@@ -219,11 +219,11 @@ automation app POST to `/api/ingest` every day. Step by step, the CSV format and
 
 ## Daily push from the iPhone (Apple Shortcuts)
 
-A web app cannot read HealthKit. The shortcut **Health Check – Invio** (`shortcuts/Health-Check-Invio.shortcut`, also
+A web app cannot read HealthKit. The shortcut **Health Check iPhone** (`shortcuts/Health-Check-Invio.shortcut`, also
 downloadable in the app under *Data → Automatic push*) reads the last 2 days with *Find Health Samples* and posts them to
 `/apps/healthcheck/api/ingest` with the personal token (header `X-HC-Token`). Create the token in the app (shown once),
 add the shortcut on the iPhone (it asks for the address and the token), run it once by hand to allow Health access, then
-add a personal automation: *Alarm → When the alarm is stopped → Run immediately → Health Check – Invio*. iOS does not
+add a personal automation: *Alarm → When the alarm is stopped → Run immediately → Health Check iPhone*. iOS does not
 release Health data while the phone is locked, so unlock soon after or add a second automation when an app is opened.
 The app also contains a step-by-step guide to build the shortcut by hand. Payload: flat JSON with
 `<type>_values|_starts|_ends|_units|_sources` (newline separated), or `samples: [{type, value, unit, start, end, source}]`.

@@ -105,4 +105,16 @@ class PushDiagTest extends TestCase {
 		}
 		$this->assertStringContainsString('6 Zeichen', PushDiag::tokenNotice('de-DE', 'hc_abc'));
 	}
+
+	public function testOldShortcutIsNamedAndTheBodyCarriesTheLine(): void {
+		$t = 'hc_' . str_repeat('aB3', 15);
+		$body = json_encode(['steps_values' => "1\n2", 'token' => 'https://x.org/apps/healthcheck/api/ingest#' . $t, 'client' => 'shortcut-7']);
+		$this->assertSame($t, Ingest::findToken(Ingest::peek($body, 'token')));
+		$this->assertSame('shortcut-7', Ingest::peek($body, 'client'));
+		$this->assertSame('', Ingest::peek('{"client":7}', 'client'));
+		foreach (['de', 'en', 'it', 'es'] as $l) {
+			$this->assertStringContainsString('Health Check iPhone', PushDiag::tokenNotice($l, '', 'shortcut-5'));
+			$this->assertStringNotContainsString('Health Check iPhone', PushDiag::tokenNotice($l, '', 'shortcut-7'));
+		}
+	}
 }

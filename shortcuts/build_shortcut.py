@@ -93,7 +93,8 @@ def post(items):
 
 for key, hk in TYPES:
     # no "v": that key marks the Android companion payload (the server now ignores it next to the flat columns, older servers did not)
-    json_items = [("client", tstring("shortcut-6"))]
+    # the line goes along in the body too: a request whose header got lost still finds its user
+    json_items = [("client", tstring("shortcut-7")), ("token", tstring(OBJ, (u_url, "Health Check URL")))]
     u_find = add("is.workflow.actions.filter.health.quantity", {
         "WFContentItemFilter": {"Value": {"WFActionParameterFilterPrefix": 1, "WFContentPredicateBoundedDate": False, "WFActionParameterFilterTemplates": [
             {"Bounded": True, "Property": "Type", "Operator": 4, "Removable": False,

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.1 — 2026-12-30
+
+- **The iPhone shortcut is now called "Health Check iPhone".** Copies with the old name stay on the phone when iOS offers "Replace", and the old one was started
+  by mistake. Delete every "Health Check – Invio". If an old shortcut is refused, its notification now says that it is the old one.
+- The shortcut sends its connection line in the body as well as in the header, so a lost header no longer loses the push.
+
 ## 0.21.0 — 2026-12-30
 
 - **iPhone shortcut: one line to paste instead of two.** The app shows address and token as one line, and the install button right below it. The shortcut asks a

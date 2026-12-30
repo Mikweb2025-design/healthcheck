@@ -32,8 +32,8 @@ final class PushDiag {
 		'spo2' => ['de' => 'Blutsauerstoff', 'en' => 'blood oxygen', 'it' => 'ossigeno', 'es' => 'oxígeno'],
 	];
 
-	/** version of the shortcut that ships with the app ("client": "shortcut-6"); raise it together with shortcuts/build_shortcut.py */
-	public const SHORTCUT_VERSION = 6;
+	/** version of the shortcut that ships with the app ("client": "shortcut-7"); raise it together with shortcuts/build_shortcut.py */
+	public const SHORTCUT_VERSION = 7;
 
 	/**
 	 * Silent phone: pushes keep arriving after the last one that carried samples.
@@ -89,10 +89,17 @@ final class PushDiag {
 	}
 
 	/** the text the shortcut shows when the server refuses the token; the user is unknown, so the language comes from the request */
-	public static function tokenNotice(string $acceptLanguage, string $raw): string {
+	public static function tokenNotice(string $acceptLanguage, string $raw, string $client = ''): string {
 		$lang = strtolower(substr(trim($acceptLanguage), 0, 2));
 		$lang = isset(self::SHORT['steps'][$lang]) ? $lang : 'en';
 		$n = mb_strlen(trim($raw));
+		if (self::outdated($client)) {
+			// several copies with the same name are easily left on the phone and the old one is started
+			return '✗ ' . [
+				'de' => 'Alter Kurzbefehl gestartet: löschen und „Health Check iPhone“ starten.', 'en' => 'Old shortcut started: delete it and run “Health Check iPhone”.',
+				'it' => 'È partito il comando vecchio: eliminalo e avvia «Health Check iPhone».', 'es' => 'Se inició el atajo antiguo: bórralo y ejecuta «Health Check iPhone».',
+			][$lang];
+		}
 		return '✗ ' . [
 			'empty' => ['de' => 'Token fehlt: Das zweite Textfeld im Kurzbefehl ist leer.', 'en' => 'Token missing: the second text field of the shortcut is empty.',
 				'it' => 'Token mancante: il secondo campo di testo del comando è vuoto.', 'es' => 'Falta el token: el segundo campo de texto del atajo está vacío.'],
