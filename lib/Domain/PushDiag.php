@@ -29,7 +29,11 @@ final class PushDiag {
 		'sleep' => ['de' => 'Schlaf', 'en' => 'sleep', 'it' => 'sonno', 'es' => 'sueño'],
 		'resting_hr' => ['de' => 'Ruhepuls', 'en' => 'resting HR', 'it' => 'battito a riposo', 'es' => 'FC en reposo'],
 		'heart_rate' => ['de' => 'Puls', 'en' => 'heart rate', 'it' => 'battito', 'es' => 'pulso'],
+		'spo2' => ['de' => 'Blutsauerstoff', 'en' => 'blood oxygen', 'it' => 'ossigeno', 'es' => 'oxígeno'],
 	];
+
+	/** version of the shortcut that ships with the app ("client": "shortcut-4"); raise it together with shortcuts/build_shortcut.py */
+	public const SHORTCUT_VERSION = 4;
 
 	/**
 	 * Silent phone: pushes keep arriving after the last one that carried samples.
@@ -72,6 +76,11 @@ final class PushDiag {
 		return $vitalDay < Insights::addDays($today, -$window);
 	}
 
+	/** a shortcut from an earlier app version; hand-built ones without a version are left alone */
+	public static function outdated(string $client): bool {
+		return preg_match('/^shortcut-(\d+)$/', trim($client), $m) === 1 && (int)$m[1] < self::SHORTCUT_VERSION;
+	}
+
 	/** stand-in for a missing "last data" time: the day after the newest pushed day (the push of that day may be the last one) */
 	public static function standIn(?string $lastDay, \DateTimeZone $tz): ?int {
 		if ($lastDay === null || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $lastDay)) {
@@ -85,8 +94,9 @@ final class PushDiag {
 	 * The text the shortcut shows when a run is over.
 	 *
 	 * @param array<string,int> $types samples per type in this run
+	 * @param string $client "client" of the payload: an installed shortcut never updates itself, so an old one is told to be replaced
 	 */
-	public static function notice(string $lang, int $samples, array $types): string {
+	public static function notice(string $lang, int $samples, array $types, string $client = ''): string {
 		$lang = isset(self::SHORT['steps'][$lang]) ? $lang : 'en';
 		if ($samples > 0) {
 			$parts = [];
@@ -99,7 +109,12 @@ final class PushDiag {
 				'de' => '✓ %d Messwerte gesendet', 'en' => '✓ %d samples sent',
 				'it' => '✓ %d misure inviate', 'es' => '✓ %d mediciones enviadas',
 			][$lang];
-			return sprintf($head, $samples) . ($parts === [] ? '' : ': ' . implode(', ', $parts));
+			return sprintf($head, $samples) . ($parts === [] ? '' : ': ' . implode(', ', $parts)) . (self::outdated($client) ? [
+				'de' => ' · Alter Kurzbefehl: bitte in Health Check neu installieren (Daten → Automatische Übertragung).',
+				'en' => ' · Old shortcut: please install it again from Health Check (Data → Automatic push).',
+				'it' => ' · Comando vecchio: reinstallalo da Health Check (Dati → Invio automatico).',
+				'es' => ' · Atajo antiguo: vuelve a instalarlo desde Health Check (Datos → Envío automático).',
+			][$lang] : '');
 		}
 		return [
 			'de' => 'Keine Daten aus Health gelesen. Einstellungen → Health → Datenzugriff & Geräte → Kurzbefehle: alle Kategorien einschalten, iPhone entsperren, Kurzbefehl einmal von Hand starten.',

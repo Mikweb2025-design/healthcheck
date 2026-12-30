@@ -200,7 +200,7 @@ class IngestService {
 		if (!$android) {
 			// the shortcut shows this as a notification when a run is over (the last request of a run carries the whole run)
 			$res['run_samples'] = $runSamples;
-			$res['notice'] = PushDiag::notice($this->settings->lang($uid), $runSamples, $types);
+			$res['notice'] = PushDiag::notice($this->settings->lang($uid), $runSamples, $types, is_string($payload['client'] ?? null) ? $payload['client'] : '');
 		}
 		if ($android) {
 			$this->android->pushed($uid, $device, $samples, $workouts, $res, $now);

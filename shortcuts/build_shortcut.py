@@ -22,7 +22,7 @@ TYPES = [
     # entry. Each type is POSTed right after it was read and the most reliable types come first: if a later type is
     # ever empty, everything before it has already arrived. Blood oxygen is LAST for the same reason (it was dropped
     # in 0.3.1 because an empty week killed the whole run; as the last type an empty result only loses the final
-    # notification, and a 7-day window makes empty weeks rare for anyone who wears the watch at night).
+    # notification, and a 30-day window makes empty weeks rare for anyone who wears the watch at night).
     ("steps", "Steps"), ("distance", "Walking + Running Distance"), ("flights", "Flights Climbed"),
     # sleep and resting heart rate before heart rate: heart rate is the biggest list and was the one missing in Health.
     ("sleep", "Sleep"), ("resting_hr", "Resting Heart Rate"), ("heart_rate", "Heart Rate"), ("spo2", "Blood Oxygen"),
@@ -30,8 +30,9 @@ TYPES = [
     # can only take itself and the final notification with it.
     ("active_energy", "Active Calories"),
 ]
+# Blood oxygen: 30 days (the most the server takes from a push), so weeks without the export are caught up and an empty, i.e. blocking, search is rare.
 # days read per type: the watch data reaches Apple Health with a delay, a wider window avoids an empty (= blocking) search
-DAYS = {"sleep": "3", "resting_hr": "7", "heart_rate": "3", "steps": "3", "active_energy": "3", "distance": "3", "flights": "3", "spo2": "7"}
+DAYS = {"sleep": "3", "resting_hr": "7", "heart_rate": "3", "steps": "3", "active_energy": "3", "distance": "3", "flights": "3", "spo2": "30"}
 DETAILS = [("values", "Value"), ("units", "Unit"), ("starts", "Start Date"), ("ends", "End Date"), ("sources", "Source")]
 
 
@@ -90,7 +91,7 @@ def post(items):
 
 for key, hk in TYPES:
     # no "v": that key marks the Android companion payload (the server now ignores it next to the flat columns, older servers did not)
-    json_items = [("client", tstring("shortcut-3"))]
+    json_items = [("client", tstring("shortcut-4"))]
     u_find = add("is.workflow.actions.filter.health.quantity", {
         "WFContentItemFilter": {"Value": {"WFActionParameterFilterPrefix": 1, "WFContentPredicateBoundedDate": False, "WFActionParameterFilterTemplates": [
             {"Bounded": True, "Property": "Type", "Operator": 4, "Removable": False,
@@ -141,8 +142,13 @@ signed = HERE / "Health-Check-Invio.shortcut"
 with open(unsigned, "wb") as f:
     plistlib.dump(wf, f, fmt=plistlib.FMT_BINARY)
 print(len(actions), "actions ->", unsigned)
-r = subprocess.run(["shortcuts", "sign", "--mode", "anyone", "--input", str(unsigned), "--output", str(signed)], capture_output=True, text=True)
+# `shortcuts sign` fails with "The file doesn't exist" when the output is already there: sign next to it, then replace
+fresh = HERE / "fresh.shortcut"
+fresh.unlink(missing_ok=True)
+r = subprocess.run(["shortcuts", "sign", "--mode", "anyone", "--input", str(unsigned), "--output", str(fresh)], capture_output=True, text=True)
 print("sign:", r.returncode, r.stdout.strip(), r.stderr.strip()[:500])
 if r.returncode == 0:
+    fresh.chmod(0o644)
+    fresh.replace(signed)
     unsigned.unlink()
     print(signed, signed.stat().st_size, "bytes")

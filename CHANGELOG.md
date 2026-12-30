@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.1 — 2026-12-30
+
+- **iPhone shortcut: blood oxygen of the last 30 days.** Each run reads 30 days instead of 7, so gaps since the last export fill up. Repeated values are
+  recognised. **Delete the old shortcut and install it again** (an installed shortcut never updates itself).
+- The notification after a run lists blood oxygen and says so when the installed shortcut is an old one.
+- Docs: workouts do not come with the shortcut, Apple's "Find Health Samples" is not known to offer them. They arrive with the Health export.
+
 ## 0.20.0 — 2026-12-30
 
 - **Constellations (Sternbilder / Costellazioni / Constelaciones).** Every complete day is a star, and days that look alike gather into the

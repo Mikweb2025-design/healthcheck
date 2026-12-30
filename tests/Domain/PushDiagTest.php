@@ -65,6 +65,17 @@ class PushDiagTest extends TestCase {
 		$this->assertSame('✓ 5 samples sent', PushDiag::notice('xx', 5, []), 'unknown language falls back to English');
 	}
 
+	public function testNoticeTellsToReplaceAnOldShortcut(): void {
+		$types = ['steps' => 5, 'spo2' => 3];
+		$this->assertTrue(str_contains(PushDiag::notice('it', 8, $types, 'shortcut-3'), 'Comando vecchio'));
+		$this->assertTrue(str_contains(PushDiag::notice('it', 8, $types, 'shortcut-3'), 'ossigeno 3'));
+		foreach (['shortcut-' . PushDiag::SHORTCUT_VERSION, 'shortcut-99', '', 'tasker'] as $c) {
+			$this->assertSame('✓ 8 samples sent: steps 5, blood oxygen 3', PushDiag::notice('en', 8, $types, $c), $c);
+		}
+		$py = (string)file_get_contents(dirname(__DIR__, 2) . '/shortcuts/build_shortcut.py');
+		$this->assertTrue(str_contains($py, 'tstring("shortcut-' . PushDiag::SHORTCUT_VERSION . '")'), 'the shipped shortcut is the current one');
+	}
+
 	public function testNoticeForAnEmptyRunExplainsTheFix(): void {
 		foreach (['de' => 'Kurzbefehle', 'en' => 'Shortcuts', 'it' => 'Comandi rapidi', 'es' => 'Atajos'] as $lang => $word) {
 			$n = PushDiag::notice($lang, 0, []);

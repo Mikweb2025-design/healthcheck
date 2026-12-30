@@ -28,19 +28,22 @@ with samples for 36 hours while pushes keep arriving) and shows this on the *Tod
 instead of "upload a new export". Fix:
 
 1. iPhone **Settings → Health → Data Access & Devices → Shortcuts**: turn on every category (steps, active energy, distance,
-   floors, sleep, resting heart rate, heart rate). A category that was declined once returns an empty list without any error.
+   floors, sleep, resting heart rate, heart rate, blood oxygen). A category that was declined once returns an empty list without any error.
 2. Unlock the iPhone and run the shortcut once by hand. A freshly imported shortcut asks for each category on its first run.
 3. A run with the phone locked finds nothing (the 07:00 / 23:00 automations catch up on the next run).
 
 ## What is sent
 
 The last 48 hours of steps, active calories, walking + running distance and floors, plus sleep analysis (all stages) and
-heart rate (3 days) and resting heart rate (7 days), as JSON to `POST /apps/healthcheck/api/ingest` with the header `X-HC-Token`.
+heart rate (3 days), resting heart rate (7 days) and blood oxygen (30 days), as JSON to `POST /apps/healthcheck/api/ingest` with the header `X-HC-Token`.
 
 Find Health Samples stops the whole shortcut with an alert ("No measurements found") when a type has no sample in the
 period. So the shortcut sends **each type right after reading it**, most reliable types first: a missing type never blocks
-the ones before it. Sparse types (blood oxygen, weight, body fat, VO₂max, HRV, cycling, workouts) are not read by the
+the ones before it. Sparse types (weight, body fat, VO₂max, HRV, cycling, workouts) are not read by the
 shortcut; they come from the weekly export, and the weight also from the manual weigh-in in the app.
+
+**Workouts** are not among the types "Find Health Samples" is known to offer. Export your Health data (Health → profile picture →
+Export All Health Data) and put the zip into `Health/Import`: all workouts are read from it, and nothing is counted twice.
 
 The server accepts the formats Shortcuts really produces, including localized dates and sleep stage names
 (English, German, Italian, Spanish) and decimal commas. Repeated pushes are idempotent, and the weekly export fills gaps and
