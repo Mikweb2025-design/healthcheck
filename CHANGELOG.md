@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.21.0 — 2026-12-30
+
+- **iPhone shortcut: one line to paste instead of two.** The app shows address and token as one line, and the install button right below it. The shortcut asks a
+  single question. Before, the token was easily left empty and every push was refused. Installed shortcuts keep working; replacing them is optional if they send data.
+
 ## 0.20.3 — 2026-12-30
 
 - **iPhone shortcut: a refused token says why.** The notification used to show only "unauthorized". It now says whether the token field is empty, holds the

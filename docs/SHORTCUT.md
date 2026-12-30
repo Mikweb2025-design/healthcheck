@@ -4,10 +4,10 @@ A web app cannot read HealthKit, so the daily push uses Apple Shortcuts, which s
 
 ## Set up once
 
-1. In the app open **Data → Automatic push** and press **Create token**. Copy it: it is shown only once
+1. In the app open **Data → Automatic push** and press **Create token**. Copy the line `https://…/api/ingest#hc_…`: it is shown only once
    (the server stores only its SHA-256 hash). You can rotate or revoke it at any time.
 2. Tap **Install shortcut** (the signed file `shortcuts/Health-Check-Invio.shortcut` ships with the app; rebuild with `python3 shortcuts/build_shortcut.py`). On import it asks
-   for two things: the address of your Nextcloud and the token.
+   one question: paste the copied line. The part after `#` is the token; it travels only in the header `X-HC-Token`, never in the URL.
 3. Run the shortcut once by hand and allow access to Health.
 4. Shortcuts → **Automation** → **+** → **Time of Day** → 07:30, **Daily** → **Run Immediately** → choose the shortcut.
 5. Repeat with **Time of Day** 11:00, to catch what was missing at 07:30 (phone locked, watch not synced yet).

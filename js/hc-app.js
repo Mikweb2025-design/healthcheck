@@ -769,7 +769,12 @@
     var mk = btn(p.tokenSet ? t('push_rotate') : t('push_create'), function () {
       if (p.tokenSet && !root.confirm(t('push_rotate_confirm'))) { return; }
       HC.api('POST', '/api/ingest/token').then(function (r) {
-        HC.clear(tokOut).appendChild(h('div', { class: 'hc-banner hc-banner-info' }, [h('strong', { text: t('push_token_once') }), h('code', { class: 'hc-secret', text: r.token }), copyBtn(r.token)]));
+        /* one line for the one question of the shortcut; installing comes after copying, so the token cannot be forgotten */
+        var line = url + '#' + r.token;
+        HC.clear(tokOut).appendChild(h('div', { class: 'hc-banner hc-banner-info' }, [
+          h('strong', { text: t('push_line_once') }), h('code', { class: 'hc-secret', text: line }), copyBtn(line),
+          h('p', { text: t('push_line_then') }), h('a', { class: 'hc-btn hc-btn-primary', href: base + '/shortcut', text: t('push_install') }),
+          h('details', { class: 'hc-how' }, [h('summary', { text: t('push_token_only') }), h('code', { class: 'hc-secret', text: r.token }), copyBtn(r.token)])]));
         p.tokenSet = true;
       }, function (e) { toast(errText(e), true); });
     }, 'hc-btn-primary');
@@ -785,7 +790,7 @@
       h('div', { class: 'hc-row' }, [h('span', { class: 'hc-muted', text: p.tokenSet ? t('push_token_set') : t('push_token_none') }), mk, p.tokenSet ? rv : null]),
       tokOut,
       h('div', { class: 'hc-row' }, [h('span', { class: 'hc-muted', text: t('push_url') }), h('code', { class: 'hc-secret', text: url }), copyBtn(url)]),
-      h('div', { class: 'hc-row' }, [h('a', { class: 'hc-btn hc-btn-primary', href: base + '/shortcut', text: t('push_install') })]),
+      h('p', { class: 'hc-muted', text: t('push_install_hint') }),
       h('details', { class: 'hc-how' }, [h('summary', { text: t('push_how_install') }), steps('push_i', 5)]),
       h('details', { class: 'hc-how' }, [h('summary', { text: t('push_how_auto') }), steps('push_a', 6), h('p', { class: 'hc-muted', text: t('push_locked') })]),
       h('details', { class: 'hc-how' }, [h('summary', { text: t('push_how_manual') }), steps('push_m', 9), h('p', { class: 'hc-muted', text: t('push_keys') })])

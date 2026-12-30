@@ -32,8 +32,8 @@ final class PushDiag {
 		'spo2' => ['de' => 'Blutsauerstoff', 'en' => 'blood oxygen', 'it' => 'ossigeno', 'es' => 'oxígeno'],
 	];
 
-	/** version of the shortcut that ships with the app ("client": "shortcut-5"); raise it together with shortcuts/build_shortcut.py */
-	public const SHORTCUT_VERSION = 5;
+	/** version of the shortcut that ships with the app ("client": "shortcut-6"); raise it together with shortcuts/build_shortcut.py */
+	public const SHORTCUT_VERSION = 6;
 
 	/**
 	 * Silent phone: pushes keep arriving after the last one that carried samples.
@@ -96,8 +96,8 @@ final class PushDiag {
 		return '✗ ' . [
 			'empty' => ['de' => 'Token fehlt: Das zweite Textfeld im Kurzbefehl ist leer.', 'en' => 'Token missing: the second text field of the shortcut is empty.',
 				'it' => 'Token mancante: il secondo campo di testo del comando è vuoto.', 'es' => 'Falta el token: el segundo campo de texto del atajo está vacío.'],
-			'address' => ['de' => 'Im Token-Feld steht die Adresse. Dort gehört der Token hin (hc_…).', 'en' => 'The token field holds the address. It needs the token (hc_…).',
-				'it' => 'Nel campo del token c’è l’indirizzo. Ci va il token (hc_…).', 'es' => 'En el campo del token está la dirección. Ahí va el token (hc_…).'],
+			'address' => ['de' => 'Nur die Adresse, der Token (hc_…) fehlt: ganze Zeile kopieren.', 'en' => 'Only the address, the token (hc_…) is missing: copy the whole line.',
+				'it' => 'C’è solo l’indirizzo, manca il token (hc_…): copia tutta la riga.', 'es' => 'Solo está la dirección, falta el token (hc_…): copia toda la línea.'],
 			'readonly' => ['de' => 'Das ist der Home-Assistant-Token (hcr_…). Nötig ist der Token hc_….', 'en' => 'This is the Home Assistant token (hcr_…). The hc_… token is needed.',
 				'it' => 'Questo è il token di Home Assistant (hcr_…). Serve il token hc_….', 'es' => 'Este es el token de Home Assistant (hcr_…). Hace falta el token hc_….'],
 			'form' => ['de' => "Token unvollständig: $n Zeichen statt 48 (hc_…).", 'en' => "Token incomplete: $n characters instead of 48 (hc_…).",

@@ -5,7 +5,8 @@ The shortcut collects the health samples of the last 2 days per type with "Find 
 (value, unit, start, end, source) as lists, joins each list with new lines and POSTs, per type, one flat JSON object
 ("<type>_values", "<type>_starts", ...) to /apps/healthcheck/api/ingest with the header X-HC-Token.
 No loop over single samples (that would take minutes for ~700 heart-rate samples).
-Server URL and token are Import Questions, asked once when the shortcut is added on the iPhone.
+One Import Question, asked once when the shortcut is added: the connection line "<address>#<token>". The part after "#" is never sent
+as part of a URL; the header carries the whole line and the server picks the token out of it (Ingest::findToken).
 Run on a Mac: python3 shortcuts/build_shortcut.py"""
 import plistlib
 import subprocess
@@ -75,9 +76,8 @@ def add(identifier, params, u=None):
     return u
 
 
-# 0/1: server URL and token (filled by Import Questions)
+# 0: connection line (filled by the Import Question). Two questions were one too many: the token was easily left empty.
 u_url = add("is.workflow.actions.gettext", {"WFTextActionText": "", "CustomOutputName": "Health Check URL"})
-u_tok = add("is.workflow.actions.gettext", {"WFTextActionText": "", "CustomOutputName": "Health Check Token"})
 
 
 def post(items):
@@ -86,14 +86,14 @@ def post(items):
         "WFHTTPMethod": "POST",
         "WFHTTPBodyType": "JSON",
         "ShowHeaders": True,
-        "WFHTTPHeaders": dict_field([("X-HC-Token", tstring(OBJ, (u_tok, "Health Check Token")))]),
+        "WFHTTPHeaders": dict_field([("X-HC-Token", tstring(OBJ, (u_url, "Health Check URL")))]),
         "WFJSONValues": dict_field(items),
     })
 
 
 for key, hk in TYPES:
     # no "v": that key marks the Android companion payload (the server now ignores it next to the flat columns, older servers did not)
-    json_items = [("client", tstring("shortcut-5"))]
+    json_items = [("client", tstring("shortcut-6"))]
     u_find = add("is.workflow.actions.filter.health.quantity", {
         "WFContentItemFilter": {"Value": {"WFActionParameterFilterPrefix": 1, "WFContentPredicateBoundedDate": False, "WFActionParameterFilterTemplates": [
             {"Bounded": True, "Property": "Type", "Operator": 4, "Removable": False,
@@ -126,10 +126,8 @@ wf = {
     "WFWorkflowMinimumClientVersionString": "900",
     "WFWorkflowIcon": {"WFWorkflowIconStartColor": 4282601983, "WFWorkflowIconGlyphNumber": 59511},
     "WFWorkflowImportQuestions": [
-        {"ActionIndex": 0, "Category": "Parameter", "ParameterKey": "WFTextActionText", "DefaultValue": "https://",
-         "Text": "Indirizzo di invio (mostrato in Health Check → Dati → Invio automatico), es. https://cloud.example.org/apps/healthcheck/api/ingest — se il server non usa URL pulite: https://cloud.example.org/index.php/apps/healthcheck/api/ingest"},
-        {"ActionIndex": 1, "Category": "Parameter", "ParameterKey": "WFTextActionText", "DefaultValue": "",
-         "Text": "Token personale (Health Check → Dati → Invio automatico → «Crea token»)"},
+        {"ActionIndex": 0, "Category": "Parameter", "ParameterKey": "WFTextActionText", "DefaultValue": "",
+         "Text": "Health Check: paste the copied line here / kopierte Zeile hier einfügen / incolla qui la riga copiata / pega aquí la línea copiada (https://…#hc_…)"},
     ],
     "WFWorkflowTypes": [],
     "WFWorkflowInputContentItemClasses": [],
