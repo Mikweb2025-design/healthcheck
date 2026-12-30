@@ -113,6 +113,7 @@ return [
 		['name' => 'clock#get', 'url' => '/api/clock', 'verb' => 'GET'],
 		['name' => 'echo#get', 'url' => '/api/echoes', 'verb' => 'GET'],
 		['name' => 'ripple#get', 'url' => '/api/ripples', 'verb' => 'GET'],
+		['name' => 'constellation#get', 'url' => '/api/constellations', 'verb' => 'GET'],
 		['name' => 'experiment#get', 'url' => '/api/experiment', 'verb' => 'GET'],
 		['name' => 'experiment#start', 'url' => '/api/experiment', 'verb' => 'POST'],
 		['name' => 'experiment#mark', 'url' => '/api/experiment/day', 'verb' => 'POST'],

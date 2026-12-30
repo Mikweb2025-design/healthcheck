@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.0 — 2026-12-30
+
+- **Constellations (Sternbilder / Costellazioni / Constelaciones).** Every complete day is a star, and days that look alike gather into the
+  kinds of days you live, named by what sets them apart. An animated sky map with a compass for its directions; for each constellation the
+  typical sleep, resting pulse, HRV and steps, what kind of day usually follows, the weekday, workouts and habit tags that stand out, every
+  day with its values, and how the mix moved month by month. It says when the groups blend into each other, when there are too few days and
+  when the days are too alike to sort. A way to sort days, not a diagnosis. Open it from Today or Data. No database change, computed when
+  you open it, never sent to an AI ([docs](docs/CONSTELLATIONS.md)).
+
 ## 0.19.2 — 2026-12-28
 
 - **iPhone shortcut: active energy is read last (#9, thanks to @hansano and @pulsaris-bit).** On some iPhones the shortcut aborts while reading active

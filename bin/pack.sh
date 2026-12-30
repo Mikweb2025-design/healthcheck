@@ -28,6 +28,7 @@ node tests/frontend/clock.test.js >/dev/null
 node tests/frontend/echo.test.js >/dev/null
 node tests/frontend/experiment.test.js >/dev/null
 node tests/frontend/ripple.test.js >/dev/null
+node tests/frontend/stars.test.js >/dev/null
 xmllint --noout appinfo/info.xml 2>/dev/null || true
 
 # the App Store rejects summaries longer than 128 characters
@@ -53,7 +54,7 @@ REPO_URL="https://github.com/Mikweb2025-design/healthcheck"   # the only allowed
 PATTERN="$(printf 'dan%s|mich%s|mik%s|strato%s' iele elin web server)"
 LEAK=0
 while IFS= read -r -d '' f; do
-	if LC_ALL=C sed -e "s#$REPO_URL##g" -e "s#https://daniele-michelin.com[^) ]*##g" -e "s#\[daniele-michelin.com\]##g" "$f" | grep -qiaE "$PATTERN"; then echo "forbidden reference in: $f" >&2; LEAK=1; fi
+	if LC_ALL=C sed -e "s#$REPO_URL##g" -e "s#https://daniele-michelin.com[^) ]*##g" -e "s#\[daniele-michelin.com\]##g" -e "s#info@daniele-michelin.com##g" -e "s#info%40daniele-michelin.com##g" "$f" | grep -iaE "$PATTERN" >/dev/null; then echo "forbidden reference in: $f" >&2; LEAK=1; fi
 	case "$f" in *.zip|*Export.xml|*export_cda.xml) echo "forbidden file: $f" >&2; LEAK=1;; esac
 done < <(find "$DEST" -type f -print0)
 [ "$LEAK" = 0 ] || exit 1

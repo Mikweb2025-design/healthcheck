@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Health Check store picture: Constellations</title>
+<!-- The sky is the real view (js/hc-stars.js) with synthetic data (tests/frontend/stars-demo.json). Render at 1600x900 in the dark colour scheme. -->
+<link rel="stylesheet" href="../../../css/hc.css"><link rel="stylesheet" href="../../../css/hc-stars.css">
+<style>
+html,body{width:1600px;height:900px;margin:0;padding:0;overflow:hidden;background:#070b18;color:#eef4ff}
+#hc-root{position:relative;width:1600px;height:900px;max-width:none;margin:0;padding:0;overflow:hidden;background:radial-gradient(900px 700px at 68% 52%,#1c2a5e 0%,transparent 72%),radial-gradient(700px 520px at 0% 100%,#3a1d55 0%,transparent 68%),#070b18}
+#main{position:absolute;left:0;top:0;width:1600px;height:900px}
+#main .hc-sk-hero{border:0;background:none;padding:0;margin:0;box-shadow:none}
+.hc-sk>section:not(.hc-sk-hero),.hc-sk-controls,.hc-sk-info,.hc-sk-kicker,.hc-sk-proof,.hc-sk-find,.hc-sk-compass,.hc-sk-note{display:none!important}
+.hc-sk-stage{display:block;margin:0}
+.hc-sk .hc-sk-sky{position:absolute;left:580px;top:40px;width:990px;height:800px}
+.hc-sk-right{position:absolute;left:80px;top:372px;width:480px}
+.hc-sk-label{font-size:21px;max-width:420px;padding:9px 18px;gap:11px}
+.hc-sk-label .hc-sk-dot{width:14px;height:14px}
+.hc-sk-item{padding:14px 18px}
+.hc-sk-name{font-size:21px}
+.hc-sk-sum{font-size:15px}
+h1{position:absolute;left:80px;top:64px;margin:0;font-size:84px;line-height:1;font-weight:850;letter-spacing:-.045em;color:#fff;z-index:2}
+.sub{position:absolute;left:84px;top:178px;width:520px;margin:0;font-size:34px;line-height:1.28;font-weight:700;color:#fff;z-index:2}
+.sub2{position:absolute;left:84px;top:282px;width:480px;margin:0;font-size:21px;line-height:1.4;color:#c9d5f4;z-index:2}
+.p{position:absolute;left:580px;top:852px;width:990px;margin:0;text-align:center;font-size:19px;color:#93a3cc}
+</style></head><body>
+<div id="hc-root" data-lang="en" data-base="/x"><div id="main"></div>
+<h1>Constellations</h1>
+<p class="sub">Every day a star.<br>Which days do you live?</p>
+<p class="sub2"></p>
+<p class="p">One star per day, lookalike days together. Computed on your own Nextcloud. Demo data. Not a diagnosis.</p></div>
+<script src="../../../js/hc-i18n.js"></script><script src="../../../js/hc-i18n-stars.js"></script><script src="../../../js/hc-core.js"></script><script src="../../../js/hc-stars.js"></script>
+<script>
+fetch('../../../tests/frontend/stars-demo.json').then(function (r) { return r.json(); }).then(function (demo) {
+  HC.i18n.setLang('en');
+  window.fetch = function () { return Promise.resolve(new Response(JSON.stringify(demo['default']), { headers: { 'Content-Type': 'application/json' } })); };
+  HC.stars.view(document.getElementById('main'), { errText: String });
+  setTimeout(function () {
+    document.querySelector('.sub2').textContent = document.querySelector('.hc-sk-find').textContent + ' ' + document.querySelector('.hc-sk-note').textContent;
+    document.body.dataset.ready = '1';
+  }, 2400);
+});
+</script></body></html>
