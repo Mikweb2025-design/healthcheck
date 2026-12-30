@@ -9,8 +9,8 @@ A web app cannot read HealthKit, so the daily push uses Apple Shortcuts, which s
 2. Tap **Install shortcut** (the signed file `shortcuts/Health-Check-Invio.shortcut` ships with the app; rebuild with `python3 shortcuts/build_shortcut.py`). On import it asks
    for two things: the address of your Nextcloud and the token.
 3. Run the shortcut once by hand and allow access to Health.
-4. Shortcuts → **Automation** → **+** → **Time of Day** → 07:00, **Daily** → **Run Immediately** → choose the shortcut.
-5. Repeat with **Time of Day** 23:00, so the full day and the night arrive.
+4. Shortcuts → **Automation** → **+** → **Time of Day** → 07:30, **Daily** → **Run Immediately** → choose the shortcut.
+5. Repeat with **Time of Day** 11:00, to catch what was missing at 07:30 (phone locked, watch not synced yet).
 
 iOS does not release Health data while the phone is locked: a run with the phone locked may find nothing. The next run
 (or a manual tap) catches up, duplicates are recognised.
@@ -30,7 +30,7 @@ instead of "upload a new export". Fix:
 1. iPhone **Settings → Health → Data Access & Devices → Shortcuts**: turn on every category (steps, active energy, distance,
    floors, sleep, resting heart rate, heart rate, blood oxygen). A category that was declined once returns an empty list without any error.
 2. Unlock the iPhone and run the shortcut once by hand. A freshly imported shortcut asks for each category on its first run.
-3. A run with the phone locked finds nothing (the 07:00 / 23:00 automations catch up on the next run).
+3. A run with the phone locked finds nothing (the 07:30 / 11:00 automations catch up on the next run).
 
 ## What is sent
 
@@ -42,7 +42,7 @@ period. So the shortcut sends **each type right after reading it**, most reliabl
 the ones before it. Sparse types (weight, body fat, VO₂max, HRV, cycling, workouts) are not read by the
 shortcut; they come from the weekly export, and the weight also from the manual weigh-in in the app.
 
-**Workouts** are not among the types "Find Health Samples" is known to offer. Export your Health data (Health → profile picture →
+**Workouts** are not among the types "Find Health Samples" offers (checked on iOS 27.3). Export your Health data (Health → profile picture →
 Export All Health Data) and put the zip into `Health/Import`: all workouts are read from it, and nothing is counted twice.
 
 The server accepts the formats Shortcuts really produces, including localized dates and sleep stage names

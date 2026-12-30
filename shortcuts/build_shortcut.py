@@ -15,7 +15,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OBJ = "￼"
 
-# our key -> Health type as named in the Shortcuts filter (English identifiers stored in the file)
+# our key -> Health type as named in the Shortcuts filter (English identifiers stored in the file, NOT the label on screen:
+# the label "Blood Oxygen" is stored as "Oxygen Saturation"; an unknown name finds nothing and stops the run). All eight were
+# checked against iOS 27.3 (enumeration WFHKSampleContentItem.Type) and in a run in the iOS Simulator.
 TYPES = [
     # Daily types first: "Find Health Samples" stops the whole shortcut (with an alert) when a type has no sample in
     # the period, so sparse types (HRV, weight, body fat, VO2max, cycling) still come from the weekly export or manual
@@ -25,7 +27,7 @@ TYPES = [
     # notification, and a 30-day window makes empty weeks rare for anyone who wears the watch at night).
     ("steps", "Steps"), ("distance", "Walking + Running Distance"), ("flights", "Flights Climbed"),
     # sleep and resting heart rate before heart rate: heart rate is the biggest list and was the one missing in Health.
-    ("sleep", "Sleep"), ("resting_hr", "Resting Heart Rate"), ("heart_rate", "Heart Rate"), ("spo2", "Blood Oxygen"),
+    ("sleep", "Sleep"), ("resting_hr", "Resting Heart Rate"), ("heart_rate", "Heart Rate"), ("spo2", "Oxygen Saturation"),
     # Active energy at the very end: on some iPhones (iOS 27) reading its "Value" aborts the shortcut (issue #9). Here it
     # can only take itself and the final notification with it.
     ("active_energy", "Active Calories"),
@@ -91,7 +93,7 @@ def post(items):
 
 for key, hk in TYPES:
     # no "v": that key marks the Android companion payload (the server now ignores it next to the flat columns, older servers did not)
-    json_items = [("client", tstring("shortcut-4"))]
+    json_items = [("client", tstring("shortcut-5"))]
     u_find = add("is.workflow.actions.filter.health.quantity", {
         "WFContentItemFilter": {"Value": {"WFActionParameterFilterPrefix": 1, "WFContentPredicateBoundedDate": False, "WFActionParameterFilterTemplates": [
             {"Bounded": True, "Property": "Type", "Operator": 4, "Removable": False,

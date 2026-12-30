@@ -134,4 +134,16 @@ class IngestTest extends TestCase {
 		$this->assertSame(Ingest::hash($r['samples'][0]), Ingest::hash(Ingest::parse(['samples' => [['type' => 'heart_rate', 'value' => '61,0', 'start' => '2026-11-18T10:00:00+01:00', 'source' => 'Uhr']]], $this->tz())['samples'][0]), 'same sample, same hash');
 		$this->assertSame(64, strlen(Ingest::tokenHash('abc')));
 	}
+
+	/** exactly what the shortcut sent from the iOS 27.3 Simulator: joules without the k, blood oxygen as a fraction with the unit "count" */
+	public function testUnitsAsShortcutsSendsThem(): void {
+		$at = ['starts' => '2026-12-29T10:44:03+01:00', 'ends' => '2026-12-29T10:45:03+01:00', 'sources' => 'Watch'];
+		$p = ['client' => 'shortcut-5'];
+		foreach (['active_energy' => ['129704', 'J'], 'spo2' => ['0.98', 'count']] as $k => [$v, $u]) {
+			$p += [$k . '_values' => $v, $k . '_units' => $u, $k . '_starts' => $at['starts'], $k . '_ends' => $at['ends'], $k . '_sources' => $at['sources']];
+		}
+		$by = array_column(Ingest::parse($p, $this->tz())['samples'], null, 'type');
+		$this->assertSame(31.0, round((float)Aggregator::normalize('active_kcal', (float)$by['active_energy']['value'], $by['active_energy']['unit']), 3));
+		$this->assertSame(0.98, Aggregator::normalize('spo2', (float)$by['spo2']['value'], $by['spo2']['unit']));
+	}
 }

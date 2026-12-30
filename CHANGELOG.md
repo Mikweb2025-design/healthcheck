@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.2 — 2026-12-30
+
+- **iPhone shortcut: blood oxygen really arrives.** The shortcut asked Health for "Blood Oxygen", a name iOS does not know (it is stored as "Oxygen
+  Saturation"). The search found nothing and stopped the run, so active energy was lost too. This affected 0.20.1 and earlier versions with blood oxygen.
+  Now checked with a run in the iOS 27.3 Simulator. **Delete the old shortcut and install it again.**
+- **Active energy in joules is converted.** Shortcuts can hand out plain joules; the server took them for kilocalories. Days already stored are not changed.
+- The guide suggests 7:30 and 11:00 for the daily automations; the second run catches what was missing at the first.
+
 ## 0.20.1 — 2026-12-30
 
 - **iPhone shortcut: blood oxygen of the last 30 days.** Each run reads 30 days instead of 7, so gaps since the last export fill up. Repeated values are

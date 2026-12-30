@@ -358,6 +358,9 @@ final class Ingest {
 		if (in_array($key, ['spo2', 'body_fat'], true)) {
 			return $n > 1 ? $n / 100 : $n;
 		}
+		if ($key === 'active_energy' && in_array($u, ['j', 'joule', 'joules'], true)) {
+			return $n / 1000; // Shortcuts may hand out plain joules; canonicalUnit() calls the result kJ
+		}
 		return $n;
 	}
 
@@ -365,7 +368,7 @@ final class Ingest {
 		$u = mb_strtolower(trim($unit));
 		return match ($key) {
 			'distance', 'cycling' => match (true) { $u === 'm' || str_starts_with($u, 'met') => 'm', str_starts_with($u, 'mi') => 'mi', default => 'km' },
-			'active_energy' => str_contains($u, 'kj') ? 'kJ' : 'kcal',
+			'active_energy' => str_contains($u, 'kj') || in_array($u, ['j', 'joule', 'joules'], true) ? 'kJ' : 'kcal',
 			'weight' => str_contains($u, 'lb') ? 'lb' : 'kg',
 			'spo2', 'body_fat' => '%',
 			'bp_systolic', 'bp_diastolic' => str_contains($u, 'kpa') ? 'kPa' : 'mmHg',

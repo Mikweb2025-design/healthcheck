@@ -32,8 +32,8 @@ final class PushDiag {
 		'spo2' => ['de' => 'Blutsauerstoff', 'en' => 'blood oxygen', 'it' => 'ossigeno', 'es' => 'oxígeno'],
 	];
 
-	/** version of the shortcut that ships with the app ("client": "shortcut-4"); raise it together with shortcuts/build_shortcut.py */
-	public const SHORTCUT_VERSION = 4;
+	/** version of the shortcut that ships with the app ("client": "shortcut-5"); raise it together with shortcuts/build_shortcut.py */
+	public const SHORTCUT_VERSION = 5;
 
 	/**
 	 * Silent phone: pushes keep arriving after the last one that carried samples.

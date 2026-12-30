@@ -74,6 +74,8 @@ class PushDiagTest extends TestCase {
 		}
 		$py = (string)file_get_contents(dirname(__DIR__, 2) . '/shortcuts/build_shortcut.py');
 		$this->assertTrue(str_contains($py, 'tstring("shortcut-' . PushDiag::SHORTCUT_VERSION . '")'), 'the shipped shortcut is the current one');
+		// the name iOS stores, not the label on screen: "Blood Oxygen" finds nothing and stops the run
+		$this->assertTrue(str_contains($py, '("spo2", "Oxygen Saturation")'), 'blood oxygen is asked for by its stored name');
 	}
 
 	public function testNoticeForAnEmptyRunExplainsTheFix(): void {
