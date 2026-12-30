@@ -788,6 +788,7 @@
       h('p', { class: 'hc-muted', text: t('push_intro') }),
       h('p', {}, [h('strong', { text: t('push_last') + ': ' }), p.lastAt ? HC.dateTime(p.lastAt) + ' · ' + t('push_meta', { n: p.samples, day: HC.day(p.lastDay) }) : '–']),
       silentBanner(st),
+      h('div', { class: 'hc-banner hc-banner-info', id: 'hc-push-workouts' }, [h('strong', { text: t('push_w_title') }), h('p', { text: t('push_w_text') }), steps('push_w', 2)]),
       h('div', { class: 'hc-row' }, [h('span', { class: 'hc-muted', text: p.tokenSet ? t('push_token_set') : t('push_token_none') }), mk, p.tokenSet ? rv : null]),
       tokOut,
       h('div', { class: 'hc-row' }, [h('span', { class: 'hc-muted', text: t('push_url') }), h('code', { class: 'hc-secret', text: url }), copyBtn(url)]),

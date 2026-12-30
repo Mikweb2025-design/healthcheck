@@ -13,7 +13,7 @@
     <description><![CDATA[Health Check turns the Apple Health export of your iPhone (also data from smart watches that write to Apple Health) or the Health Connect export of an Android phone into a private dashboard inside Nextcloud.
 
 * Drop Export.zip (iPhone), the Health Connect zip (Android) or a CSV into /Health/Import: a background job detects and imports it with a streaming parser (the Apple export can be close to 1 GB)
-* Automatic Android sync with the companion app Health Check Sync (QR pairing, status, freshness per metric, stale alert); daily push from the iPhone (Apple Shortcuts) or any automation app with a personal token
+* Automatic Android sync with the companion app Health Check Sync (QR pairing, status, freshness per metric, stale alert); daily push from the iPhone (Apple Shortcuts) or any automation app with a personal token. Apple does not hand workouts to Shortcuts: they come with Export.zip or with the shortcut "Health Check Plus", which needs the free third-party app Pulse Commit
 * Habit Lab (what moves your sleep, HRV and resting heart rate), Sleep Coach (need, debt, chronotype, bedtime, optional evening reminder), training load and readiness, optional Home Assistant output
 * One row per day: steps, distance, active energy, heart rate, resting heart rate, SpO2, VO2max, weight, body fat, blood pressure, blood glucose, sleep stages
 * Sleep stages per night with a hypnogram and 7/30-day averages against your own normal
@@ -41,7 +41,7 @@
 * Workouts in a private calendar, dashboard widget, installable web app
 
 Data stays per user. Administrators cannot see other people's data in the app.]]></description>
-    <version>0.22.0</version>
+    <version>0.22.1</version>
     <licence>agpl</licence>
     <author>Health Check contributors</author>
     <namespace>HealthCheck</namespace>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.1 — 2026-12-30
+
+- **"What about workouts?"** *Data → Automatic push* now says plainly that Apple does not hand workouts to Shortcuts, and shows the two ways to get them:
+  Export.zip in `/Health/Import` (no app needed) or the shortcut "Health Check Plus" with the free third-party app Pulse Commit.
+
 ## 0.22.0 — 2026-12-30
 
 - **Workouts with the shortcut: "Health Check Plus".** Apple Shortcuts cannot read workouts. The new second shortcut does everything "Health Check iPhone" does
