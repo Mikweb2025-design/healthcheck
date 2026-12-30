@@ -76,6 +76,37 @@ final class PushDiag {
 		return $vitalDay < Insights::addDays($today, -$window);
 	}
 
+	/** what is wrong with the token field of the shortcut, judged by its form only: empty | address | readonly | form | unknown */
+	public static function tokenProblem(string $raw): string {
+		$raw = trim($raw);
+		return match (true) {
+			$raw === '' => 'empty',
+			Ingest::findToken($raw) !== null => 'unknown',
+			str_contains($raw, '://') => 'address',
+			str_starts_with($raw, 'hcr_') => 'readonly',
+			default => 'form',
+		};
+	}
+
+	/** the text the shortcut shows when the server refuses the token; the user is unknown, so the language comes from the request */
+	public static function tokenNotice(string $acceptLanguage, string $raw): string {
+		$lang = strtolower(substr(trim($acceptLanguage), 0, 2));
+		$lang = isset(self::SHORT['steps'][$lang]) ? $lang : 'en';
+		$n = mb_strlen(trim($raw));
+		return '✗ ' . [
+			'empty' => ['de' => 'Token fehlt: Das zweite Textfeld im Kurzbefehl ist leer.', 'en' => 'Token missing: the second text field of the shortcut is empty.',
+				'it' => 'Token mancante: il secondo campo di testo del comando è vuoto.', 'es' => 'Falta el token: el segundo campo de texto del atajo está vacío.'],
+			'address' => ['de' => 'Im Token-Feld steht die Adresse. Dort gehört der Token hin (hc_…).', 'en' => 'The token field holds the address. It needs the token (hc_…).',
+				'it' => 'Nel campo del token c’è l’indirizzo. Ci va il token (hc_…).', 'es' => 'En el campo del token está la dirección. Ahí va el token (hc_…).'],
+			'readonly' => ['de' => 'Das ist der Home-Assistant-Token (hcr_…). Nötig ist der Token hc_….', 'en' => 'This is the Home Assistant token (hcr_…). The hc_… token is needed.',
+				'it' => 'Questo è il token di Home Assistant (hcr_…). Serve il token hc_….', 'es' => 'Este es el token de Home Assistant (hcr_…). Hace falta el token hc_….'],
+			'form' => ['de' => "Token unvollständig: $n Zeichen statt 48 (hc_…).", 'en' => "Token incomplete: $n characters instead of 48 (hc_…).",
+				'it' => "Token incompleto: $n caratteri invece di 48 (hc_…).", 'es' => "Token incompleto: $n caracteres en vez de 48 (hc_…)."],
+			'unknown' => ['de' => 'Token ungültig oder ersetzt: neuen erstellen und einfügen.', 'en' => 'Token invalid or replaced: create a new one and paste it.',
+				'it' => 'Token non valido o sostituito: creane uno nuovo e incollalo.', 'es' => 'Token no válido o sustituido: crea uno nuevo y pégalo.'],
+		][self::tokenProblem($raw)][$lang];
+	}
+
 	/** a shortcut from an earlier app version; hand-built ones without a version are left alone */
 	public static function outdated(string $client): bool {
 		return preg_match('/^shortcut-(\d+)$/', trim($client), $m) === 1 && (int)$m[1] < self::SHORTCUT_VERSION;

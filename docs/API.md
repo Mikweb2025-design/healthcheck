@@ -34,7 +34,7 @@ Success: `200 {"ok":true,"received":n,"stored_new":n,"rejected":n,"days":[…],"
 | HTTP | `error` | |
 |---|---|---|
 | 400 | `empty`, `bad_json`, `bad_encoding`, `unsupported_version`, `invalid_payload` (`detail` = field) | |
-| 401 | `unauthorized` | unknown or revoked token |
+| 401 | `unauthorized` | unknown or revoked token; `notice` (not for the Android app) says what is wrong with its form |
 | 403 | `disabled` | pushes disabled by the administrator |
 | 413 | `too_large`, `too_many_items` | |
 | 429 | – | rate limit |

@@ -10,6 +10,7 @@ namespace OCA\HealthCheck\Controller;
 use OCA\HealthCheck\AppInfo\Application;
 use OCA\HealthCheck\Domain\AndroidSync;
 use OCA\HealthCheck\Domain\Ingest;
+use OCA\HealthCheck\Domain\PushDiag;
 use OCA\HealthCheck\Service\AndroidStatus;
 use OCA\HealthCheck\Service\IngestService;
 use OCA\HealthCheck\Service\LabService;
@@ -45,7 +46,9 @@ class IngestController extends Controller {
 		$uid = $token === '' ? null : $this->ingest->userOf($token);
 		if ($uid === null) {
 			$this->settings->unauthPush(time());
-			$r = new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+			// the shortcut shows the raw answer: say first what is wrong with the token field (only its form, never whether a token exists)
+			$body = $this->isAndroid(null) ? [] : ['notice' => PushDiag::tokenNotice((string)$this->request->getHeader('Accept-Language'), $token)];
+			$r = new JSONResponse($body + ['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 			$r->throttle(['action' => 'hc_ingest']);
 			return $r;
 		}

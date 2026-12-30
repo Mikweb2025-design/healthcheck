@@ -73,8 +73,8 @@ class IngestService {
 
 	/** user of a token, or null */
 	public function userOf(string $token): ?string {
-		$token = trim($token);
-		if (!preg_match('/^hc_[A-Za-z0-9]{45}$/', $token)) {
+		$token = Ingest::findToken($token);
+		if ($token === null) {
 			return null;
 		}
 		$users = $this->config->getUsersForUserValue(Application::APP_ID, 'ingest_token_hash', Ingest::tokenHash($token));

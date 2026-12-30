@@ -445,6 +445,11 @@ final class Ingest {
 		return sha1($s['type'] . '|' . $s['start'] . '|' . $s['end'] . '|' . $s['value'] . '|' . $s['source']);
 	}
 
+	/** the token inside what was pasted into the shortcut: spaces, quotes, a label or the address around it do no harm */
+	public static function findToken(string $raw): ?string {
+		return preg_match('/hc_[A-Za-z0-9]{45}(?=hc_|[^A-Za-z0-9]|$)/', $raw, $m) === 1 ? $m[0] : null;
+	}
+
 	/** token: 48 random chars; only the sha256 is stored */
 	public static function tokenHash(string $token): string {
 		return hash('sha256', 'hc-ingest|' . $token);

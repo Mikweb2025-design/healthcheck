@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\HealthCheck\Tests\Domain;
 
+use OCA\HealthCheck\Domain\Ingest;
 use OCA\HealthCheck\Domain\PushDiag;
 use OCA\HealthCheck\Tests\TestCase;
 
@@ -84,5 +85,24 @@ class PushDiagTest extends TestCase {
 			$this->assertTrue(str_contains($n, $word), $lang . ' names the place in the settings');
 			$this->assertTrue(!str_starts_with($n, '✓'), $lang . ' is not a success message');
 		}
+	}
+
+	public function testRefusedTokenSaysWhy(): void {
+		$t = 'hc_' . str_repeat('aB3', 15);
+		foreach ([$t, " $t\n", "«{$t}»", "Token: $t", "https://x.org/apps/healthcheck/api/ingest$t", $t . $t] as $raw) {
+			$this->assertSame($t, Ingest::findToken($raw), $raw);
+		}
+		foreach (['', $t . 'x', substr($t, 0, -1), 'hcr_' . str_repeat('aB3', 15), 'https://x.org/hc_abc'] as $raw) {
+			$this->assertNull(Ingest::findToken($raw), $raw);
+		}
+		foreach (['' => 'empty', 'https://x.org/api/ingest' => 'address', 'hcr_' . str_repeat('aB3', 15) => 'readonly', 'hc_abc' => 'form', $t => 'unknown'] as $raw => $want) {
+			$this->assertSame($want, PushDiag::tokenProblem((string)$raw));
+			foreach (['de-DE,de;q=0.9', 'en', 'it-IT', 'es', 'fr', ''] as $lang) {
+				$n = PushDiag::tokenNotice($lang, (string)$raw);
+				$this->assertTrue(mb_strlen($n) > 20 && mb_strlen($n) < 90, 'fits the notification: ' . $n);
+				$this->assertStringNotContainsString($t, $n, 'never echoes the token');
+			}
+		}
+		$this->assertStringContainsString('6 Zeichen', PushDiag::tokenNotice('de-DE', 'hc_abc'));
 	}
 }

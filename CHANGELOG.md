@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.20.3 — 2026-12-30
+
+- **iPhone shortcut: a refused token says why.** The notification used to show only "unauthorized". It now says whether the token field is empty, holds the
+  address or the Home Assistant token, is incomplete, or whether the token was replaced. The shortcut itself did not change.
+- Spaces, quotes or a label pasted together with the token no longer matter.
+- The copy buttons show the text when the browser refuses to copy, instead of doing nothing.
+
 ## 0.20.2 — 2026-12-30
 
 - **iPhone shortcut: blood oxygen really arrives.** The shortcut asked Health for "Blood Oxygen", a name iOS does not know (it is stored as "Oxygen

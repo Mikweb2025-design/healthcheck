@@ -765,7 +765,7 @@
     var p = st.push || {}, base = HC.rootEl().getAttribute('data-base');
     var url = root.location.origin + base + '/api/ingest';
     var tokOut = h('div', { class: 'hc-token-out' });
-    var copyBtn = function (text) { return btn(t('copy'), function () { try { root.navigator.clipboard.writeText(text).then(function () { toast(t('copied')); }); } catch (e) { toast(text); } }, 'hc-btn-small'); };
+    var copyBtn = function (text) { return btn(t('copy'), function () { try { root.navigator.clipboard.writeText(text).then(function () { toast(t('copied')); }, function () { toast(text); }); } catch (e) { toast(text); } }, 'hc-btn-small'); };
     var mk = btn(p.tokenSet ? t('push_rotate') : t('push_create'), function () {
       if (p.tokenSet && !root.confirm(t('push_rotate_confirm'))) { return; }
       HC.api('POST', '/api/ingest/token').then(function (r) {
